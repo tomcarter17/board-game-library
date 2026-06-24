@@ -1,0 +1,33 @@
+name: Quality
+
+on:
+  - push
+  - pull_request
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun ci
+
+      - name: Lint
+        run: bun lint
+
+      - name: Type check
+        run: bun typecheck
+
+      - name: Check formatting
+        run: bun format
+
+      - name: Test
+        run: |
+          bunx playwright install --with-deps
+          bun run test
