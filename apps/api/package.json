@@ -1,5 +1,5 @@
 {
-  "name": "@meal-planner/api",
+  "name": "@board-game-library/api",
   "type": "module",
   "scripts": {
     "dev": "bun run --hot src/main.ts",

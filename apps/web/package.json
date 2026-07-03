@@ -1,5 +1,5 @@
 {
-  "name": "@meal-planner/web-app",
+  "name": "@board-game-library/web-app",
   "private": true,
   "type": "module",
   "scripts": {

@@ -1,3 +1,4 @@
+import { Stack, Text } from "@chakra-ui/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { getGameDetailQuery } from "api/games";
@@ -21,7 +22,7 @@ function GameDetailPage() {
   return (
     <PageContainer breadcrumbs={breadcrumbs} title={game.name}>
       <Stack gap={2}>
-        <Text level="h2">{game.name}</Text>
+        <Text>{game.name}</Text>
       </Stack>
     </PageContainer>
   );
