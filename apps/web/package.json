@@ -6,15 +6,10 @@
     "build": "bun --bun vite build",
     "build-storybook": "storybook build",
     "dev": "bun --bun vite dev",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check",
-    "lint": "oxlint --type-aware",
-    "lint:fix": "oxlint --type-aware --fix",
     "storybook": "storybook dev -p 6006",
     "test": "vitest run --config=vitest.browser.config.ts --browser.headless",
     "test:ui": "vitest --config=vitest.browser.config.ts",
-    "typecheck": "tsgo -b",
-    "update-packages": "bun update"
+    "typecheck": "tsc -b"
   },
   "dependencies": {
     "@chakra-ui/react": "3.36.0",
@@ -42,7 +37,6 @@
     "@types/node": "25.9.1",
     "@types/react": "19.2.15",
     "@types/react-dom": "19.2.3",
-    "@typescript/native-preview": "7.0.0-dev.20260521.1",
     "@vitejs/plugin-react": "6.0.2",
     "@vitest/browser-playwright": "4.1.7",
     "@vitest/coverage-v8": "4.1.7",

@@ -8,20 +8,20 @@
       "persistent": true,
       "cache": false
     },
-    "format": {
-      "dependsOn": ["^format"]
+    "//#quality": {
+      "dependsOn": ["//#lint", "//#format"]
     },
-    "lint": {
-      "dependsOn": ["^lint"]
+    "//#quality:fix": {
+      "dependsOn": ["//#lint:fix", "//#format:fix"]
     },
-    "test": {
-      "dependsOn": ["^test"]
+    "//#lint": {},
+    "//#lint:fix": {
+      "cache": false
     },
-    "typecheck": {
-      "dependsOn": ["^typecheck"]
-    },
-    "update-packages": {
-      "dependsOn": ["^update-packages"]
+    "//#format": {},
+    "//#format:fix": {
+      "dependsOn": ["//#lint:fix"],
+      "cache": false
     }
   }
 }
