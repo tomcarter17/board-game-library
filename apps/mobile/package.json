@@ -5,6 +5,7 @@
   "main": "expo-router/entry",
   "scripts": {
     "android": "expo start --android",
+    "install": "tsc -b",
     "ios": "expo start --ios",
     "start": "expo start",
     "web": "expo start --web"

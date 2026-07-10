@@ -2,8 +2,7 @@
   "name": "@board-game-library/api",
   "type": "module",
   "scripts": {
-    "dev": "bun run --hot src/main.ts",
-    "typecheck": "tsc -b"
+    "dev": "bun run --hot src/main.ts"
   },
   "dependencies": {
     "@hono/zod-validator": "0.8.0",

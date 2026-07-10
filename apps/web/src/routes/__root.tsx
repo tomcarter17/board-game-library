@@ -4,7 +4,6 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 import { formDevtoolsPlugin } from "@tanstack/react-form-devtools";
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
-import "@fontsource-variable/inter";
 
 import "../global.css";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
