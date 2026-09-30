@@ -4,11 +4,11 @@ import { Pool } from "pg";
 import * as schema from "./schema";
 
 const pool = new Pool({
-  database: process.env.PGDATABASE,
-  host: process.env.PGHOST,
-  password: process.env.PGPASSWORD,
-  port: Number(process.env.PGPORT),
-  user: process.env.PGUSER,
+  database: process.env.POSTGRES_DB,
+  host: process.env.POSTGRES_HOST,
+  password: process.env.POSTGRES_PASSWORD,
+  port: Number(process.env.POSTGRES_PORT),
+  user: process.env.POSTGRES_USER,
 });
 
 export const db = drizzle({ client: pool, schema });
