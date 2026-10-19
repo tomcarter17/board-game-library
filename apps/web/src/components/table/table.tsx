@@ -1,12 +1,14 @@
 import { Table as ChakraTable } from "@chakra-ui/react";
-import type { Table as TSTTable } from "@tanstack/react-table";
+import type { RowData, Table as TSTTable, TableFeatures } from "@tanstack/react-table";
 import { flexRender } from "@tanstack/react-table";
 
-interface TableProps<T> {
-  instance: TSTTable<T>;
+interface TableProps<TFeatures extends TableFeatures, TData extends RowData> {
+  instance: TSTTable<TFeatures, TData>;
 }
 
-export default function Table<T>({ instance }: TableProps<T>) {
+export default function Table<TFeatures extends TableFeatures, TData extends RowData>({
+  instance,
+}: TableProps<TFeatures, TData>) {
   return (
     <ChakraTable.Root>
       <ChakraTable.Header>
@@ -25,7 +27,7 @@ export default function Table<T>({ instance }: TableProps<T>) {
       <ChakraTable.Body>
         {instance.getRowModel().rows.map((row) => (
           <ChakraTable.Row key={row.id}>
-            {row.getVisibleCells().map((cell) => (
+            {row.getAllCells().map((cell) => (
               <ChakraTable.Cell key={cell.id}>
                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
               </ChakraTable.Cell>

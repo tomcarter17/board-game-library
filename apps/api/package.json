@@ -5,12 +5,12 @@
     "dev": "bun run --hot src/main.ts"
   },
   "dependencies": {
-    "@hono/zod-validator": "0.8.0",
-    "drizzle-orm": "0.45.2",
-    "hono": "4.12.28",
+    "@hono/zod-validator": "0.9.1",
+    "drizzle-orm": "0.45.4",
+    "hono": "4.13.13",
     "hono-simple-di": "0.2.1",
-    "pg": "8.22.0",
-    "zod": "4.4.3"
+    "pg": "8.23.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/bun": "1.4.3",
