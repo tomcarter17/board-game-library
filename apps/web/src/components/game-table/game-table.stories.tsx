@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { withQueryClient } from "utils/decorators";
+import { withQueryClient, withRouter } from "utils/decorators";
 
 import GameTable from "./game-table";
 
@@ -10,7 +10,7 @@ const meta = {
     layout: "centered",
   },
   tags: ["autodocs"],
-  decorators: [withQueryClient],
+  decorators: [withQueryClient, withRouter],
 } satisfies Meta<typeof GameTable>;
 
 export default meta;

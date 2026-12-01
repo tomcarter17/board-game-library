@@ -8,7 +8,8 @@
     "dev": "bun --bun vite dev",
     "storybook": "storybook dev -p 6006",
     "test": "vitest run --config=vitest.browser.config.ts --browser.headless",
-    "test:ui": "vitest --config=vitest.browser.config.ts"
+    "test:ui": "vitest --config=vitest.browser.config.ts",
+    "typecheck": "tsc -p ."
   },
   "dependencies": {
     "@chakra-ui/react": "3.38.0",

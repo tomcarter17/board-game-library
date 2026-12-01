@@ -1,4 +1,4 @@
-import { Avatar, Box, Flex, IconButton, Text } from "@chakra-ui/react";
+import { Avatar, Box, HStack, IconButton, Text } from "@chakra-ui/react";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 
 interface SidebarUserCardProps {
@@ -9,18 +9,22 @@ interface SidebarUserCardProps {
 
 export default function SidebarUserCard({ email, imageUrl, name }: SidebarUserCardProps) {
   return (
-    <Flex gap={1} alignItems="center">
+    <HStack gap={3}>
       <Avatar.Root size="sm">
         <Avatar.Fallback name={name} />
         <Avatar.Image src={imageUrl} />
       </Avatar.Root>
-      <Box minWidth={0} flex={1}>
-        <Text fontSize="sm">{name}</Text>
-        <Text fontSize="xs">{email}</Text>
+      <Box minWidth={0} flex={1} lineHeight="short">
+        <Text fontSize="sm" fontWeight="medium" truncate>
+          {name}
+        </Text>
+        <Text fontSize="xs" color="fg.muted" truncate>
+          {email}
+        </Text>
       </Box>
-      <IconButton size="sm" variant="plain" color="neutral">
-        <LogoutRoundedIcon />
+      <IconButton aria-label="Log out" size="sm" variant="ghost" color="fg.muted">
+        <LogoutRoundedIcon fontSize="small" />
       </IconButton>
-    </Flex>
+    </HStack>
   );
 }

@@ -1,9 +1,9 @@
 import {
   Breadcrumb as ChakraBreadcrumb,
   type BreadcrumbRootProps,
-  Show,
   type SystemStyleObject,
 } from "@chakra-ui/react";
+import { Link } from "@tanstack/react-router";
 import { Fragment, type ReactNode } from "react";
 
 export interface Breadcrumb {
@@ -17,9 +17,9 @@ interface BreadcrumbProps extends BreadcrumbRootProps {
   items: Breadcrumb[];
 }
 
-export default function Breadcrumbs({ separator, separatorGap, items }: BreadcrumbProps) {
+export default function Breadcrumbs({ separator, separatorGap, items, ...props }: BreadcrumbProps) {
   return (
-    <ChakraBreadcrumb.Root>
+    <ChakraBreadcrumb.Root size="sm" {...props}>
       <ChakraBreadcrumb.List gap={separatorGap}>
         {items.map((item, index) => {
           const last = index === items.length - 1;
@@ -27,16 +27,17 @@ export default function Breadcrumbs({ separator, separatorGap, items }: Breadcru
           return (
             <Fragment key={index}>
               <ChakraBreadcrumb.Item>
-                <ChakraBreadcrumb.Link href={item.url}>{item.title}</ChakraBreadcrumb.Link>
+                {last || !item.url ? (
+                  <ChakraBreadcrumb.CurrentLink color="fg.muted">
+                    {item.title}
+                  </ChakraBreadcrumb.CurrentLink>
+                ) : (
+                  <ChakraBreadcrumb.Link asChild color="fg.subtle" _hover={{ color: "brand.fg" }}>
+                    <Link to={item.url}>{item.title}</Link>
+                  </ChakraBreadcrumb.Link>
+                )}
               </ChakraBreadcrumb.Item>
-              <Show
-                when={last}
-                fallback={<ChakraBreadcrumb.Separator>{separator}</ChakraBreadcrumb.Separator>}
-              >
-                <ChakraBreadcrumb.Item>
-                  <ChakraBreadcrumb.CurrentLink>{item.title}</ChakraBreadcrumb.CurrentLink>
-                </ChakraBreadcrumb.Item>
-              </Show>
+              {!last && <ChakraBreadcrumb.Separator>{separator}</ChakraBreadcrumb.Separator>}
             </Fragment>
           );
         })}

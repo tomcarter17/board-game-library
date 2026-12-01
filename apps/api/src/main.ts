@@ -11,7 +11,7 @@ app.use(logger());
 app.use(
   "*",
   cors({
-    origin: "http://localhost:5173",
+    origin: "http://localhost:3000",
     allowMethods: ["GET", "POST", "PATCH", "DELETE"],
     allowHeaders: ["Content-Type", "Authorization"],
     exposeHeaders: ["Content-Type", "Authorization"],
