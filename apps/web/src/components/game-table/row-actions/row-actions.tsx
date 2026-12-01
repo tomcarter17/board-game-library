@@ -1,8 +1,9 @@
 import { Flex, type DialogOpenChangeDetails } from "@chakra-ui/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { deleteGame } from "api/games";
-import { QUERY_KEYS } from "api/query-keys";
 import { useState } from "react";
+
+import { deleteGame } from "@/api/games";
+import { QUERY_KEYS } from "@/api/query-keys";
 
 import DeleteGameModal from "../delete-game-modal";
 

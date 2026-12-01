@@ -5,15 +5,16 @@ import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
 import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { createGame, getGameListQuery } from "api/games";
-import { QUERY_KEYS } from "api/query-keys";
-import type { Breadcrumb } from "components/breadcrumbs";
-import CreateGameModal from "components/create-game-modal";
-import GamesTable from "components/game-table/game-table";
-import PageContainer from "components/page-container";
-import StatCard from "components/stat-card";
 import { useState } from "react";
-import type { CreateGameRequest, Game } from "types.ts";
+
+import { createGame, getGameListQuery } from "@/api/games";
+import { QUERY_KEYS } from "@/api/query-keys";
+import type { Breadcrumb } from "@/components/breadcrumbs";
+import CreateGameModal from "@/components/create-game-modal";
+import GamesTable from "@/components/game-table/game-table";
+import PageContainer from "@/components/page-container";
+import StatCard from "@/components/stat-card";
+import type { CreateGameRequest, Game } from "@/types";
 
 export const Route = createFileRoute("/")({
   component: GameListPage,

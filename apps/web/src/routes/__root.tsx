@@ -5,7 +5,8 @@ import { formDevtoolsPlugin } from "@tanstack/react-form-devtools";
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import Sidebar from "components/sidebar";
+
+import Sidebar from "@/components/sidebar";
 
 import { system } from "../theme";
 

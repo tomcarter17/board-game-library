@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { withQueryClient, withRouter } from "utils/decorators";
+
+import { withQueryClient, withRouter } from "@/utils/decorators";
 
 import GameTable from "./game-table";
 

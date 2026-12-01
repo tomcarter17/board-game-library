@@ -1,6 +1,7 @@
 import { Text } from "@chakra-ui/react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { withRouter } from "utils/decorators";
+
+import { withRouter } from "@/utils/decorators";
 
 import PageContainer from "./page-container";
 

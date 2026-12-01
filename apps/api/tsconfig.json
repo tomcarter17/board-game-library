@@ -1,10 +1,4 @@
 {
-  "compilerOptions": {
-    "strict": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "isolatedModules": true,
-    "incremental": true,
-    "skipLibCheck": true
-  }
+  "extends": "@board-game-library/tsconfig/bun.json",
+  "include": ["src", "*.ts"]
 }

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import noop from "lodash.noop";
-import { withQueryClient } from "utils/decorators";
+
+import { withQueryClient } from "@/utils/decorators";
 
 import CreateGameModal from "./create-game-modal";
 

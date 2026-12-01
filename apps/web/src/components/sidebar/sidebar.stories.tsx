@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { withRouter } from "utils/decorators";
+
+import { withRouter } from "@/utils/decorators";
 
 import Sidebar from "./sidebar";
 

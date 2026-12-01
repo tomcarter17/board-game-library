@@ -6,6 +6,8 @@
     "build": "bun --bun vite build",
     "build-storybook": "storybook build",
     "dev": "bun --bun vite dev",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
     "storybook": "storybook dev -p 6006",
     "test": "vitest run --config=vitest.browser.config.ts --browser.headless",
     "test:ui": "vitest --config=vitest.browser.config.ts",
@@ -30,6 +32,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@board-game-library/tsconfig": "workspace:*",
     "@storybook/react-vite": "11.0.0",
     "@tanstack/devtools-vite": "0.8.7",
     "@types/bun": "1.4.5",
@@ -43,6 +46,7 @@
     "@vitest/ui": "5.1.2",
     "lodash.noop": "3.0.1",
     "storybook": "11.0.0",
+    "typescript": "7.0.2",
     "vite": "8.4.0",
     "vitest": "5.1.2",
     "vitest-browser-react": "2.3.0"

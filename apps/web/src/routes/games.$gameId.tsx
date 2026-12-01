@@ -4,10 +4,11 @@ import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { getGameDetailQuery } from "api/games";
-import { formatPlayers } from "components/game-table/game-table";
-import PageContainer from "components/page-container";
-import StatCard from "components/stat-card";
+
+import { getGameDetailQuery } from "@/api/games";
+import { formatPlayers } from "@/components/game-table/game-table";
+import PageContainer from "@/components/page-container";
+import StatCard from "@/components/stat-card";
 
 export const Route = createFileRoute("/games/$gameId")({
   component: GameDetailPage,

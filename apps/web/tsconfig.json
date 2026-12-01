@@ -1,13 +1,7 @@
 {
+  "extends": "@board-game-library/tsconfig/vite-react.json",
   "compilerOptions": {
-    "jsx": "react-jsx",
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "skipLibCheck": true,
-    "strictNullChecks": true,
-    "target": "es2022",
-    "paths": { "*": ["./src/*"] },
-    "noEmit": true
-  }
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "include": ["src", ".storybook", "*.ts"]
 }

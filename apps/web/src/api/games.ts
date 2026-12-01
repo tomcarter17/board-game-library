@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { Game, CreateGameRequest } from "types";
+
+import type { Game, CreateGameRequest } from "@/types";
 
 import { apiClient } from "./client";
 import { QUERY_KEYS } from "./query-keys";

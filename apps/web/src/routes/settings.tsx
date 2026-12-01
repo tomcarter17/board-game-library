@@ -1,7 +1,8 @@
 import { Card, EmptyState, VStack } from "@chakra-ui/react";
 import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import { createFileRoute } from "@tanstack/react-router";
-import PageContainer from "components/page-container";
+
+import PageContainer from "@/components/page-container";
 
 export const Route = createFileRoute("/settings")({
   component: SettingsPage,

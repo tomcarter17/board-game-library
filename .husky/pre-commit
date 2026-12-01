@@ -1,3 +1,1 @@
-bun turbo lint
-bun turbo format
-bun typecheck
+bunx lint-staged

@@ -18,13 +18,16 @@ jobs:
       - name: Install dependencies
         run: bun ci
 
-      - name: Lint
-        run: bun turbo lint
+      - name: Cache Turbo
+        uses: actions/cache@v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-
 
-      - name: Check formatting
-        run: bun turbo format
+      - name: Install Playwright browsers
+        run: bunx playwright install --with-deps chromium
 
-      - name: Test
-        run: |
-          bunx playwright install --with-deps
-          bun run test
+      - name: Lint, format, typecheck and test
+        run: bun turbo lint format typecheck test
