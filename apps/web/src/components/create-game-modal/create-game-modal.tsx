@@ -1,4 +1,9 @@
 import {
+  type CreateGameRequest,
+  createGameSchema,
+  MAX_PLAYERS,
+} from "@board-game-library/contracts";
+import {
   Button,
   CloseButton,
   Dialog,
@@ -12,8 +17,6 @@ import {
 } from "@chakra-ui/react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import { formOptions, useForm } from "@tanstack/react-form";
-
-import type { CreateGameRequest } from "../../types";
 
 interface CreateGameModalProps {
   isOpen: boolean;
@@ -29,17 +32,14 @@ const formOpts = formOptions({
   },
 });
 
-const MAX_PLAYERS = 100;
-
-function firstError(errors: unknown[]) {
-  const [error] = errors;
-
-  return typeof error === "string" ? error : undefined;
+function firstError(errors: ({ message: string } | undefined)[]) {
+  return errors[0]?.message;
 }
 
 export default function CreateGameModal({ isOpen, onChangeOpen, onConfirm }: CreateGameModalProps) {
   const form = useForm({
     ...formOpts,
+    validators: { onChange: createGameSchema },
     onSubmit: async ({ value }) => {
       await onConfirm(value);
       form.reset();
@@ -74,13 +74,7 @@ export default function CreateGameModal({ isOpen, onChangeOpen, onConfirm }: Cre
               </Dialog.Header>
               <Dialog.Body>
                 <Stack gap={5}>
-                  <form.Field
-                    name="name"
-                    validators={{
-                      onChange: ({ value }) =>
-                        value.trim() === "" ? "You must enter a name" : undefined,
-                    }}
-                  >
+                  <form.Field name="name">
                     {(field) => {
                       const error = field.state.meta.isTouched
                         ? firstError(field.state.meta.errors)
@@ -103,13 +97,7 @@ export default function CreateGameModal({ isOpen, onChangeOpen, onConfirm }: Cre
                     }}
                   </form.Field>
                   <SimpleGrid columns={2} gap={4}>
-                    <form.Field
-                      name="minimumPlayers"
-                      validators={{
-                        onChange: ({ value }) =>
-                          Number.isNaN(value) || value < 1 ? "Must be at least 1" : undefined,
-                      }}
-                    >
+                    <form.Field name="minimumPlayers">
                       {(field) => {
                         const error = firstError(field.state.meta.errors);
 
@@ -135,23 +123,7 @@ export default function CreateGameModal({ isOpen, onChangeOpen, onConfirm }: Cre
                         );
                       }}
                     </form.Field>
-                    <form.Field
-                      name="maximumPlayers"
-                      validators={{
-                        onChangeListenTo: ["minimumPlayers"],
-                        onChange: ({ value, fieldApi }) => {
-                          if (Number.isNaN(value) || value < 1) {
-                            return "Must be at least 1";
-                          }
-
-                          if (value < fieldApi.form.getFieldValue("minimumPlayers")) {
-                            return "Can't be below the minimum";
-                          }
-
-                          return undefined;
-                        },
-                      }}
-                    >
+                    <form.Field name="maximumPlayers">
                       {(field) => {
                         const error = firstError(field.state.meta.errors);
 

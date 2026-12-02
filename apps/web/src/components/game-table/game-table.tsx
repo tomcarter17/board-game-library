@@ -1,3 +1,4 @@
+import type { Game } from "@board-game-library/contracts";
 import { Badge, EmptyState, Flex, HStack, Link, Text, VStack } from "@chakra-ui/react";
 import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
@@ -5,7 +6,6 @@ import { Link as RouterLink } from "@tanstack/react-router";
 import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
 import type { ReactNode } from "react";
 
-import type { Game } from "../../types";
 import Table from "../table";
 import RowActions from "./row-actions";
 

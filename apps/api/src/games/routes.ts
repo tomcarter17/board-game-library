@@ -1,44 +1,71 @@
+import { createGameSchema, updateGameSchema } from "@board-game-library/contracts";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
+import * as z from "zod";
 
-import { db } from "../db/db";
-import { GameRepository } from "./repository";
-import { createGameSchema } from "./schemas";
+import type { GameRepository } from "./repository";
+import { toGameResponse } from "./serializers";
 
-const gameApp = new Hono();
+// Rejects malformed IDs with a 400 instead of letting Postgres fail on the uuid cast
+const gameIdParam = zValidator("param", z.object({ gameId: z.uuid() }));
 
-const gameRepository = new GameRepository(db);
+export function createGameRoutes(gameRepository: GameRepository) {
+  return new Hono()
+    .get("/", async (c) => {
+      const games = await gameRepository.getGameList();
 
-gameApp.get("/", async (c) => c.json(await gameRepository.getGameList()));
+      return c.json(games.map(toGameResponse));
+    })
+    .post("/", zValidator("json", createGameSchema), async (c) => {
+      const game = await gameRepository.createGame(c.req.valid("json"));
 
-gameApp.post("/", zValidator("json", createGameSchema), async (c) => {
-  const body = c.req.valid("json");
+      return c.json(toGameResponse(game), 201);
+    })
+    .get("/:gameId", gameIdParam, async (c) => {
+      const game = await gameRepository.getGame(c.req.valid("param").gameId);
 
-  return c.json(await gameRepository.createGame(body), 201);
-});
+      if (!game) {
+        return c.notFound();
+      }
 
-gameApp.get("/:gameId", async (c) => {
-  const { gameId } = c.req.param();
+      return c.json(toGameResponse(game));
+    })
+    .patch("/:gameId", gameIdParam, zValidator("json", updateGameSchema), async (c) => {
+      const { gameId } = c.req.valid("param");
+      const update = c.req.valid("json");
 
-  const game = await gameRepository.getGame(gameId);
+      const existing = await gameRepository.getGame(gameId);
 
-  if (!game) {
-    return c.notFound();
-  }
+      if (!existing) {
+        return c.notFound();
+      }
 
-  return c.json(game);
-});
+      // The update may change only one side of the player range, so validate the merged result
+      const merged = createGameSchema.safeParse({
+        name: update.name ?? existing.name,
+        minimumPlayers: update.minimumPlayers ?? existing.minimumPlayers,
+        maximumPlayers: update.maximumPlayers ?? existing.maximumPlayers,
+      });
 
-gameApp.delete("/:gameId", async (c) => {
-  const { gameId } = c.req.param();
+      if (!merged.success) {
+        return c.json({ success: false, error: merged.error }, 400);
+      }
 
-  const response = await gameRepository.deleteGame(gameId);
+      const game = await gameRepository.updateGame(gameId, merged.data);
 
-  if (!response) {
-    return c.notFound();
-  }
+      if (!game) {
+        return c.notFound();
+      }
 
-  return c.json(response);
-});
+      return c.json(toGameResponse(game));
+    })
+    .delete("/:gameId", gameIdParam, async (c) => {
+      const deleted = await gameRepository.deleteGame(c.req.valid("param").gameId);
 
-export default gameApp;
+      if (!deleted) {
+        return c.notFound();
+      }
+
+      return c.json(deleted);
+    });
+}

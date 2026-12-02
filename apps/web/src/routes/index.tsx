@@ -1,3 +1,4 @@
+import type { CreateGameRequest, Game } from "@board-game-library/contracts";
 import type { DialogOpenChangeDetails } from "@chakra-ui/react";
 import { Badge, Card, Heading, HStack, SimpleGrid } from "@chakra-ui/react";
 import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
@@ -14,7 +15,6 @@ import CreateGameModal from "@/components/create-game-modal";
 import GamesTable from "@/components/game-table/game-table";
 import PageContainer from "@/components/page-container";
 import StatCard from "@/components/stat-card";
-import type { CreateGameRequest, Game } from "@/types";
 
 export const Route = createFileRoute("/")({
   component: GameListPage,

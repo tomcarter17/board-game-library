@@ -14,6 +14,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
+    "@board-game-library/contracts": "workspace:*",
     "@chakra-ui/react": "3.38.0",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",

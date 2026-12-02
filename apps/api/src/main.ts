@@ -1,8 +1,13 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { HTTPException } from "hono/http-exception";
 import { logger } from "hono/logger";
 
-import games from "./games/routes";
+import { db } from "./db/db";
+import { DrizzleGameRepository } from "./games/repository";
+import { createGameRoutes } from "./games/routes";
+
+const gameRepository = new DrizzleGameRepository(db);
 
 const app = new Hono().basePath("/api");
 
@@ -20,7 +25,20 @@ app.use(
   }),
 );
 
-app.route("/games", games);
+app.route("/games", createGameRoutes(gameRepository));
+
+app.notFound((c) => c.json({ error: "Not Found" }, 404));
+
+app.onError((error, c) => {
+  // Errors Hono raises deliberately (e.g. malformed JSON bodies) already carry a status
+  if (error instanceof HTTPException) {
+    return error.getResponse();
+  }
+
+  console.error(error);
+
+  return c.json({ error: "Internal Server Error" }, 500);
+});
 
 export default {
   port: 8000,
