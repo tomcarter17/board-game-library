@@ -18,7 +18,7 @@ export default function RowActions({ gameId, gameName }: RowActionsProps) {
   const { mutate: onDelete } = useMutation({
     mutationFn: deleteGame,
     onSettled: async () => {
-      await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.GAMES] });
+      await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GAMES });
     },
   });
 

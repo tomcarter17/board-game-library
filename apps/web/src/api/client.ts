@@ -1,5 +1,7 @@
 import ky from "ky";
 
+import { env } from "@/env";
+
 export const apiClient = ky.create({
-  prefix: import.meta.env.VITE_API_URL,
+  prefix: env.VITE_API_URL,
 });

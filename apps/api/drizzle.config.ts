@@ -1,15 +1,18 @@
 import { defineConfig } from "drizzle-kit";
 
+import { env } from "./src/env";
+
 export default defineConfig({
   out: "./src/db/migrations",
   schema: "./src/**/models.ts",
   dialect: "postgresql",
   dbCredentials: {
-    port: Number(process.env.POSTGRES_PORT),
-    database: process.env.POSTGRES_DB!,
-    user: process.env.POSTGRES_USER!,
-    password: process.env.POSTGRES_PASSWORD!,
-    host: process.env.POSTGRES_HOST!,
+    port: env.POSTGRES_PORT,
+    database: env.POSTGRES_DB,
+    user: env.POSTGRES_USER,
+    password: env.POSTGRES_PASSWORD,
+    host: env.POSTGRES_HOST,
+    ssl: false,
   },
   strict: true,
 });

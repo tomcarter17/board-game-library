@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "db:generate": "bun --bun drizzle-kit generate",
+    "db:migrate": "bun --bun drizzle-kit migrate",
+    "db:studio": "bun --bun drizzle-kit studio",
     "dev": "bun run --hot src/main.ts",
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix .",
@@ -22,7 +25,6 @@
     "@types/pg": "8.23.1",
     "dotenv": "18.0.10",
     "drizzle-kit": "0.31.11",
-    "typescript": "7.0.2",
-    "uuid": "14.0.3"
+    "typescript": "7.0.2"
   }
 }

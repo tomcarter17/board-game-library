@@ -33,7 +33,7 @@ function GameListPage() {
 
   const { mutateAsync: onCreate } = useMutation({
     mutationFn: createGame,
-    onSettled: async () => await queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.GAMES] }),
+    onSettled: async () => await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GAMES }),
   });
 
   const { data: games } = useSuspenseQuery(getGameListQuery());

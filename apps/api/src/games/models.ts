@@ -1,10 +1,7 @@
 import { integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-import { v4 as uuidv4 } from "uuid";
 
 export const games = pgTable("games", {
-  id: uuid("id")
-    .primaryKey()
-    .$default(() => uuidv4()),
+  id: uuid("id").primaryKey().defaultRandom(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   maximumPlayers: integer("maximum_players").notNull(),
   minimumPlayers: integer("minimum_players").notNull(),

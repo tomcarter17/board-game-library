@@ -8,8 +8,8 @@ abstract class BaseGameRepository {
   abstract getGame(gameId: string): Promise<Game | undefined>;
   abstract getGameList(): Promise<Game[]>;
   abstract createGame(input: CreateGameInput): Promise<Game>;
-  abstract updateGame(gameId: string, input: UpdateGameInput): Promise<Game>;
-  abstract deleteGame(gameId: string): Promise<{ id: string }>;
+  abstract updateGame(gameId: string, input: UpdateGameInput): Promise<Game | undefined>;
+  abstract deleteGame(gameId: string): Promise<{ id: string } | undefined>;
 }
 
 export class GameRepository implements BaseGameRepository {
@@ -34,7 +34,12 @@ export class GameRepository implements BaseGameRepository {
       .insert(games)
       .values(input)
       .returning()
-      .then((values) => values[0]!);
+      .then(([game]) => {
+        if (!game) {
+          throw new Error("Insert returned no rows");
+        }
+        return game;
+      });
   }
 
   async updateGame(gameId: string, values: UpdateGameInput) {
@@ -43,7 +48,7 @@ export class GameRepository implements BaseGameRepository {
       .set(values)
       .where(eq(games.id, gameId))
       .returning()
-      .then((values) => values[0]!);
+      .then(([row]) => row);
   }
 
   async deleteGame(gameId: string) {
@@ -51,6 +56,6 @@ export class GameRepository implements BaseGameRepository {
       .delete(games)
       .where(eq(games.id, gameId))
       .returning({ id: games.id })
-      .then((values) => values[0]!);
+      .then(([row]) => row);
   }
 }

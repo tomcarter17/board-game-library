@@ -11,13 +11,13 @@ export async function getGameList() {
 
 export const getGameListQuery = () =>
   queryOptions({
-    queryKey: [QUERY_KEYS.GAMES],
+    queryKey: QUERY_KEYS.GAMES,
     queryFn: getGameList,
   });
 
 export const getGameDetailQuery = (id: string) =>
   queryOptions({
-    queryKey: [QUERY_KEYS.GAME_DETAIL, id],
+    queryKey: [...QUERY_KEYS.GAME_DETAIL, id],
     queryFn: () => getGame(id),
   });
 
