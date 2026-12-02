@@ -10,7 +10,11 @@ export default defineConfig({
   test: {
     browser: {
       enabled: true,
-      provider: playwright(),
+      // In CI, use the Google Chrome preinstalled on the GitHub runner instead of
+      // downloading Playwright's Chromium. Locally, Playwright's bundled browser is used.
+      provider: playwright({
+        launchOptions: process.env.CI ? { channel: "chrome" } : {},
+      }),
       instances: [{ browser: "chromium" }],
     },
   },

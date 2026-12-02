@@ -26,8 +26,5 @@ jobs:
           restore-keys: |
             turbo-${{ runner.os }}-
 
-      - name: Install Playwright browsers
-        run: bunx playwright install --with-deps chromium
-
       - name: Lint, format, typecheck and test
         run: bun turbo lint format typecheck test
