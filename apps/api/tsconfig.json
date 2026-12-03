@@ -1,4 +1,8 @@
 {
   "extends": "@board-game-library/tsconfig/bun.json",
+  "compilerOptions": {
+    // Vercel compiles via a temp tsconfig outside the repo, so pin where `types` are resolved from
+    "typeRoots": ["./node_modules/@types"]
+  },
   "include": ["src", "*.ts"]
 }

@@ -1,44 +1,5 @@
-import { Hono } from "hono";
-import { cors } from "hono/cors";
-import { HTTPException } from "hono/http-exception";
-import { logger } from "hono/logger";
-
-import { db } from "./db/db";
-import { DrizzleGameRepository } from "./games/repository";
-import { createGameRoutes } from "./games/routes";
-
-const gameRepository = new DrizzleGameRepository(db);
-
-const app = new Hono().basePath("/api");
-
-app.use(logger());
-
-app.use(
-  "*",
-  cors({
-    origin: "http://localhost:3000",
-    allowMethods: ["GET", "POST", "PATCH", "DELETE"],
-    allowHeaders: ["Content-Type", "Authorization"],
-    exposeHeaders: ["Content-Type", "Authorization"],
-    credentials: true,
-    maxAge: 600,
-  }),
-);
-
-app.route("/games", createGameRoutes(gameRepository));
-
-app.notFound((c) => c.json({ error: "Not Found" }, 404));
-
-app.onError((error, c) => {
-  // Errors Hono raises deliberately (e.g. malformed JSON bodies) already carry a status
-  if (error instanceof HTTPException) {
-    return error.getResponse();
-  }
-
-  console.error(error);
-
-  return c.json({ error: "Internal Server Error" }, 500);
-});
+// Local Bun server entrypoint. On Vercel, src/app.ts is picked up directly.
+import app from "./app";
 
 export default {
   port: 8000,

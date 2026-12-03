@@ -1,18 +1,25 @@
 terraform {
   required_providers {
-    deno = {
-      source = "denoland/deno"
-    }
     aws = {
       source = "hashicorp/aws"
     }
+    neon = {
+      source  = "neondatabase/neon"
+      version = "0.19.0-beta.4"
+    }
+    vercel = {
+      source  = "vercel/vercel"
+      version = "~> 4.0"
+    }
   }
 
-  required_version = "1.16.6"
+  required_version = "1.17.2"
 }
 
 provider "aws" {
   region = "eu-west-2"
 }
 
-provider "deno" {}
+provider "neon" {}
+
+provider "vercel" {}
