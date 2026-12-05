@@ -3,11 +3,17 @@ import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 
 interface SidebarUserCardProps {
   email: string;
-  imageUrl: string;
+  imageUrl?: string;
   name: string;
+  onSignOut: () => void;
 }
 
-export default function SidebarUserCard({ email, imageUrl, name }: SidebarUserCardProps) {
+export default function SidebarUserCard({
+  email,
+  imageUrl,
+  name,
+  onSignOut,
+}: SidebarUserCardProps) {
   return (
     <HStack gap={3}>
       <Avatar.Root size="sm">
@@ -22,7 +28,13 @@ export default function SidebarUserCard({ email, imageUrl, name }: SidebarUserCa
           {email}
         </Text>
       </Box>
-      <IconButton aria-label="Log out" size="sm" variant="ghost" color="fg.muted">
+      <IconButton
+        aria-label="Log out"
+        size="sm"
+        variant="ghost"
+        color="fg.muted"
+        onClick={onSignOut}
+      >
         <LogoutRoundedIcon fontSize="small" />
       </IconButton>
     </HStack>

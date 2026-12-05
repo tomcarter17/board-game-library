@@ -15,7 +15,7 @@ import StatCard from "@/components/stat-card";
 import { pluralize } from "@/utils/format";
 import { getLibraryStats } from "@/utils/library-stats";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/_authed/")({
   component: GameListPage,
   loader: ({ context }) => context.queryClient.ensureQueryData(getGameListQuery()),
 });

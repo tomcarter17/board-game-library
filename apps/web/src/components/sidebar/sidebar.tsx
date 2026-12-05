@@ -1,18 +1,24 @@
-import { Avatar, Box, Flex, HStack, Separator, Stack, Text } from "@chakra-ui/react";
+import { Avatar, Box, Flex, HStack, IconButton, Separator, Stack, Text } from "@chakra-ui/react";
 import CasinoRoundedIcon from "@mui/icons-material/CasinoRounded";
 import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
+import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 import { useLocation } from "@tanstack/react-router";
 
 import SidebarLink from "./sidebar-link";
 import SidebarUserCard from "./sidebar-user-card";
 
-const user = {
-  email: "johndoe@example.com",
-  imageUrl:
-    "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=286",
-  name: "John Doe",
-};
+export interface SidebarUser {
+  name: string;
+  email: string;
+  image: string | null;
+}
+
+interface SidebarSectionProps {
+  pathname: string;
+  user: SidebarUser;
+  onSignOut: () => void;
+}
 
 const links = [
   {
@@ -59,7 +65,7 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
   );
 }
 
-function MobileTopBar({ pathname }: { pathname: string }) {
+function MobileTopBar({ pathname, user, onSignOut }: SidebarSectionProps) {
   return (
     <Flex
       as="header"
@@ -83,14 +89,23 @@ function MobileTopBar({ pathname }: { pathname: string }) {
         ))}
         <Avatar.Root size="xs" marginStart={1}>
           <Avatar.Fallback name={user.name} />
-          <Avatar.Image src={user.imageUrl} />
+          {user.image && <Avatar.Image src={user.image} />}
         </Avatar.Root>
+        <IconButton
+          aria-label="Log out"
+          size="sm"
+          variant="ghost"
+          color="fg.muted"
+          onClick={onSignOut}
+        >
+          <LogoutRoundedIcon fontSize="small" />
+        </IconButton>
       </HStack>
     </Flex>
   );
 }
 
-function DesktopSidebar({ pathname }: { pathname: string }) {
+function DesktopSidebar({ pathname, user, onSignOut }: SidebarSectionProps) {
   return (
     <Flex
       as="aside"
@@ -125,19 +140,24 @@ function DesktopSidebar({ pathname }: { pathname: string }) {
         ))}
       </Stack>
       <Separator />
-      <SidebarUserCard {...user} />
+      <SidebarUserCard
+        name={user.name}
+        email={user.email}
+        imageUrl={user.image ?? undefined}
+        onSignOut={onSignOut}
+      />
     </Flex>
   );
 }
 
 // Both are always rendered; CSS breakpoints decide which one is visible
-export default function Sidebar() {
+export default function Sidebar({ user, onSignOut }: Omit<SidebarSectionProps, "pathname">) {
   const pathname = useLocation({ select: (location) => location.pathname });
 
   return (
     <>
-      <MobileTopBar pathname={pathname} />
-      <DesktopSidebar pathname={pathname} />
+      <MobileTopBar pathname={pathname} user={user} onSignOut={onSignOut} />
+      <DesktopSidebar pathname={pathname} user={user} onSignOut={onSignOut} />
     </>
   );
 }

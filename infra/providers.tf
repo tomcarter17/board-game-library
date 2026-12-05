@@ -11,6 +11,10 @@ terraform {
       source  = "neondatabase/neon"
       version = "0.19.0-beta.4"
     }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.7"
+    }
     netlify = {
       source  = "netlify/netlify"
       version = "~> 0.4.4"

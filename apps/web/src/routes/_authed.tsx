@@ -1,0 +1,34 @@
+import { Box, Flex } from "@chakra-ui/react";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+
+import { getSession } from "@/auth/session";
+import { useSignOut } from "@/auth/use-sign-out";
+import Sidebar from "@/components/sidebar";
+
+// Layout for every page that needs a signed-in user. Its beforeLoad runs before any child loader,
+// so signed-out visitors are redirected before the API is called
+export const Route = createFileRoute("/_authed")({
+  beforeLoad: async ({ location }) => {
+    const user = await getSession();
+    if (!user) {
+      throw redirect({ to: "/auth/sign-in", search: { redirect: location.href } });
+    }
+
+    return { user };
+  },
+  component: AuthedLayout,
+});
+
+function AuthedLayout() {
+  const { user } = Route.useRouteContext();
+  const signOut = useSignOut();
+
+  return (
+    <Flex minHeight="100dvh" direction={{ base: "column", md: "row" }}>
+      <Sidebar user={user} onSignOut={signOut} />
+      <Box as="main" flex="1" minWidth={0}>
+        <Outlet />
+      </Box>
+    </Flex>
+  );
+}

@@ -1,11 +1,29 @@
 import { createClient } from "@board-game-library/api/client";
 import { createIsomorphicFn } from "@tanstack/react-start";
 
-import { getApiRequestHeaders, getServerEnv } from "./server-env";
+import { browserAuthToken } from "@/auth/client";
+import { getServerAuthToken } from "@/auth/server";
 
-// The API sits behind Vercel Authentication. During SSR we call it directly with the bypass header;
-// in the browser we go through the same-origin /api proxy route (src/routes/api/$.ts), which the
-// visitor's login to this app already covers.
+// Inlined at build time, so it's public. Includes the API's /api prefix
+function getApiUrl(): string {
+  const url: unknown = import.meta.env.VITE_API_URL;
+  if (typeof url !== "string" || !url) throw new Error("VITE_API_URL is not set");
+  return url;
+}
+
+const bearer = (token: string | null): Record<string, string> =>
+  token ? { Authorization: `Bearer ${token}` } : {};
+
+// The API checks a Neon Auth JWT on every request. During SSR the token is fetched for the
+// visitor's session on each call; in the browser it's cached until shortly before it expires
 export const getApiClient = createIsomorphicFn()
-  .server(() => createClient(getServerEnv().API_URL, { headers: getApiRequestHeaders() }))
-  .client(() => createClient(new URL("/api", window.location.origin).href));
+  .server(() =>
+    createClient(getApiUrl(), {
+      headers: async () => bearer(await getServerAuthToken()),
+    }),
+  )
+  .client(() =>
+    createClient(getApiUrl(), {
+      headers: async () => bearer(await browserAuthToken.get()),
+    }),
+  );
