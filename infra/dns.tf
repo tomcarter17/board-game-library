@@ -2,12 +2,8 @@ locals {
   root_domain = "tom-carter.dev"
   web_domain  = "games.${local.root_domain}"
   api_domain  = "api.games.${local.root_domain}"
-
-  # Vercel's generic CNAME target, valid for any project
-  vercel_cname_target = "cname.vercel-dns.com"
 }
 
-# The zone is managed by hand in Netlify; Terraform only owns the records below
 data "netlify_dns_zone" "root" {
   name = local.root_domain
 }
@@ -16,14 +12,14 @@ resource "netlify_dns_record" "web" {
   zone_id  = data.netlify_dns_zone.root.id
   type     = "CNAME"
   hostname = local.web_domain
-  value    = local.vercel_cname_target
+  value    = "bb987df8be6eb4f6.vercel-dns-017.com."
 }
 
 resource "netlify_dns_record" "api" {
   zone_id  = data.netlify_dns_zone.root.id
   type     = "CNAME"
   hostname = local.api_domain
-  value    = local.vercel_cname_target
+  value    = "0f48838dd8385598.vercel-dns-017.com."
 }
 
 resource "vercel_project_domain" "web" {
