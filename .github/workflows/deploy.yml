@@ -1,0 +1,56 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+# Never run two production deploys (and their migrations) at once; queue them instead
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  quality:
+    uses: ./.github/workflows/quality.yml
+
+  api:
+    needs: quality
+    runs-on: ubuntu-latest
+    environment: production
+
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_API_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun ci
+
+      - name: Pull Vercel project settings
+        run: bunx vercel@68.6.0 pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      # Build before migrating so a broken build never leaves the database ahead of the live code
+      - name: Build
+        run: bunx vercel@68.6.0 build --prod --token="$VERCEL_TOKEN"
+
+      - name: Run database migrations
+        working-directory: apps/api
+        run: bun run db:migrate
+        env:
+          POSTGRES_HOST: ${{ vars.POSTGRES_HOST }}
+          POSTGRES_PORT: "5432"
+          POSTGRES_DB: ${{ vars.POSTGRES_DB }}
+          POSTGRES_USER: ${{ vars.POSTGRES_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          POSTGRES_SSL: "true"
+
+      - name: Deploy
+        run: bunx vercel@68.6.0 deploy --prebuilt --prod --token="$VERCEL_TOKEN"

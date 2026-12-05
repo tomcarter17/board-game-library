@@ -17,6 +17,15 @@ resource "vercel_project" "api" {
 
   enable_affected_projects_deployments = true
 
+  # Require a Vercel login for every deployment, including the production domain
+  vercel_authentication = {
+    deployment_type = "all_deployments"
+  }
+
+  # The web app's server calls the API with this secret in an x-vercel-protection-bypass header.
+  # The generated secret is kept in Terraform state (encrypted in S3)
+  protection_bypass_for_automation = true
+
   resource_config = {
     function_default_regions = [local.vercel_region]
   }
@@ -34,6 +43,11 @@ resource "vercel_project" "web" {
   }
 
   enable_affected_projects_deployments = true
+
+  # Require a Vercel login for every deployment, including the production domain
+  vercel_authentication = {
+    deployment_type = "all_deployments"
+  }
 
   resource_config = {
     function_default_regions = [local.vercel_region]

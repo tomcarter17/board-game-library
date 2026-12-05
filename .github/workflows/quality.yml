@@ -1,8 +1,12 @@
 name: Quality
 
 on:
-  - push
-  - pull_request
+  push:
+    # Pushes to main run this via deploy.yml, which deploys only if it passes
+    branches-ignore:
+      - main
+  pull_request:
+  workflow_call:
 
 jobs:
   lint-test:

@@ -14,7 +14,7 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@board-game-library/contracts": "workspace:*",
+    "@board-game-library/api": "workspace:*",
     "@chakra-ui/react": "3.38.0",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
@@ -28,7 +28,8 @@
     "@tanstack/react-router-ssr-query": "1.167.3",
     "@tanstack/react-start": "1.170.0",
     "@tanstack/react-table": "9.3.1",
-    "ky": "2.2.0",
+    "hono": "4.13.23",
+    "nitro": "3.0.261103-rc",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"

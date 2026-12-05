@@ -1,11 +1,21 @@
-import type { Game, CreateGameRequest } from "@board-game-library/contracts";
 import { queryOptions } from "@tanstack/react-query";
+import { type InferRequestType, type InferResponseType, parseResponse } from "hono/client";
 
-import { apiClient } from "./client";
+import { getApiClient } from "./client";
 import { QUERY_KEYS } from "./query-keys";
 
+type GamesEndpoint = ReturnType<typeof getApiClient>["games"];
+type GameEndpoint = GamesEndpoint[":gameId"];
+
+export type Game = InferResponseType<GameEndpoint["$get"], 200>;
+export type CreateGameRequest = InferRequestType<GamesEndpoint["$post"]>["json"];
+
+const games = () => getApiClient().games;
+const game = () => getApiClient().games[":gameId"];
+
+// parseResponse throws a DetailedError on non-2xx responses and returns the typed JSON body
 export async function getGameList() {
-  return await apiClient.get<Game[]>("games").json();
+  return await parseResponse(games().$get());
 }
 
 export const getGameListQuery = () =>
@@ -21,13 +31,13 @@ export const getGameDetailQuery = (id: string) =>
   });
 
 export async function getGame(id: string) {
-  return await apiClient.get<Game>(`games/${id}`).json();
+  return await parseResponse(game().$get({ param: { gameId: id } }));
 }
 
 export async function createGame(input: CreateGameRequest) {
-  return await apiClient.post<Game>("games", { json: input }).json();
+  return await parseResponse(games().$post({ json: input }));
 }
 
 export async function deleteGame(id: string) {
-  await apiClient.delete<{ id: string }>(`games/${id}`);
+  await parseResponse(game().$delete({ param: { gameId: id } }));
 }

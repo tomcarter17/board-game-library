@@ -1,6 +1,6 @@
 # Frontend (`apps/web`)
 
-**Framework:** TanStack Start (SSR, Vite). Dev server runs on `http://localhost:3000` and talks to the API at `VITE_API_URL` (the API allows CORS from port 3000 only — update `apps/api/src/main.ts` if this port changes).
+**Framework:** TanStack Start (SSR, Vite). Dev server runs on `http://localhost:3000`. The API (at `API_URL`, a server-only variable) sits behind Vercel Authentication when deployed: during SSR the client calls it directly with the `API_PROTECTION_BYPASS_SECRET` bypass header, and in the browser it goes through the same-origin proxy route `src/routes/api/$.ts`. Keep `src/api/server-env.ts` server-only. API calls go through the typed Hono RPC client in `src/api/` (`@board-game-library/api/client`); request schemas come from `@board-game-library/api/schemas`.
 
 **Routing:** TanStack Router with file-based routing in `src/routes/`. Route tree is auto-generated (`routeTree.gen.ts` — do not edit manually). Routes: `/` (game list), `/games/$gameId` (detail), `/settings`. `__root.tsx` holds the document shell, `<head>` metadata, and the sidebar + main layout.
 

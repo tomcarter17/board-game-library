@@ -2,7 +2,7 @@ import {
   type CreateGameRequest,
   createGameSchema,
   MAX_PLAYERS,
-} from "@board-game-library/contracts";
+} from "@board-game-library/api/schemas";
 import {
   Button,
   CloseButton,

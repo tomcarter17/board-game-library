@@ -1,0 +1,56 @@
+# Production deploys of the API run from GitHub Actions (.github/workflows/deploy.yml) so database
+# migrations are applied before new code goes live. Vercel's own Git deploys for `main` are turned
+# off in apps/api/vercel.json; preview deploys for other branches are unchanged.
+
+locals {
+  github_repo_name = split("/", local.github_repo)[1]
+
+  # The provider has no default team set, so vercel_project.*.team_id is null. Team ID from
+  # Vercel dashboard → Team Settings → General → "Team ID" (not a secret).
+  vercel_team_id = "team_u8Z0pgz1kuIfYSdu9XRrqBPC"
+}
+
+# Scopes deploy secrets to jobs that declare `environment: production`, and records deployments in GitHub
+resource "github_repository_environment" "production" {
+  repository  = local.github_repo_name
+  environment = "production"
+}
+
+# A token that can only act on the API project, used by the workflow's Vercel CLI calls.
+# Its value is stored in Terraform state (encrypted in S3). To rotate: terraform apply -replace=vercel_user_token.github_actions_api
+resource "vercel_user_token" "github_actions_api" {
+  name       = "github-actions-deploy-api"
+  team_id    = local.vercel_team_id
+  project_id = vercel_project.api.id
+}
+
+resource "github_actions_environment_secret" "vercel_token" {
+  repository  = local.github_repo_name
+  environment = github_repository_environment.production.environment
+  secret_name = "VERCEL_TOKEN"
+  value       = vercel_user_token.github_actions_api.bearer_token
+}
+
+locals {
+  deploy_variables = {
+    VERCEL_ORG_ID         = local.vercel_team_id
+    VERCEL_API_PROJECT_ID = vercel_project.api.id
+    # Migrations use the direct (non-pooled) host; pgbouncer can interfere with migration transactions
+    POSTGRES_HOST = neon_project.app.database_host
+    POSTGRES_DB   = neon_database.main.name
+    POSTGRES_USER = neon_role.app.name
+  }
+}
+
+resource "github_actions_environment_variable" "deploy" {
+  for_each = local.deploy_variables
+
+  repository    = local.github_repo_name
+  environment   = github_repository_environment.production.environment
+  variable_name = each.key
+  value         = each.value
+}
+
+# POSTGRES_PASSWORD is deliberately not managed here: Neon only exposes it ephemerally and GitHub
+# secrets have no write-only field, so managing it would put it in state. Set it once with:
+#   gh secret set POSTGRES_PASSWORD --env production --repo tomcarter17/board-game-library

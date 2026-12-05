@@ -1,10 +1,13 @@
-import { createGameSchema, updateGameSchema } from "@board-game-library/contracts";
 import { zValidator } from "@hono/zod-validator";
-import { Hono } from "hono";
+import { type Context, Hono } from "hono";
 import * as z from "zod";
 
 import type { GameRepository } from "./repository";
+import { createGameSchema, updateGameSchema } from "./schemas";
 import { toGameResponse } from "./serializers";
+
+// c.notFound() returns an untyped Response; a typed 404 lets RPC clients see this case
+const notFound = (c: Context) => c.json({ error: "Not Found" }, 404);
 
 // Rejects malformed IDs with a 400 instead of letting Postgres fail on the uuid cast
 const gameIdParam = zValidator("param", z.object({ gameId: z.uuid() }));
@@ -25,7 +28,7 @@ export function createGameRoutes(gameRepository: GameRepository) {
       const game = await gameRepository.getGame(c.req.valid("param").gameId);
 
       if (!game) {
-        return c.notFound();
+        return notFound(c);
       }
 
       return c.json(toGameResponse(game));
@@ -37,7 +40,7 @@ export function createGameRoutes(gameRepository: GameRepository) {
       const existing = await gameRepository.getGame(gameId);
 
       if (!existing) {
-        return c.notFound();
+        return notFound(c);
       }
 
       // The update may change only one side of the player range, so validate the merged result
@@ -54,7 +57,7 @@ export function createGameRoutes(gameRepository: GameRepository) {
       const game = await gameRepository.updateGame(gameId, merged.data);
 
       if (!game) {
-        return c.notFound();
+        return notFound(c);
       }
 
       return c.json(toGameResponse(game));
@@ -63,7 +66,7 @@ export function createGameRoutes(gameRepository: GameRepository) {
       const deleted = await gameRepository.deleteGame(c.req.valid("param").gameId);
 
       if (!deleted) {
-        return c.notFound();
+        return notFound(c);
       }
 
       return c.json(deleted);

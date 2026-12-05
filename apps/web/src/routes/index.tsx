@@ -1,4 +1,3 @@
-import type { CreateGameRequest, Game } from "@board-game-library/contracts";
 import type { DialogOpenChangeDetails } from "@chakra-ui/react";
 import { Badge, Card, Heading, HStack, SimpleGrid } from "@chakra-ui/react";
 import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
@@ -8,7 +7,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { createGame, getGameListQuery } from "@/api/games";
+import { type CreateGameRequest, createGame, type Game, getGameListQuery } from "@/api/games";
 import { QUERY_KEYS } from "@/api/query-keys";
 import type { Breadcrumb } from "@/components/breadcrumbs";
 import CreateGameModal from "@/components/create-game-modal";

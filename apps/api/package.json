@@ -2,6 +2,10 @@
   "name": "@board-game-library/api",
   "private": true,
   "type": "module",
+  "exports": {
+    "./client": "./src/client.ts",
+    "./schemas": "./src/games/schemas.ts"
+  },
   "scripts": {
     "db:generate": "bun --bun drizzle-kit generate",
     "db:migrate": "bun --bun drizzle-kit migrate",
@@ -12,7 +16,6 @@
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@board-game-library/contracts": "workspace:*",
     "@hono/zod-validator": "0.9.1",
     "drizzle-orm": "0.45.4",
     "hono": "4.13.23",

@@ -12,7 +12,7 @@ export default defineConfig({
     user: env.POSTGRES_USER,
     password: env.POSTGRES_PASSWORD,
     host: env.POSTGRES_HOST,
-    ssl: false,
+    ssl: env.POSTGRES_SSL,
   },
   strict: true,
 });

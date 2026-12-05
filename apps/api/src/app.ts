@@ -4,6 +4,7 @@ import { HTTPException } from "hono/http-exception";
 import { logger } from "hono/logger";
 
 import { db } from "./db/db";
+import { env } from "./env";
 import { DrizzleGameRepository } from "./games/repository";
 import { createGameRoutes } from "./games/routes";
 
@@ -16,7 +17,7 @@ app.use(logger());
 app.use(
   "*",
   cors({
-    origin: "http://localhost:3000",
+    origin: env.ALLOWED_ORIGINS,
     allowMethods: ["GET", "POST", "PATCH", "DELETE"],
     allowHeaders: ["Content-Type", "Authorization"],
     exposeHeaders: ["Content-Type", "Authorization"],
@@ -25,7 +26,10 @@ app.use(
   }),
 );
 
-app.route("/games", createGameRoutes(gameRepository));
+// Typed without the /api prefix so clients use the same base URL as before (…/api)
+const routes = new Hono().route("/games", createGameRoutes(gameRepository));
+
+app.route("/", routes);
 
 app.notFound((c) => c.json({ error: "Not Found" }, 404));
 
@@ -39,5 +43,7 @@ app.onError((error, c) => {
 
   return c.json({ error: "Internal Server Error" }, 500);
 });
+
+export type AppType = typeof routes;
 
 export default app;

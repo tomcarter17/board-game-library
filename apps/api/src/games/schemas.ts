@@ -15,7 +15,7 @@ const createGameFields = z.object({
 
 const playerRange = createGameFields.pick({ minimumPlayers: true, maximumPlayers: true });
 
-/** Request body for creating a game. Used by the API to validate and by the web form. */
+/** Request body for creating a game. Used by the API to validate and by the web form (via `@board-game-library/api/schemas`). */
 export const createGameSchema = createGameFields.refine(
   (game) => game.maximumPlayers >= game.minimumPlayers,
   {
@@ -36,17 +36,5 @@ export const updateGameSchema = createGameFields
     message: "Provide at least one field to update",
   });
 
-/** A game as sent over HTTP (dates serialised as ISO strings). */
-export const gameSchema = z.object({
-  id: z.uuid(),
-  name: z.string(),
-  minimumPlayers: z.int(),
-  maximumPlayers: z.int(),
-  playCount: z.int(),
-  createdAt: z.iso.datetime(),
-  updatedAt: z.iso.datetime(),
-});
-
-export type Game = z.infer<typeof gameSchema>;
 export type CreateGameRequest = z.infer<typeof createGameSchema>;
 export type UpdateGameRequest = z.infer<typeof updateGameSchema>;

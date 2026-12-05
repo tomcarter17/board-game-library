@@ -9,6 +9,7 @@ const pool = new Pool({
   host: env.POSTGRES_HOST,
   password: env.POSTGRES_PASSWORD,
   port: env.POSTGRES_PORT,
+  ssl: env.POSTGRES_SSL,
   user: env.POSTGRES_USER,
 });
 
