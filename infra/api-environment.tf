@@ -10,8 +10,8 @@ locals {
     POSTGRES_USER = neon_role.app.name
     # Neon only accepts TLS connections
     POSTGRES_SSL = "true"
-    # The web app's production domain; preview deployments of the web app aren't allowed
-    ALLOWED_ORIGINS = "https://${vercel_project.web.name}.vercel.app"
+    # The web app's custom domain only; its .vercel.app and preview URLs aren't allowed
+    ALLOWED_ORIGINS = "https://${local.web_domain}"
   }
 }
 

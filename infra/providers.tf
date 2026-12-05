@@ -11,13 +11,17 @@ terraform {
       source  = "neondatabase/neon"
       version = "0.19.0-beta.4"
     }
+    netlify = {
+      source  = "netlify/netlify"
+      version = "~> 0.4.4"
+    }
     vercel = {
       source  = "vercel/vercel"
       version = "~> 4.0"
     }
   }
 
-  required_version = "1.17.2"
+  required_version = "1.17.3"
 }
 
 provider "aws" {
@@ -30,5 +34,8 @@ provider "github" {
 }
 
 provider "neon" {}
+
+# Authenticates with the NETLIFY_API_TOKEN environment variable
+provider "netlify" {}
 
 provider "vercel" {}

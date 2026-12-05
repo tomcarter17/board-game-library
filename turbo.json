@@ -4,8 +4,10 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*", "$TURBO_ROOT$/packages/tsconfig/*.json"],
-      "outputs": ["dist/**"],
-      "env": ["VITE_*"]
+      // Nitro writes the web app's build to .vercel/output on Vercel and .output elsewhere
+      "outputs": ["dist/**", ".output/**", ".vercel/output/**"],
+      // VERCEL switches Nitro's preset, so it changes the build output
+      "env": ["VITE_*", "VERCEL"]
     },
     "test": {
       "dependsOn": ["^build"],
