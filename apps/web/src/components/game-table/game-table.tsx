@@ -6,6 +6,7 @@ import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-tab
 import type { ReactNode } from "react";
 
 import type { Game } from "@/api/games";
+import { formatPlayers, pluralize } from "@/utils/format";
 
 import Table from "../table";
 import RowActions from "./row-actions";
@@ -15,69 +16,83 @@ interface GamesTableProps {
   games: Game[];
 }
 
+function GameNameCell({ game }: { game: Game }) {
+  return (
+    <HStack gap={3}>
+      <Flex
+        align="center"
+        justify="center"
+        boxSize={9}
+        flexShrink={0}
+        rounded="lg"
+        bg="brand.subtle"
+        color="brand.fg"
+        fontWeight="semibold"
+        fontSize="sm"
+      >
+        {game.name.charAt(0).toUpperCase()}
+      </Flex>
+      <Link asChild fontWeight="medium" color="fg" _hover={{ color: "brand.fg" }}>
+        <RouterLink to="/games/$gameId" params={{ gameId: game.id }}>
+          {game.name}
+        </RouterLink>
+      </Link>
+    </HStack>
+  );
+}
+
+function PlayersCell({ game }: { game: Game }) {
+  return (
+    <HStack gap={1.5} color="fg.muted" fontSize="sm">
+      <GroupsRoundedIcon fontSize="small" />
+      <Text>{formatPlayers(game)}</Text>
+    </HStack>
+  );
+}
+
+function PlayCountBadge({ plays }: { plays: number }) {
+  return (
+    <Badge colorPalette={plays > 0 ? "brand" : "gray"} variant="subtle" size="md" rounded="full">
+      {pluralize(plays, "play")}
+    </Badge>
+  );
+}
+
+function GamesEmptyState({ action }: { action?: ReactNode }) {
+  return (
+    <EmptyState.Root paddingY={16}>
+      <EmptyState.Content>
+        <EmptyState.Indicator color="brand.fg" fontSize="4xl">
+          <ExtensionRoundedIcon fontSize="inherit" />
+        </EmptyState.Indicator>
+        <VStack textAlign="center">
+          <EmptyState.Title>No games yet</EmptyState.Title>
+          <EmptyState.Description>
+            Add your first game to start building your library.
+          </EmptyState.Description>
+        </VStack>
+        {action}
+      </EmptyState.Content>
+    </EmptyState.Root>
+  );
+}
+
 const features = tableFeatures({});
 const columnHelper = createColumnHelper<typeof features, Game>();
-
-export function formatPlayers({ minimumPlayers, maximumPlayers }: Game) {
-  if (minimumPlayers === maximumPlayers) {
-    return `${minimumPlayers} ${minimumPlayers === 1 ? "player" : "players"}`;
-  }
-
-  return `${minimumPlayers}–${maximumPlayers} players`;
-}
 
 const columns = columnHelper.columns([
   columnHelper.accessor("name", {
     header: () => "Game",
-    cell: ({ row }) => (
-      <HStack gap={3}>
-        <Flex
-          align="center"
-          justify="center"
-          boxSize={9}
-          flexShrink={0}
-          rounded="lg"
-          bg="brand.subtle"
-          color="brand.fg"
-          fontWeight="semibold"
-          fontSize="sm"
-        >
-          {row.original.name.charAt(0).toUpperCase()}
-        </Flex>
-        <Link asChild fontWeight="medium" color="fg" _hover={{ color: "brand.fg" }}>
-          <RouterLink to="/games/$gameId" params={{ gameId: row.original.id }}>
-            {row.original.name}
-          </RouterLink>
-        </Link>
-      </HStack>
-    ),
+    cell: ({ row }) => <GameNameCell game={row.original} />,
   }),
   columnHelper.display({
     id: "players",
     header: () => "Players",
-    cell: ({ row }) => (
-      <HStack gap={1.5} color="fg.muted" fontSize="sm">
-        <GroupsRoundedIcon fontSize="small" />
-        <Text>{formatPlayers(row.original)}</Text>
-      </HStack>
-    ),
+    cell: ({ row }) => <PlayersCell game={row.original} />,
   }),
   columnHelper.accessor("playCount", {
     header: () => "Plays",
-    cell: ({ getValue }) => {
-      const plays = getValue();
-
-      return (
-        <Badge
-          colorPalette={plays > 0 ? "brand" : "gray"}
-          variant="subtle"
-          size="md"
-          rounded="full"
-        >
-          {plays} {plays === 1 ? "play" : "plays"}
-        </Badge>
-      );
-    },
+    cell: ({ getValue }) => <PlayCountBadge plays={getValue()} />,
   }),
   columnHelper.display({
     id: "actions",
@@ -87,31 +102,7 @@ const columns = columnHelper.columns([
 ]);
 
 export default function GamesTable({ emptyAction, games }: GamesTableProps) {
-  const instance = useTable({
-    features,
-    data: games,
-    columns,
-  });
+  const instance = useTable({ features, data: games, columns });
 
-  return (
-    <Table
-      instance={instance}
-      emptyState={
-        <EmptyState.Root paddingY={16}>
-          <EmptyState.Content>
-            <EmptyState.Indicator color="brand.fg" fontSize="4xl">
-              <ExtensionRoundedIcon fontSize="inherit" />
-            </EmptyState.Indicator>
-            <VStack textAlign="center">
-              <EmptyState.Title>No games yet</EmptyState.Title>
-              <EmptyState.Description>
-                Add your first game to start building your library.
-              </EmptyState.Description>
-            </VStack>
-            {emptyAction}
-          </EmptyState.Content>
-        </EmptyState.Root>
-      }
-    />
-  );
+  return <Table instance={instance} emptyState={<GamesEmptyState action={emptyAction} />} />;
 }

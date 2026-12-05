@@ -1,8 +1,4 @@
-import {
-  type CreateGameRequest,
-  createGameSchema,
-  MAX_PLAYERS,
-} from "@board-game-library/api/schemas";
+import { type CreateGameRequest, createGameSchema } from "@board-game-library/api/schemas";
 import {
   Button,
   CloseButton,
@@ -10,13 +6,14 @@ import {
   type DialogOpenChangeDetails,
   Field,
   Input,
-  NumberInput,
   Portal,
   SimpleGrid,
   Stack,
 } from "@chakra-ui/react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import { formOptions, useForm } from "@tanstack/react-form";
+
+import PlayerCountField from "./player-count-field";
 
 interface CreateGameModalProps {
   isOpen: boolean;
@@ -96,58 +93,31 @@ export default function CreateGameModal({ isOpen, onChangeOpen, onConfirm }: Cre
                       );
                     }}
                   </form.Field>
+                  {/* Unlike the name, player range errors show before the field is touched */}
                   <SimpleGrid columns={2} gap={4}>
                     <form.Field name="minimumPlayers">
-                      {(field) => {
-                        const error = firstError(field.state.meta.errors);
-
-                        return (
-                          <Field.Root invalid={!!error} required>
-                            <Field.Label>Minimum players</Field.Label>
-                            <NumberInput.Root
-                              width="full"
-                              min={1}
-                              max={MAX_PLAYERS}
-                              value={
-                                Number.isNaN(field.state.value) ? "" : String(field.state.value)
-                              }
-                              onValueChange={({ valueAsNumber }) =>
-                                field.handleChange(valueAsNumber)
-                              }
-                            >
-                              <NumberInput.Control />
-                              <NumberInput.Input name={field.name} onBlur={field.handleBlur} />
-                            </NumberInput.Root>
-                            <Field.ErrorText>{error}</Field.ErrorText>
-                          </Field.Root>
-                        );
-                      }}
+                      {(field) => (
+                        <PlayerCountField
+                          label="Minimum players"
+                          name={field.name}
+                          value={field.state.value}
+                          error={firstError(field.state.meta.errors)}
+                          onBlur={field.handleBlur}
+                          onChange={field.handleChange}
+                        />
+                      )}
                     </form.Field>
                     <form.Field name="maximumPlayers">
-                      {(field) => {
-                        const error = firstError(field.state.meta.errors);
-
-                        return (
-                          <Field.Root invalid={!!error} required>
-                            <Field.Label>Maximum players</Field.Label>
-                            <NumberInput.Root
-                              width="full"
-                              min={1}
-                              max={MAX_PLAYERS}
-                              value={
-                                Number.isNaN(field.state.value) ? "" : String(field.state.value)
-                              }
-                              onValueChange={({ valueAsNumber }) =>
-                                field.handleChange(valueAsNumber)
-                              }
-                            >
-                              <NumberInput.Control />
-                              <NumberInput.Input name={field.name} onBlur={field.handleBlur} />
-                            </NumberInput.Root>
-                            <Field.ErrorText>{error}</Field.ErrorText>
-                          </Field.Root>
-                        );
-                      }}
+                      {(field) => (
+                        <PlayerCountField
+                          label="Maximum players"
+                          name={field.name}
+                          value={field.state.value}
+                          error={firstError(field.state.meta.errors)}
+                          onBlur={field.handleBlur}
+                          onChange={field.handleChange}
+                        />
+                      )}
                     </form.Field>
                   </SimpleGrid>
                 </Stack>

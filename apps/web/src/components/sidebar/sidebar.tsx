@@ -59,75 +59,85 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
   );
 }
 
+function MobileTopBar({ pathname }: { pathname: string }) {
+  return (
+    <Flex
+      as="header"
+      display={{ base: "flex", md: "none" }}
+      position="sticky"
+      top={0}
+      zIndex="sticky"
+      align="center"
+      justify="space-between"
+      gap={2}
+      paddingX={4}
+      paddingY={3}
+      bg="bg"
+      borderBottomWidth="1px"
+      borderColor="border"
+    >
+      <BrandMark compact />
+      <HStack as="nav" gap={1}>
+        {links.map(({ isActive, ...link }) => (
+          <SidebarLink key={link.url} {...link} active={isActive(pathname)} iconOnly />
+        ))}
+        <Avatar.Root size="xs" marginStart={1}>
+          <Avatar.Fallback name={user.name} />
+          <Avatar.Image src={user.imageUrl} />
+        </Avatar.Root>
+      </HStack>
+    </Flex>
+  );
+}
+
+function DesktopSidebar({ pathname }: { pathname: string }) {
+  return (
+    <Flex
+      as="aside"
+      display={{ base: "none", md: "flex" }}
+      direction="column"
+      position="sticky"
+      top={0}
+      height="100dvh"
+      width="260px"
+      flexShrink={0}
+      gap={6}
+      padding={5}
+      bg="bg"
+      borderRightWidth="1px"
+      borderColor="border"
+    >
+      <BrandMark />
+      <Stack as="nav" gap={1} flex={1}>
+        <Text
+          fontSize="xs"
+          fontWeight="medium"
+          textTransform="uppercase"
+          letterSpacing="wider"
+          color="fg.subtle"
+          paddingX={3}
+          marginBottom={1}
+        >
+          Menu
+        </Text>
+        {links.map(({ isActive, ...link }) => (
+          <SidebarLink key={link.url} {...link} active={isActive(pathname)} />
+        ))}
+      </Stack>
+      <Separator />
+      <SidebarUserCard {...user} />
+    </Flex>
+  );
+}
+
+// Both are always rendered; CSS breakpoints decide which one is visible
 export default function Sidebar() {
   const pathname = useLocation({ select: (location) => location.pathname });
 
   return (
     <>
-      {/* Mobile top bar */}
-      <Flex
-        as="header"
-        display={{ base: "flex", md: "none" }}
-        position="sticky"
-        top={0}
-        zIndex="sticky"
-        align="center"
-        justify="space-between"
-        gap={2}
-        paddingX={4}
-        paddingY={3}
-        bg="bg"
-        borderBottomWidth="1px"
-        borderColor="border"
-      >
-        <BrandMark compact />
-        <HStack as="nav" gap={1}>
-          {links.map(({ isActive, ...link }) => (
-            <SidebarLink key={link.url} {...link} active={isActive(pathname)} iconOnly />
-          ))}
-          <Avatar.Root size="xs" marginStart={1}>
-            <Avatar.Fallback name={user.name} />
-            <Avatar.Image src={user.imageUrl} />
-          </Avatar.Root>
-        </HStack>
-      </Flex>
-
-      {/* Desktop sidebar */}
-      <Flex
-        as="aside"
-        display={{ base: "none", md: "flex" }}
-        direction="column"
-        position="sticky"
-        top={0}
-        height="100dvh"
-        width="260px"
-        flexShrink={0}
-        gap={6}
-        padding={5}
-        bg="bg"
-        borderRightWidth="1px"
-        borderColor="border"
-      >
-        <BrandMark />
-        <Stack as="nav" gap={1} flex={1}>
-          <Text
-            fontSize="xs"
-            fontWeight="medium"
-            textTransform="uppercase"
-            letterSpacing="wider"
-            color="fg.subtle"
-            paddingX={3}
-            marginBottom={1}
-          >
-            Menu
-          </Text>
-          {links.map(({ isActive, ...link }) => (
-            <SidebarLink key={link.url} {...link} active={isActive(pathname)} />
-          ))}
-        </Stack>
-        <Separator />
-        <SidebarUserCard {...user} />
-      </Flex>
+      <MobileTopBar pathname={pathname} />
+      <DesktopSidebar pathname={pathname} />
     </>
   );
 }

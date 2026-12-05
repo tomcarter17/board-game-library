@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { type InferRequestType, type InferResponseType, parseResponse } from "hono/client";
 
 import { getApiClient } from "./client";
@@ -40,4 +40,23 @@ export async function createGame(input: CreateGameRequest) {
 
 export async function deleteGame(id: string) {
   await parseResponse(game().$delete({ param: { gameId: id } }));
+}
+
+// Both mutations refetch the game list once they settle, whether they succeeded or not
+function useInvalidateGameList() {
+  const queryClient = useQueryClient();
+
+  return () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GAMES });
+}
+
+export function useCreateGame() {
+  const invalidateGameList = useInvalidateGameList();
+
+  return useMutation({ mutationFn: createGame, onSettled: invalidateGameList });
+}
+
+export function useDeleteGame() {
+  const invalidateGameList = useInvalidateGameList();
+
+  return useMutation({ mutationFn: deleteGame, onSettled: invalidateGameList });
 }

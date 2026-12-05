@@ -1,9 +1,7 @@
-import { Flex, type DialogOpenChangeDetails } from "@chakra-ui/react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Flex } from "@chakra-ui/react";
 import { useState } from "react";
 
-import { deleteGame } from "@/api/games";
-import { QUERY_KEYS } from "@/api/query-keys";
+import { useDeleteGame } from "@/api/games";
 
 import DeleteGameModal from "../delete-game-modal";
 
@@ -13,27 +11,19 @@ interface RowActionsProps {
 }
 
 export default function RowActions({ gameId, gameName }: RowActionsProps) {
-  const queryClient = useQueryClient();
-
-  const { mutate: onDelete } = useMutation({
-    mutationFn: deleteGame,
-    onSettled: async () => {
-      await queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GAMES });
-    },
-  });
-
-  const [deleteModalOpen, setDeleteModalOpen] = useState<DialogOpenChangeDetails>({ open: false });
+  const { mutate: deleteGame } = useDeleteGame();
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
 
   function onConfirm() {
-    onDelete(gameId);
-    setDeleteModalOpen({ open: false });
+    deleteGame(gameId);
+    setDeleteModalOpen(false);
   }
 
   return (
     <Flex justify="flex-end">
       <DeleteGameModal
-        isOpen={deleteModalOpen.open}
-        onChangeOpen={setDeleteModalOpen}
+        isOpen={deleteModalOpen}
+        onChangeOpen={({ open }) => setDeleteModalOpen(open)}
         onConfirm={onConfirm}
         gameName={gameName}
       />

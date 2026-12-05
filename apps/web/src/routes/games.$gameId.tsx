@@ -6,9 +6,9 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { getGameDetailQuery } from "@/api/games";
-import { formatPlayers } from "@/components/game-table/game-table";
 import PageContainer from "@/components/page-container";
 import StatCard from "@/components/stat-card";
+import { formatPlayers } from "@/utils/format";
 
 export const Route = createFileRoute("/games/$gameId")({
   component: GameDetailPage,
