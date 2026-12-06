@@ -13,7 +13,7 @@
     "dev": "bun run --hot src/main.ts",
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix .",
-    "test": "bun test",
+    "test": "vitest run",
     "typecheck": "tsc -p ."
   },
   "dependencies": {
@@ -29,6 +29,7 @@
     "@types/bun": "1.4.5",
     "@types/pg": "8.23.1",
     "drizzle-kit": "0.31.11",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
   }
 }

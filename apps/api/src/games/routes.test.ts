@@ -1,6 +1,5 @@
-import { beforeEach, describe, expect, it } from "bun:test";
-
 import { Hono } from "hono";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import type { AuthVariables } from "../auth";
 import type { GameRepository } from "./repository";

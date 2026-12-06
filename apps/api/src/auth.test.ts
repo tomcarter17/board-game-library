@@ -1,7 +1,6 @@
-import { beforeAll, describe, expect, it } from "bun:test";
-
 import { Hono } from "hono";
 import { createLocalJWKSet, exportJWK, generateKeyPair, type JWTVerifyGetKey, SignJWT } from "jose";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { requireAuth } from "./auth";
 
