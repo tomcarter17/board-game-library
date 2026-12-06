@@ -5,7 +5,10 @@
     "packages": [
       "apps/*",
       "packages/*"
-    ]
+    ],
+    "catalog": {
+      "vitest": "5.1.2"
+    }
   },
   "type": "module",
   "scripts": {

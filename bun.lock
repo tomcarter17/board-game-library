@@ -31,7 +31,7 @@
         "@types/pg": "8.23.1",
         "drizzle-kit": "0.31.11",
         "typescript": "7.0.2",
-        "vitest": "5.1.2",
+        "vitest": "catalog:",
       },
     },
     "apps/mobile": {
@@ -110,7 +110,7 @@
         "storybook": "11.0.0",
         "typescript": "7.0.2",
         "vite": "8.4.0",
-        "vitest": "5.1.2",
+        "vitest": "catalog:",
         "vitest-browser-react": "2.3.0",
       },
     },
@@ -121,6 +121,9 @@
   "overrides": {
     "esbuild": "0.25.0",
     "minimatch": "11.0.8",
+  },
+  "catalog": {
+    "vitest": "5.1.2",
   },
   "packages": {
     "2g": ["2g@1.0.1", "", { "peerDependencies": { "typescript": ">=5.8.0" }, "optionalPeers": ["typescript"], "bin": { "2g": "bin/cli.js" } }, "sha512-+uViadKOS/wwR4pFu5g8TPn3QHpKqoX19JHCnp8k/3cLpImdcXozwvZA6Q/5PeW3AcU8neL8faaMidBcv7o8CA=="],
