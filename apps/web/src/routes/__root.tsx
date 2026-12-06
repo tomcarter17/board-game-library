@@ -1,12 +1,10 @@
 /// <reference types="vite/client" />
-import { Box, ChakraProvider, Flex } from "@chakra-ui/react";
+import { ChakraProvider } from "@chakra-ui/react";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { formDevtoolsPlugin } from "@tanstack/react-form-devtools";
 import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-
-import Sidebar from "@/components/sidebar";
 
 import { system } from "../theme";
 
@@ -41,12 +39,8 @@ function RootDocument() {
       </head>
       <body>
         <ChakraProvider value={system}>
-          <Flex minHeight="100dvh" direction={{ base: "column", md: "row" }}>
-            <Sidebar />
-            <Box as="main" flex="1" minWidth={0}>
-              <Outlet />
-            </Box>
-          </Flex>
+          {/* Pages that need a signed-in user render inside the _authed layout, with the sidebar */}
+          <Outlet />
 
           <TanStackDevtools
             plugins={[

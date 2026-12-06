@@ -2,13 +2,13 @@ import { createServerOnlyFn } from "@tanstack/react-start";
 import * as z from "zod";
 
 const serverEnvSchema = z.object({
-  // Base URL of the API, including its /api prefix
-  API_URL: z.url(),
-  // Lets server-side requests through Vercel Authentication on the API project; unset locally
-  API_PROTECTION_BYPASS_SECRET: z.string().min(1).optional(),
+  // Neon Auth service that /api/auth/* proxies to
+  NEON_AUTH_BASE_URL: z.url(),
+  // Signs the session cache cookie the auth proxy sets; the toolkit needs at least 32 characters
+  NEON_AUTH_COOKIE_SECRET: z.string().min(32),
 });
 
-// Server-only so the bypass secret can never end up in the browser bundle
+// Server-only so the cookie secret can never end up in the browser bundle
 export const getServerEnv = createServerOnlyFn(() => {
   const result = serverEnvSchema.safeParse(process.env);
 
@@ -17,12 +17,4 @@ export const getServerEnv = createServerOnlyFn(() => {
   }
 
   return result.data;
-});
-
-export const getApiRequestHeaders = createServerOnlyFn((): Record<string, string> => {
-  const { API_PROTECTION_BYPASS_SECRET } = getServerEnv();
-
-  return API_PROTECTION_BYPASS_SECRET
-    ? { "x-vercel-protection-bypass": API_PROTECTION_BYPASS_SECRET }
-    : {};
 });

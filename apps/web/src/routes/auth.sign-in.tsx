@@ -1,0 +1,50 @@
+import { Link } from "@chakra-ui/react";
+import { createFileRoute, Link as RouterLink, redirect, useRouter } from "@tanstack/react-router";
+
+import { getAuthClient } from "@/auth/client";
+import { authSearchSchema, getSafeRedirect } from "@/auth/redirect";
+import { getSession } from "@/auth/session";
+import AuthCard from "@/components/auth-card";
+import AuthForm, { type SignInValues } from "@/components/auth-form";
+
+export const Route = createFileRoute("/auth/sign-in")({
+  validateSearch: authSearchSchema,
+  // Already signed in: skip straight to where they were going
+  beforeLoad: async ({ search }) => {
+    if (await getSession()) throw redirect({ href: getSafeRedirect(search.redirect) });
+  },
+  head: () => ({ meta: [{ title: "Sign in · Board Game Library" }] }),
+  component: SignInPage,
+});
+
+function SignInPage() {
+  const search = Route.useSearch();
+  const router = useRouter();
+
+  const onSubmit = async (values: SignInValues) => {
+    const { error } = await getAuthClient().signIn.email(values);
+    if (error) return error.message ?? "Couldn't sign you in. Please try again.";
+
+    await router.navigate({ href: getSafeRedirect(search.redirect), replace: true });
+    return undefined;
+  };
+
+  return (
+    <AuthCard
+      title="Welcome back"
+      description="Sign in to your board game library."
+      footer={
+        <>
+          New here?{" "}
+          <Link asChild colorPalette="brand" fontWeight="medium">
+            <RouterLink to="/auth/sign-up" search={search}>
+              Create an account
+            </RouterLink>
+          </Link>
+        </>
+      }
+    >
+      <AuthForm mode="sign-in" onSubmit={onSubmit} />
+    </AuthCard>
+  );
+}

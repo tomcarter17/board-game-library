@@ -1,4 +1,12 @@
+data "vercel_team_config" "team" {
+  id = local.vercel_team_id
+}
+
 locals {
+  # Vercel names preview deployments <project>-<hash>-<team>.<suffix> and branch previews
+  # <project>-git-<branch>-<team>.<suffix>. `*` matches within one hostname label (apps/api/src/allowed-origins.ts)
+  web_preview_origin_pattern = "https://${vercel_project.web.name}-*-${data.vercel_team_config.team.slug}.${coalesce(data.vercel_team_config.team.preview_deployment_suffix, "vercel.app")}"
+
   # Targets for the API's runtime config: every deployment talks to the Neon database
   api_env_targets = ["production", "preview"]
 
@@ -10,8 +18,14 @@ locals {
     POSTGRES_USER = neon_role.app.name
     # Neon only accepts TLS connections
     POSTGRES_SSL = "true"
-    # The web app's custom domain only; its .vercel.app and preview URLs aren't allowed
-    ALLOWED_ORIGINS = "https://${local.web_domain}"
+    # The web app's custom domain and its preview deployments. CORS isn't what protects the API
+    # (every request needs a Neon Auth JWT), so a pattern is fine here
+    ALLOWED_ORIGINS = join(",", [
+      "https://${local.web_domain}",
+      local.web_preview_origin_pattern,
+    ])
+    # Signing keys the API verifies Neon Auth JWTs against
+    NEON_AUTH_JWKS_URL = neon_auth.app.jwks_url
   }
 }
 

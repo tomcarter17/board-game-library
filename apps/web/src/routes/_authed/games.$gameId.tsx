@@ -10,7 +10,7 @@ import PageContainer from "@/components/page-container";
 import StatCard from "@/components/stat-card";
 import { formatPlayers } from "@/utils/format";
 
-export const Route = createFileRoute("/games/$gameId")({
+export const Route = createFileRoute("/_authed/games/$gameId")({
   component: GameDetailPage,
   loader: ({ context, params: { gameId } }) =>
     context.queryClient.ensureQueryData(getGameDetailQuery(gameId)),

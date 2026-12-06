@@ -3,6 +3,8 @@ import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { logger } from "hono/logger";
 
+import { createOriginMatcher } from "./allowed-origins";
+import { createJwks, requireAuth } from "./auth";
 import { db } from "./db/db";
 import { env } from "./env";
 import { DrizzleGameRepository } from "./games/repository";
@@ -17,7 +19,7 @@ app.use(logger());
 app.use(
   "*",
   cors({
-    origin: env.ALLOWED_ORIGINS,
+    origin: createOriginMatcher(env.ALLOWED_ORIGINS),
     allowMethods: ["GET", "POST", "PATCH", "DELETE"],
     allowHeaders: ["Content-Type", "Authorization"],
     exposeHeaders: ["Content-Type", "Authorization"],
@@ -25,6 +27,9 @@ app.use(
     maxAge: 600,
   }),
 );
+
+// After CORS, so preflight requests (which carry no token) are answered before this runs
+app.use("*", requireAuth(createJwks(env.NEON_AUTH_JWKS_URL)));
 
 // Typed without the /api prefix so clients use the same base URL as before (…/api)
 const routes = new Hono().route("/games", createGameRoutes(gameRepository));

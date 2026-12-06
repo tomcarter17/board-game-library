@@ -1,0 +1,51 @@
+import { Link } from "@chakra-ui/react";
+import { createFileRoute, Link as RouterLink, redirect, useRouter } from "@tanstack/react-router";
+
+import { getAuthClient } from "@/auth/client";
+import { authSearchSchema, getSafeRedirect } from "@/auth/redirect";
+import { getSession } from "@/auth/session";
+import AuthCard from "@/components/auth-card";
+import AuthForm, { type SignUpValues } from "@/components/auth-form";
+
+export const Route = createFileRoute("/auth/sign-up")({
+  validateSearch: authSearchSchema,
+  // Already signed in: skip straight to where they were going
+  beforeLoad: async ({ search }) => {
+    if (await getSession()) throw redirect({ href: getSafeRedirect(search.redirect) });
+  },
+  head: () => ({ meta: [{ title: "Create account · Board Game Library" }] }),
+  component: SignUpPage,
+});
+
+function SignUpPage() {
+  const search = Route.useSearch();
+  const router = useRouter();
+
+  // Email verification is off for this branch (infra/auth.tf), so sign-up also signs the user in
+  const onSubmit = async (values: SignUpValues) => {
+    const { error } = await getAuthClient().signUp.email(values);
+    if (error) return error.message ?? "Couldn't create your account. Please try again.";
+
+    await router.navigate({ href: getSafeRedirect(search.redirect), replace: true });
+    return undefined;
+  };
+
+  return (
+    <AuthCard
+      title="Create your account"
+      description="Start tracking the games on your shelf."
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link asChild colorPalette="brand" fontWeight="medium">
+            <RouterLink to="/auth/sign-in" search={search}>
+              Sign in
+            </RouterLink>
+          </Link>
+        </>
+      }
+    >
+      <AuthForm mode="sign-up" onSubmit={onSubmit} />
+    </AuthCard>
+  );
+}
