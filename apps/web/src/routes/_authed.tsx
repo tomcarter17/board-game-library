@@ -1,6 +1,7 @@
 import { Box, Flex } from "@chakra-ui/react";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
+import { getProfileQuery } from "@/api/profile";
 import { getSession } from "@/auth/session";
 import { useSignOut } from "@/auth/use-sign-out";
 import Sidebar from "@/components/sidebar";
@@ -8,13 +9,20 @@ import Sidebar from "@/components/sidebar";
 // Layout for every page that needs a signed-in user. Its beforeLoad runs before any child loader,
 // so signed-out visitors are redirected before the API is called
 export const Route = createFileRoute("/_authed")({
-  beforeLoad: async ({ location }) => {
+  beforeLoad: async ({ context, location }) => {
     const user = await getSession();
     if (!user) {
       throw redirect({ to: "/auth/sign-in", search: { redirect: location.href } });
     }
 
-    return { user };
+    // Every signed-in user must choose a username before using the app. Cached after the first
+    // check, so later navigations don't call the API again
+    const profile = await context.queryClient.ensureQueryData(getProfileQuery());
+    if (!profile) {
+      throw redirect({ to: "/welcome", search: { redirect: location.href } });
+    }
+
+    return { user, profile };
   },
   component: AuthedLayout,
 });
