@@ -21,7 +21,7 @@
     "@hono/zod-validator": "0.9.1",
     "drizzle-orm": "0.45.4",
     "hono": "catalog:",
-    "jose": "6.2.5",
+    "jose": "6.3.1",
     "pg": "8.23.1",
     "zod": "catalog:"
   },
