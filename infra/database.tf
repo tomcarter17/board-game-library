@@ -1,7 +1,8 @@
 resource "neon_project" "app" {
-  name      = "board-game-library"
-  org_id    = "org-young-wildflower-91272604"
-  region_id = "aws-eu-west-2"
+  name       = "board-game-library"
+  org_id     = "org-young-wildflower-91272604"
+  region_id  = "aws-eu-west-2"
+  pg_version = "18"
 }
 
 resource "neon_role" "app" {
