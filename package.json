@@ -44,7 +44,7 @@
   },
   "overrides": {
     "esbuild": "0.25.0",
-    "minimatch": "11.0.8"
+    "minimatch": "11.0.10"
   },
   "packageManager": "bun@1.4.5"
 }
