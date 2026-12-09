@@ -9,8 +9,11 @@ import { db } from "./db/db";
 import { env } from "./env";
 import { DrizzleGameRepository } from "./games/repository";
 import { createGameRoutes } from "./games/routes";
+import { DrizzleProfileRepository } from "./profiles/repository";
+import { createProfileRoutes } from "./profiles/routes";
 
 const gameRepository = new DrizzleGameRepository(db);
+const profileRepository = new DrizzleProfileRepository(db);
 
 const app = new Hono().basePath("/api");
 
@@ -32,7 +35,9 @@ app.use(
 app.use("*", requireAuth(createJwks(env.NEON_AUTH_JWKS_URL)));
 
 // Typed without the /api prefix so clients use the same base URL as before (…/api)
-const routes = new Hono().route("/games", createGameRoutes(gameRepository));
+const routes = new Hono()
+  .route("/games", createGameRoutes(gameRepository))
+  .route("/profile", createProfileRoutes(profileRepository));
 
 app.route("/", routes);
 
