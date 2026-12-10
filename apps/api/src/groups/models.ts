@@ -48,3 +48,26 @@ export const groupMembers = pgTable(
       .where(sql`${table.role} = 'owner'`),
   ],
 );
+
+// One-time links that let someone join a group without the owner's further approval. The link
+// carries a random token; only its SHA-256 hash is stored, so a database leak can't be used to join
+export const groupInvites = pgTable(
+  "group_invites",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    // Invites stop working once their creator is no longer a member (see the repository)
+    createdBy: text("created_by")
+      .notNull()
+      .references(() => profiles.userId, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    revokedAt: timestamp("revoked_at"),
+    // Set together when someone joins with the invite. Each invite can be used once
+    usedBy: text("used_by").references(() => profiles.userId, { onDelete: "set null" }),
+    usedAt: timestamp("used_at"),
+  },
+  (table) => [index("group_invites_group_id_idx").on(table.groupId)],
+);

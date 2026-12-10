@@ -1,5 +1,12 @@
 import { type PublicUserResponse, toPublicUserResponse } from "../profiles/serializers";
-import type { GroupMemberRow, GroupRole, MemberGroupRow } from "./types";
+import type {
+  AcceptInviteResult,
+  GroupInviteRow,
+  GroupMemberRow,
+  GroupRole,
+  InvitePreviewRow,
+  MemberGroupRow,
+} from "./types";
 
 /** A group as sent over HTTP to one of its members. RPC clients infer this type. */
 export type GroupResponse = {
@@ -34,4 +41,50 @@ export function toGroupMemberResponse(row: GroupMemberRow): GroupMemberResponse 
     role: row.role,
     joinedAt: row.joinedAt.toISOString(),
   };
+}
+
+/** A pending invite, as listed to the group's owner. The token is only sent once, on creation. */
+export type GroupInviteResponse = {
+  id: string;
+  createdAt: string;
+};
+
+export type CreatedGroupInviteResponse = GroupInviteResponse & {
+  // Goes in the invite link. Not stored, so it can't be shown again
+  token: string;
+};
+
+export function toGroupInviteResponse(row: GroupInviteRow): GroupInviteResponse {
+  return {
+    id: row.id,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+/** What someone with an invite link sees before joining. They may not be a member yet. */
+export type InvitePreviewResponse = {
+  group: { id: string; name: string };
+  memberCount: number;
+  invitedBy: PublicUserResponse;
+  // Whether the requesting user is already in the group
+  isMember: boolean;
+};
+
+export function toInvitePreviewResponse(row: InvitePreviewRow): InvitePreviewResponse {
+  return {
+    group: { id: row.group.id, name: row.group.name },
+    memberCount: row.memberCount,
+    invitedBy: toPublicUserResponse(row.invitedBy),
+    isMember: row.isMember,
+  };
+}
+
+export type AcceptInviteResponse = {
+  group: GroupResponse;
+  // False if the user was already a member
+  joined: boolean;
+};
+
+export function toAcceptInviteResponse(result: AcceptInviteResult): AcceptInviteResponse {
+  return { group: toGroupResponse(result.group), joined: result.joined };
 }
