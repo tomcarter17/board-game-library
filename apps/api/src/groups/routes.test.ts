@@ -8,12 +8,20 @@ import type { CreateProfileResult, ProfileRow } from "../profiles/types";
 import type { GroupRepository } from "./repository";
 import { createGroupRoutes } from "./routes";
 import { GROUP_NAME_MAX_LENGTH } from "./schemas";
-import type { CreateGroupInput, GroupRole, GroupRow, MemberGroupRow } from "./types";
+import type {
+  CreateGroupInput,
+  GroupMemberRow,
+  GroupRole,
+  GroupRow,
+  MemberGroupRow,
+} from "./types";
 
 // Mirrors DrizzleGroupRepository's scoping: a group is only visible to its members
 class InMemoryGroupRepository implements GroupRepository {
   groups: GroupRow[] = [];
-  members: { groupId: string; userId: string; role: GroupRole }[] = [];
+  members: { groupId: string; userId: string; role: GroupRole; joinedAt: Date }[] = [];
+  // Shared with StubProfileRepository, standing in for the join to profiles
+  profiles: ProfileRow[] = [];
 
   private memberGroups(userId: string): MemberGroupRow[] {
     return this.members
@@ -32,11 +40,34 @@ class InMemoryGroupRepository implements GroupRepository {
     return this.memberGroups(userId).sort((a, b) => a.name.localeCompare(b.name));
   }
 
+  async getGroupMembers(userId: string, groupId: string) {
+    if (!(await this.getGroup(userId, groupId))) {
+      return undefined;
+    }
+
+    return this.members
+      .filter((member) => member.groupId === groupId)
+      .flatMap((member): GroupMemberRow[] => {
+        const profile = this.profiles.find((row) => row.userId === member.userId);
+        return profile ? [{ profile, role: member.role, joinedAt: member.joinedAt }] : [];
+      })
+      .sort(
+        (a, b) =>
+          Number(b.role === "owner") - Number(a.role === "owner") ||
+          a.profile.username.toLowerCase().localeCompare(b.profile.username.toLowerCase()),
+      );
+  }
+
+  // Stands in for joining a group (BGL-11) until there's a route for it
+  addMember(groupId: string, userId: string) {
+    this.members.push({ groupId, userId, role: "member", joinedAt: new Date() });
+  }
+
   async createGroup(userId: string, input: CreateGroupInput) {
     const now = new Date();
     const group: GroupRow = { ...input, id: crypto.randomUUID(), createdAt: now, updatedAt: now };
     this.groups.push(group);
-    this.members.push({ groupId: group.id, userId, role: "owner" });
+    this.members.push({ groupId: group.id, userId, role: "owner", joinedAt: now });
     return { ...group, role: "owner" as const };
   }
 }
@@ -78,11 +109,12 @@ const createGroup = async (userId: string, name: string) => {
 beforeEach(() => {
   groupRepository = new InMemoryGroupRepository();
   profileRepository = new StubProfileRepository();
-  profileRepository.rows = ["alice", "bob"].map((userId) => ({
-    userId,
-    username: userId,
+  profileRepository.rows = ["alice", "bob", "Dave", "erin"].map((username) => ({
+    userId: username.toLowerCase(),
+    username,
     createdAt: new Date(),
   }));
+  groupRepository.profiles = profileRepository.rows;
   app = new Hono<{ Variables: AuthVariables }>()
     .use(async (c, next) => {
       c.set("userId", c.req.header("X-Test-User") ?? "");
@@ -101,7 +133,12 @@ describe("group routes", () => {
     expect(response.status).toBe(201);
     expect(await response.json()).toMatchObject({ name: "Friday night", role: "owner" });
     expect(groupRepository.members).toEqual([
-      { groupId: groupRepository.groups[0]?.id, userId: "alice", role: "owner" },
+      {
+        groupId: groupRepository.groups[0]?.id,
+        userId: "alice",
+        role: "owner",
+        joinedAt: expect.any(Date),
+      },
     ]);
   });
 
@@ -163,5 +200,65 @@ describe("group routes", () => {
     expect(response.status).toBe(403);
     expect(await response.json()).toEqual(usernameRequired);
     expect(groupRepository.groups).toHaveLength(0);
+  });
+
+  describe("members", () => {
+    it("lists a group's members to each of them, owner first and then by username", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.addMember(group.id, "erin");
+      groupRepository.addMember(group.id, "bob");
+      groupRepository.addMember(group.id, "dave");
+
+      for (const userId of ["alice", "bob"]) {
+        const response = await as(userId, `/groups/${group.id}/members`);
+        const members = (await response.json()) as { username: string; role: GroupRole }[];
+
+        expect(response.status).toBe(200);
+        expect(members.map(({ username, role }) => ({ username, role }))).toEqual([
+          { username: "alice", role: "owner" },
+          { username: "bob", role: "member" },
+          { username: "Dave", role: "member" },
+          { username: "erin", role: "member" },
+        ]);
+      }
+    });
+
+    it("only shows each member's public details", async () => {
+      const group = await createGroup("alice", "Friday night");
+
+      const response = await as("alice", `/groups/${group.id}/members`);
+
+      expect(await response.json()).toEqual([
+        { id: "alice", username: "alice", role: "owner", joinedAt: expect.any(String) },
+      ]);
+    });
+
+    it("doesn't include members of other groups", async () => {
+      const group = await createGroup("alice", "Friday night");
+      const otherGroup = await createGroup("bob", "Bob's group");
+      groupRepository.addMember(otherGroup.id, "erin");
+
+      const response = await as("alice", `/groups/${group.id}/members`);
+      const members = (await response.json()) as { username: string }[];
+
+      expect(members.map((member) => member.username)).toEqual(["alice"]);
+    });
+
+    it("hides the member list from users who aren't members", async () => {
+      const group = await createGroup("alice", "Friday night");
+
+      const response = await as("bob", `/groups/${group.id}/members`);
+
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({ error: "Not Found" });
+    });
+
+    it("returns 404 for a group that doesn't exist", async () => {
+      expect((await as("alice", `/groups/${crypto.randomUUID()}/members`)).status).toBe(404);
+    });
+
+    it("rejects a malformed group ID", async () => {
+      expect((await as("alice", "/groups/not-a-uuid/members")).status).toBe(400);
+    });
   });
 });

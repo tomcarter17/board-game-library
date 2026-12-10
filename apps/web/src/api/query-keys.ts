@@ -4,5 +4,7 @@ export const QUERY_KEYS = {
   GAMES: ["games"],
   GAME_DETAIL: ["game-detail"],
   GROUPS: ["groups"],
+  GROUP_DETAIL: ["group-detail"],
+  GROUP_MEMBERS: ["group-members"],
   PROFILE: ["profile"],
 } as const satisfies Record<string, QueryKey>;

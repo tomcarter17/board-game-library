@@ -12,11 +12,12 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
-import { Route as AuthedGroupsRouteImport } from './routes/_authed/groups'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
 import { Route as AuthSignInRouteImport } from './routes/auth.sign-in'
 import { Route as AuthSignUpRouteImport } from './routes/auth.sign-up'
 import { Route as AuthedGamesGameIdRouteImport } from './routes/_authed/games.$gameId'
+import { Route as AuthedGroupsIndexRouteImport } from './routes/_authed/groups.index'
+import { Route as AuthedGroupsGroupIdRouteImport } from './routes/_authed/groups.$groupId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const AuthedRoute = AuthedRouteImport.update({
@@ -31,11 +32,6 @@ const WelcomeRoute = WelcomeRouteImport.update({
 const AuthedIndexRoute = AuthedIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AuthedRoute,
-} as any)
-const AuthedGroupsRoute = AuthedGroupsRouteImport.update({
-  id: '/groups',
-  path: '/groups',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
@@ -58,6 +54,16 @@ const AuthedGamesGameIdRoute = AuthedGamesGameIdRouteImport.update({
   path: '/games/$gameId',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedGroupsIndexRoute = AuthedGroupsIndexRouteImport.update({
+  id: '/groups/',
+  path: '/groups/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedGroupsGroupIdRoute = AuthedGroupsGroupIdRouteImport.update({
+  id: '/groups/$groupId',
+  path: '/groups/$groupId',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -67,67 +73,73 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
   '/welcome': typeof WelcomeRoute
-  '/groups': typeof AuthedGroupsRoute
   '/settings': typeof AuthedSettingsRoute
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/games/$gameId': typeof AuthedGamesGameIdRoute
+  '/groups/$groupId': typeof AuthedGroupsGroupIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/groups/': typeof AuthedGroupsIndexRoute
 }
 export interface FileRoutesByTo {
   '/welcome': typeof WelcomeRoute
-  '/groups': typeof AuthedGroupsRoute
   '/settings': typeof AuthedSettingsRoute
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/': typeof AuthedIndexRoute
   '/games/$gameId': typeof AuthedGamesGameIdRoute
+  '/groups/$groupId': typeof AuthedGroupsGroupIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/groups': typeof AuthedGroupsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authed': typeof AuthedRouteWithChildren
   '/welcome': typeof WelcomeRoute
-  '/_authed/groups': typeof AuthedGroupsRoute
   '/_authed/settings': typeof AuthedSettingsRoute
   '/auth/sign-in': typeof AuthSignInRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/_authed/': typeof AuthedIndexRoute
   '/_authed/games/$gameId': typeof AuthedGamesGameIdRoute
+  '/_authed/groups/$groupId': typeof AuthedGroupsGroupIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/_authed/groups/': typeof AuthedGroupsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/welcome'
-    | '/groups'
     | '/settings'
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/games/$gameId'
+    | '/groups/$groupId'
     | '/api/auth/$'
+    | '/groups/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/welcome'
-    | '/groups'
     | '/settings'
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/'
     | '/games/$gameId'
+    | '/groups/$groupId'
     | '/api/auth/$'
+    | '/groups'
   id:
     | '__root__'
     | '/_authed'
     | '/welcome'
-    | '/_authed/groups'
     | '/_authed/settings'
     | '/auth/sign-in'
     | '/auth/sign-up'
     | '/_authed/'
     | '/_authed/games/$gameId'
+    | '/_authed/groups/$groupId'
     | '/api/auth/$'
+    | '/_authed/groups/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -161,13 +173,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedIndexRouteImport
       parentRoute: typeof AuthedRoute
     }
-    '/_authed/groups': {
-      id: '/_authed/groups'
-      path: '/groups'
-      fullPath: '/groups'
-      preLoaderRoute: typeof AuthedGroupsRouteImport
-      parentRoute: typeof AuthedRoute
-    }
     '/_authed/settings': {
       id: '/_authed/settings'
       path: '/settings'
@@ -196,6 +201,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedGamesGameIdRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/groups/': {
+      id: '/_authed/groups/'
+      path: '/groups'
+      fullPath: '/groups/'
+      preLoaderRoute: typeof AuthedGroupsIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/groups/$groupId': {
+      id: '/_authed/groups/$groupId'
+      path: '/groups/$groupId'
+      fullPath: '/groups/$groupId'
+      preLoaderRoute: typeof AuthedGroupsGroupIdRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -207,17 +226,19 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthedRouteChildren {
-  AuthedGroupsRoute: typeof AuthedGroupsRoute
   AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
   AuthedGamesGameIdRoute: typeof AuthedGamesGameIdRoute
+  AuthedGroupsGroupIdRoute: typeof AuthedGroupsGroupIdRoute
+  AuthedGroupsIndexRoute: typeof AuthedGroupsIndexRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
-  AuthedGroupsRoute: AuthedGroupsRoute,
   AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedIndexRoute: AuthedIndexRoute,
   AuthedGamesGameIdRoute: AuthedGamesGameIdRoute,
+  AuthedGroupsGroupIdRoute: AuthedGroupsGroupIdRoute,
+  AuthedGroupsIndexRoute: AuthedGroupsIndexRoute,
 }
 
 const AuthedRouteWithChildren =
