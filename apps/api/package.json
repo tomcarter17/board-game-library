@@ -5,7 +5,8 @@
   "exports": {
     "./client": "./src/client.ts",
     "./schemas": "./src/games/schemas.ts",
-    "./profile-schemas": "./src/profiles/schemas.ts"
+    "./profile-schemas": "./src/profiles/schemas.ts",
+    "./group-schemas": "./src/groups/schemas.ts"
   },
   "scripts": {
     "db:generate": "bun --bun drizzle-kit generate",
