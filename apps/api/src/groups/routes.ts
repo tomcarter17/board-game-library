@@ -7,7 +7,7 @@ import type { ProfileRepository } from "../profiles/repository";
 import { requireProfile } from "../profiles/require-profile";
 import type { GroupRepository } from "./repository";
 import { createGroupSchema } from "./schemas";
-import { toGroupResponse } from "./serializers";
+import { toGroupMemberResponse, toGroupResponse } from "./serializers";
 
 // Rejects malformed IDs with a 400 instead of letting Postgres fail on the uuid cast
 const groupIdParam = zValidator("param", z.object({ groupId: z.uuid() }));
@@ -39,5 +39,18 @@ export function createGroupRoutes(
       }
 
       return c.json(toGroupResponse(group));
+    })
+    .get("/:groupId/members", groupIdParam, async (c) => {
+      const members = await groupRepository.getGroupMembers(
+        c.var.userId,
+        c.req.valid("param").groupId,
+      );
+
+      // Same 404 as GET /:groupId, so non-members can't tell the group exists
+      if (!members) {
+        return c.json({ error: "Not Found" }, 404);
+      }
+
+      return c.json(members.map(toGroupMemberResponse));
     });
 }

@@ -7,7 +7,7 @@ import CreateGroupModal from "@/components/create-group-modal";
 import GroupList from "@/components/group-list";
 import PageContainer from "@/components/page-container";
 
-export const Route = createFileRoute("/_authed/groups")({
+export const Route = createFileRoute("/_authed/groups/")({
   component: GroupListPage,
   loader: ({ context }) => context.queryClient.ensureQueryData(getGroupListQuery()),
 });
