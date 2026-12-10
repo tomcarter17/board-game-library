@@ -6,5 +6,7 @@ export const QUERY_KEYS = {
   GROUPS: ["groups"],
   GROUP_DETAIL: ["group-detail"],
   GROUP_MEMBERS: ["group-members"],
+  GROUP_INVITES: ["group-invites"],
+  INVITE_PREVIEW: ["invite-preview"],
   PROFILE: ["profile"],
 } as const satisfies Record<string, QueryKey>;

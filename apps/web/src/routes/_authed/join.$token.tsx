@@ -1,0 +1,40 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+
+import { getInvitePreviewQuery, InvalidInviteError, useAcceptInvite } from "@/api/groups";
+import JoinGroupCard, { INVITE_GONE_MESSAGE } from "@/components/join-group-card";
+
+// Where invite links lead. Under _authed, so signed-out visitors sign in (or sign up and choose a
+// username) first and are then brought back here
+export const Route = createFileRoute("/_authed/join/$token")({
+  loader: ({ context, params: { token } }) =>
+    context.queryClient.ensureQueryData(getInvitePreviewQuery(token)),
+  head: () => ({ meta: [{ title: "Join a group · Board Game Library" }] }),
+  component: JoinGroupPage,
+});
+
+function JoinGroupPage() {
+  const { token } = Route.useParams();
+  const navigate = Route.useNavigate();
+  const { data: preview } = useSuspenseQuery(getInvitePreviewQuery(token));
+  const { mutateAsync: acceptInvite } = useAcceptInvite();
+
+  const onJoin = async () => {
+    let groupId: string;
+    try {
+      ({
+        group: { id: groupId },
+      } = await acceptInvite(token));
+    } catch (error) {
+      // Used or revoked since the page loaded
+      if (error instanceof InvalidInviteError) return INVITE_GONE_MESSAGE;
+      throw error;
+    }
+
+    // Replace, so going back doesn't return to a used invite
+    await navigate({ to: "/groups/$groupId", params: { groupId }, replace: true });
+    return undefined;
+  };
+
+  return <JoinGroupCard preview={preview} onJoin={onJoin} />;
+}
