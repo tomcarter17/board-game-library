@@ -59,7 +59,7 @@ export const groupInvites = pgTable(
       .notNull()
       .references(() => groups.id, { onDelete: "cascade" }),
     tokenHash: text("token_hash").notNull().unique(),
-    // Invites stop working once their creator is no longer a member (see the repository)
+    // Invites stop working once their creator is no longer the group's owner (see the repository)
     createdBy: text("created_by")
       .notNull()
       .references(() => profiles.userId, { onDelete: "cascade" }),

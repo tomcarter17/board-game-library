@@ -29,7 +29,7 @@ export interface GroupRepository {
   revokeInvite(groupId: string, inviteId: string): Promise<boolean>;
 
   // Using an invite: anyone with the link may do this. An invite is only valid while it's unused,
-  // unrevoked, and its creator is still in the group; otherwise these return undefined, without
+  // unrevoked, and its creator is still the group's owner; otherwise these return undefined, without
   // saying why, so tokens can't be probed
   getInvitePreview(userId: string, tokenHash: string): Promise<InvitePreviewRow | undefined>;
   acceptInvite(userId: string, tokenHash: string): Promise<AcceptInviteResult | undefined>;
@@ -48,6 +48,9 @@ function validInvites(executor: Executor, tokenHash: string) {
       and(
         eq(groupMembers.groupId, groupInvites.groupId),
         eq(groupMembers.userId, groupInvites.createdBy),
+        // Only owners can invite, so an owner who leaves or hands over ownership takes their
+        // invites with them
+        eq(groupMembers.role, "owner"),
       ),
     )
     .where(
@@ -169,7 +172,7 @@ export class DrizzleGroupRepository implements GroupRepository {
       return undefined;
     }
 
-    // The creator is a member, so they have a profile
+    // The creator is the owner, so they have a profile
     const [invitedBy] = await this.db
       .select()
       .from(profiles)

@@ -74,6 +74,13 @@ class InMemoryGroupRepository implements GroupRepository {
     );
   }
 
+  // Stands in for transferring ownership (BGL-13) until there's a route for it
+  transferOwnership(groupId: string, newOwnerId: string) {
+    for (const member of this.members.filter((row) => row.groupId === groupId)) {
+      member.role = member.userId === newOwnerId ? "owner" : "member";
+    }
+  }
+
   async createInvite(groupId: string, createdBy: string, tokenHash: string) {
     const invite: GroupInviteRow = {
       id: crypto.randomUUID(),
@@ -113,7 +120,10 @@ class InMemoryGroupRepository implements GroupRepository {
         invite.tokenHash === tokenHash &&
         this.isPending(invite) &&
         this.members.some(
-          (member) => member.groupId === invite.groupId && member.userId === invite.createdBy,
+          (member) =>
+            member.groupId === invite.groupId &&
+            member.userId === invite.createdBy &&
+            member.role === "owner",
         ),
     );
   }
@@ -577,6 +587,16 @@ describe("group routes", () => {
         const response = await accept("alice", invite.token);
 
         expect(await response.json()).toMatchObject({ group: { role: "owner" }, joined: false });
+      });
+
+      it("stops an invite working once its creator hands over ownership", async () => {
+        const group = await createGroup("alice", "Friday night");
+        groupRepository.addMember(group.id, "bob");
+        const invite = await createInvite("alice", group.id);
+        groupRepository.transferOwnership(group.id, "bob");
+
+        expect((await preview("erin", invite.token)).status).toBe(404);
+        expect((await accept("erin", invite.token)).status).toBe(404);
       });
 
       it("stops an invite working once its creator is no longer in the group", async () => {
