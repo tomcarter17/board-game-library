@@ -7,6 +7,11 @@ export default defineConfig({
   resolve: {
     tsconfigPaths: true,
   },
+  // Pre-bundled up front: otherwise Vite discovers it mid-run (first used by renderWithRouter),
+  // reloads, and the tests running at the time see two copies of React
+  optimizeDeps: {
+    include: ["@tanstack/react-router"],
+  },
   test: {
     browser: {
       enabled: true,

@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { withRouter } from "@/utils/decorators";
+
 import GroupList from "./group-list";
 
 const meta = {
@@ -9,6 +11,7 @@ const meta = {
     layout: "padded",
   },
   tags: ["autodocs"],
+  decorators: [withRouter],
 } satisfies Meta<typeof GroupList>;
 
 export default meta;

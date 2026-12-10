@@ -1,5 +1,16 @@
-import { Badge, Card, EmptyState, Flex, HStack, SimpleGrid, Text, VStack } from "@chakra-ui/react";
+import {
+  Badge,
+  Card,
+  EmptyState,
+  Flex,
+  HStack,
+  LinkOverlay,
+  SimpleGrid,
+  Text,
+  VStack,
+} from "@chakra-ui/react";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
+import { Link as RouterLink } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import type { Group } from "@/api/groups";
@@ -13,7 +24,15 @@ const createdDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
 function GroupCard({ group }: { group: Group }) {
   return (
-    <Card.Root as="li" variant="outline" rounded="xl" shadow="xs">
+    // Positioned so the name's LinkOverlay stretches over the whole card
+    <Card.Root
+      as="li"
+      position="relative"
+      variant="outline"
+      rounded="xl"
+      shadow="xs"
+      _hover={{ shadow: "sm" }}
+    >
       <Card.Body padding={5}>
         <HStack gap={3} align="flex-start">
           <Flex
@@ -31,7 +50,11 @@ function GroupCard({ group }: { group: Group }) {
           </Flex>
           <VStack align="flex-start" gap={1} minWidth={0}>
             <Text as="h2" fontWeight="semibold" truncate maxWidth="full">
-              {group.name}
+              <LinkOverlay asChild _hover={{ color: "brand.fg" }}>
+                <RouterLink to="/groups/$groupId" params={{ groupId: group.id }}>
+                  {group.name}
+                </RouterLink>
+              </LinkOverlay>
             </Text>
             <Text fontSize="sm" color="fg.muted">
               Created {createdDate.format(new Date(group.createdAt))}
