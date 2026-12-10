@@ -9,7 +9,15 @@ import JoinGroupCard, { INVITE_GONE_MESSAGE } from "@/components/join-group-card
 export const Route = createFileRoute("/_authed/join/$token")({
   loader: ({ context, params: { token } }) =>
     context.queryClient.ensureQueryData(getInvitePreviewQuery(token)),
-  head: () => ({ meta: [{ title: "Join a group · Board Game Library" }] }),
+  head: () => ({
+    meta: [
+      { title: "Join a group · Board Game Library" },
+      // The invite token is in this page's URL: never send it to another site as a referrer, and
+      // keep invite pages out of search engines
+      { name: "referrer", content: "no-referrer" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
   component: JoinGroupPage,
 });
 
