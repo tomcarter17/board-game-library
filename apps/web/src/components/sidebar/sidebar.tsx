@@ -1,6 +1,7 @@
 import { Avatar, Box, Flex, HStack, IconButton, Separator, Stack, Text } from "@chakra-ui/react";
 import CasinoRoundedIcon from "@mui/icons-material/CasinoRounded";
 import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
+import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 import { useLocation } from "@tanstack/react-router";
@@ -26,6 +27,12 @@ const links = [
     label: "Games",
     url: "/",
     isActive: (path: string) => path === "/" || path.startsWith("/games"),
+  },
+  {
+    icon: GroupsRoundedIcon,
+    label: "Groups",
+    url: "/groups",
+    isActive: (path: string) => path.startsWith("/groups"),
   },
   {
     icon: SettingsRoundedIcon,
