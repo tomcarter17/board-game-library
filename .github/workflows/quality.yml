@@ -9,12 +9,13 @@ on:
   workflow_call:
 
 jobs:
-  lint-test:
+  checks:
+    name: Lint, format, typecheck and test
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Install bun
         uses: oven-sh/setup-bun@v2
@@ -23,7 +24,7 @@ jobs:
         run: bun ci
 
       - name: Cache Turbo
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .turbo/cache
           key: turbo-${{ runner.os }}-${{ github.sha }}
