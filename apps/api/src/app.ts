@@ -9,6 +9,7 @@ import { db } from "./db/db";
 import { env } from "./env";
 import { DrizzleGameRepository } from "./games/repository";
 import { createGameRoutes } from "./games/routes";
+import { createInviteRoutes } from "./groups/invite-routes";
 import { DrizzleGroupRepository } from "./groups/repository";
 import { createGroupRoutes } from "./groups/routes";
 import { DrizzleProfileRepository } from "./profiles/repository";
@@ -41,6 +42,7 @@ app.use("*", requireAuth(createJwks(env.NEON_AUTH_JWKS_URL)));
 const routes = new Hono()
   .route("/games", createGameRoutes(gameRepository))
   .route("/groups", createGroupRoutes(groupRepository, profileRepository))
+  .route("/invites", createInviteRoutes(groupRepository, profileRepository))
   .route("/profile", createProfileRoutes(profileRepository));
 
 app.route("/", routes);

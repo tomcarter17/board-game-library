@@ -18,6 +18,7 @@ import { Route as AuthSignUpRouteImport } from './routes/auth.sign-up'
 import { Route as AuthedGamesGameIdRouteImport } from './routes/_authed/games.$gameId'
 import { Route as AuthedGroupsIndexRouteImport } from './routes/_authed/groups.index'
 import { Route as AuthedGroupsGroupIdRouteImport } from './routes/_authed/groups.$groupId'
+import { Route as AuthedJoinTokenRouteImport } from './routes/_authed/join.$token'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 
 const AuthedRoute = AuthedRouteImport.update({
@@ -64,6 +65,11 @@ const AuthedGroupsGroupIdRoute = AuthedGroupsGroupIdRouteImport.update({
   path: '/groups/$groupId',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedJoinTokenRoute = AuthedJoinTokenRouteImport.update({
+  id: '/join/$token',
+  path: '/join/$token',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/auth/sign-up': typeof AuthSignUpRoute
   '/games/$gameId': typeof AuthedGamesGameIdRoute
   '/groups/$groupId': typeof AuthedGroupsGroupIdRoute
+  '/join/$token': typeof AuthedJoinTokenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/groups/': typeof AuthedGroupsIndexRoute
 }
@@ -89,6 +96,7 @@ export interface FileRoutesByTo {
   '/': typeof AuthedIndexRoute
   '/games/$gameId': typeof AuthedGamesGameIdRoute
   '/groups/$groupId': typeof AuthedGroupsGroupIdRoute
+  '/join/$token': typeof AuthedJoinTokenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/groups': typeof AuthedGroupsIndexRoute
 }
@@ -102,6 +110,7 @@ export interface FileRoutesById {
   '/_authed/': typeof AuthedIndexRoute
   '/_authed/games/$gameId': typeof AuthedGamesGameIdRoute
   '/_authed/groups/$groupId': typeof AuthedGroupsGroupIdRoute
+  '/_authed/join/$token': typeof AuthedJoinTokenRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_authed/groups/': typeof AuthedGroupsIndexRoute
 }
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | '/auth/sign-up'
     | '/games/$gameId'
     | '/groups/$groupId'
+    | '/join/$token'
     | '/api/auth/$'
     | '/groups/'
   fileRoutesByTo: FileRoutesByTo
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | '/'
     | '/games/$gameId'
     | '/groups/$groupId'
+    | '/join/$token'
     | '/api/auth/$'
     | '/groups'
   id:
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/_authed/'
     | '/_authed/games/$gameId'
     | '/_authed/groups/$groupId'
+    | '/_authed/join/$token'
     | '/api/auth/$'
     | '/_authed/groups/'
   fileRoutesById: FileRoutesById
@@ -215,6 +227,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedGroupsGroupIdRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/join/$token': {
+      id: '/_authed/join/$token'
+      path: '/join/$token'
+      fullPath: '/join/$token'
+      preLoaderRoute: typeof AuthedJoinTokenRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -230,6 +249,7 @@ interface AuthedRouteChildren {
   AuthedIndexRoute: typeof AuthedIndexRoute
   AuthedGamesGameIdRoute: typeof AuthedGamesGameIdRoute
   AuthedGroupsGroupIdRoute: typeof AuthedGroupsGroupIdRoute
+  AuthedJoinTokenRoute: typeof AuthedJoinTokenRoute
   AuthedGroupsIndexRoute: typeof AuthedGroupsIndexRoute
 }
 
@@ -238,6 +258,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedIndexRoute: AuthedIndexRoute,
   AuthedGamesGameIdRoute: AuthedGamesGameIdRoute,
   AuthedGroupsGroupIdRoute: AuthedGroupsGroupIdRoute,
+  AuthedJoinTokenRoute: AuthedJoinTokenRoute,
   AuthedGroupsIndexRoute: AuthedGroupsIndexRoute,
 }
 

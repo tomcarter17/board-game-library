@@ -1,20 +1,76 @@
-import { Heading, Stack } from "@chakra-ui/react";
+import { Heading, Stack, Text } from "@chakra-ui/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 
-import { getGroupDetailQuery, getGroupMembersQuery } from "@/api/groups";
+import {
+  getGroupDetailQuery,
+  getGroupInvitesQuery,
+  getGroupMembersQuery,
+  getInviteUrl,
+  useCreateInvite,
+  useRevokeInvite,
+} from "@/api/groups";
+import InviteModal from "@/components/invite-modal";
 import MemberList from "@/components/member-list";
 import PageContainer from "@/components/page-container";
+import PendingInviteList from "@/components/pending-invite-list";
 import { pluralize } from "@/utils/format";
 
 export const Route = createFileRoute("/_authed/groups/$groupId")({
   component: GroupDetailPage,
-  loader: ({ context, params: { groupId } }) =>
-    Promise.all([
+  loader: async ({ context, params: { groupId } }) => {
+    const [group] = await Promise.all([
       context.queryClient.ensureQueryData(getGroupDetailQuery(groupId)),
       context.queryClient.ensureQueryData(getGroupMembersQuery(groupId)),
-    ]),
+    ]);
+
+    // Only the owner can see invites
+    if (group.role === "owner") {
+      await context.queryClient.ensureQueryData(getGroupInvitesQuery(groupId));
+    }
+  },
 });
+
+function OwnerInviteModal({ groupId, groupName }: { groupId: string; groupName: string }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const { mutateAsync: createInvite } = useCreateInvite(groupId);
+
+  const onCreateLink = async () => getInviteUrl((await createInvite()).token);
+
+  return (
+    <InviteModal
+      groupName={groupName}
+      isOpen={isOpen}
+      onChangeOpen={({ open }) => setIsOpen(open)}
+      onCreateLink={onCreateLink}
+    />
+  );
+}
+
+function PendingInvites({ groupId }: { groupId: string }) {
+  const { data: invites } = useSuspenseQuery(getGroupInvitesQuery(groupId));
+  const { mutateAsync: revokeInvite } = useRevokeInvite(groupId);
+
+  return (
+    <Stack as="section" gap={4} aria-labelledby="group-invites-heading">
+      <Stack gap={1}>
+        <Heading as="h2" id="group-invites-heading" size="lg">
+          Invite links
+        </Heading>
+        <Text color="fg.muted" fontSize="sm">
+          Links you've created that haven't been used yet. Only you can see these.
+        </Text>
+      </Stack>
+      <PendingInviteList
+        invites={invites}
+        onRevoke={async (inviteId) => {
+          await revokeInvite(inviteId);
+        }}
+      />
+    </Stack>
+  );
+}
 
 function GroupDetailPage() {
   const { groupId } = Route.useParams();
@@ -26,12 +82,14 @@ function GroupDetailPage() {
     { title: "Groups", url: "/groups" },
     { title: group.name, url: `/groups/${groupId}` },
   ];
+  const isOwner = group.role === "owner";
 
   return (
     <PageContainer
       breadcrumbs={breadcrumbs}
       title={group.name}
       description={pluralize(members.length, "member")}
+      actions={isOwner && <OwnerInviteModal groupId={groupId} groupName={group.name} />}
     >
       <Stack as="section" gap={4} aria-labelledby="group-members-heading">
         <Heading as="h2" id="group-members-heading" size="lg">
@@ -39,6 +97,7 @@ function GroupDetailPage() {
         </Heading>
         <MemberList members={members} currentUsername={profile.username} />
       </Stack>
+      {isOwner && <PendingInvites groupId={groupId} />}
     </PageContainer>
   );
 }

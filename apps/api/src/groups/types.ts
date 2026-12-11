@@ -1,5 +1,5 @@
 import type { ProfileRow } from "../profiles/types";
-import type { groupMembers, groups } from "./models";
+import type { groupInvites, groupMembers, groups } from "./models";
 
 export type GroupRow = typeof groups.$inferSelect;
 export type GroupRole = (typeof groupMembers.$inferSelect)["role"];
@@ -14,4 +14,21 @@ export type GroupMemberRow = {
   profile: ProfileRow;
   role: GroupRole;
   joinedAt: Date;
+};
+
+export type GroupInviteRow = typeof groupInvites.$inferSelect;
+
+// What someone holding an invite link sees before joining
+export type InvitePreviewRow = {
+  group: GroupRow;
+  memberCount: number;
+  invitedBy: ProfileRow;
+  // Whether the user looking at the invite is already in the group
+  isMember: boolean;
+};
+
+export type AcceptInviteResult = {
+  group: MemberGroupRow;
+  // False if the user was already a member, in which case the invite is left unused
+  joined: boolean;
 };

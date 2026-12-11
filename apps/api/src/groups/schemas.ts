@@ -12,3 +12,8 @@ export const groupNameSchema = z
 export const createGroupSchema = z.object({ name: groupNameSchema });
 
 export type CreateGroupRequest = z.infer<typeof createGroupSchema>;
+
+/** Request body for looking up or accepting an invite: the token from the invite link. */
+export const inviteTokenSchema = z.object({ token: z.string().min(1).max(100) });
+
+export type InviteTokenRequest = z.infer<typeof inviteTokenSchema>;

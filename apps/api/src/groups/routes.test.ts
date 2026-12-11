@@ -5,11 +5,14 @@ import type { AuthVariables } from "../auth";
 import type { ProfileRepository } from "../profiles/repository";
 import { usernameRequired } from "../profiles/require-profile";
 import type { CreateProfileResult, ProfileRow } from "../profiles/types";
+import { createInviteRoutes, inviteInvalid } from "./invite-routes";
+import { hashInviteToken } from "./invite-token";
 import type { GroupRepository } from "./repository";
-import { createGroupRoutes } from "./routes";
+import { createGroupRoutes, ownerRequired } from "./routes";
 import { GROUP_NAME_MAX_LENGTH } from "./schemas";
 import type {
   CreateGroupInput,
+  GroupInviteRow,
   GroupMemberRow,
   GroupRole,
   GroupRow,
@@ -20,6 +23,7 @@ import type {
 class InMemoryGroupRepository implements GroupRepository {
   groups: GroupRow[] = [];
   members: { groupId: string; userId: string; role: GroupRole; joinedAt: Date }[] = [];
+  invites: GroupInviteRow[] = [];
   // Shared with StubProfileRepository, standing in for the join to profiles
   profiles: ProfileRow[] = [];
 
@@ -58,9 +62,99 @@ class InMemoryGroupRepository implements GroupRepository {
       );
   }
 
-  // Stands in for joining a group (BGL-11) until there's a route for it
+  // Setup shortcut for tests that aren't about invites
   addMember(groupId: string, userId: string) {
     this.members.push({ groupId, userId, role: "member", joinedAt: new Date() });
+  }
+
+  // Stands in for leaving a group or being removed (BGL-12, BGL-15) until there are routes for them
+  removeMember(groupId: string, userId: string) {
+    this.members = this.members.filter(
+      (member) => member.groupId !== groupId || member.userId !== userId,
+    );
+  }
+
+  // Stands in for transferring ownership (BGL-13) until there's a route for it
+  transferOwnership(groupId: string, newOwnerId: string) {
+    for (const member of this.members.filter((row) => row.groupId === groupId)) {
+      member.role = member.userId === newOwnerId ? "owner" : "member";
+    }
+  }
+
+  async createInvite(groupId: string, createdBy: string, tokenHash: string) {
+    const invite: GroupInviteRow = {
+      id: crypto.randomUUID(),
+      groupId,
+      tokenHash,
+      createdBy,
+      createdAt: new Date(),
+      revokedAt: null,
+      usedBy: null,
+      usedAt: null,
+    };
+    this.invites.push(invite);
+    return invite;
+  }
+
+  private isPending(invite: GroupInviteRow) {
+    return !invite.revokedAt && !invite.usedAt;
+  }
+
+  async getPendingInvites(groupId: string) {
+    return this.invites
+      .filter((invite) => invite.groupId === groupId && this.isPending(invite))
+      .reverse();
+  }
+
+  async revokeInvite(groupId: string, inviteId: string) {
+    const invite = this.invites.find(
+      (row) => row.id === inviteId && row.groupId === groupId && this.isPending(row),
+    );
+    if (invite) invite.revokedAt = new Date();
+    return !!invite;
+  }
+
+  private findValidInvite(tokenHash: string) {
+    return this.invites.find(
+      (invite) =>
+        invite.tokenHash === tokenHash &&
+        this.isPending(invite) &&
+        this.members.some(
+          (member) =>
+            member.groupId === invite.groupId &&
+            member.userId === invite.createdBy &&
+            member.role === "owner",
+        ),
+    );
+  }
+
+  async getInvitePreview(userId: string, tokenHash: string) {
+    const invite = this.findValidInvite(tokenHash);
+    const group = this.groups.find((row) => row.id === invite?.groupId);
+    const invitedBy = this.profiles.find((row) => row.userId === invite?.createdBy);
+    if (!group || !invitedBy) return undefined;
+
+    return {
+      group,
+      memberCount: this.members.filter((member) => member.groupId === group.id).length,
+      invitedBy,
+      isMember: !!(await this.getGroup(userId, group.id)),
+    };
+  }
+
+  async acceptInvite(userId: string, tokenHash: string) {
+    const invite = this.findValidInvite(tokenHash);
+    if (!invite) return undefined;
+
+    const existing = await this.getGroup(userId, invite.groupId);
+    if (existing) return { group: existing, joined: false };
+
+    this.addMember(invite.groupId, userId);
+    invite.usedBy = userId;
+    invite.usedAt = new Date();
+    const group = await this.getGroup(userId, invite.groupId);
+    if (!group) throw new Error("Just joined, but can't see the group");
+    return { group, joined: true };
   }
 
   async createGroup(userId: string, input: CreateGroupInput) {
@@ -120,7 +214,8 @@ beforeEach(() => {
       c.set("userId", c.req.header("X-Test-User") ?? "");
       await next();
     })
-    .route("/groups", createGroupRoutes(groupRepository, profileRepository));
+    .route("/groups", createGroupRoutes(groupRepository, profileRepository))
+    .route("/invites", createInviteRoutes(groupRepository, profileRepository));
 });
 
 describe("group routes", () => {
@@ -259,6 +354,306 @@ describe("group routes", () => {
 
     it("rejects a malformed group ID", async () => {
       expect((await as("alice", "/groups/not-a-uuid/members")).status).toBe(400);
+    });
+  });
+
+  describe("invites", () => {
+    const createInvite = async (userId: string, groupId: string) => {
+      const response = await as(userId, `/groups/${groupId}/invites`, { method: "POST" });
+      return (await response.json()) as { id: string; token: string; createdAt: string };
+    };
+
+    const accept = (userId: string, token: string) =>
+      as(userId, "/invites/accept", { method: "POST", body: { token } });
+
+    const preview = (userId: string, token: string) =>
+      as(userId, "/invites/preview", { method: "POST", body: { token } });
+
+    describe("creating", () => {
+      it("lets the owner create an invite, storing only a hash of its token", async () => {
+        const group = await createGroup("alice", "Friday night");
+
+        const response = await as("alice", `/groups/${group.id}/invites`, { method: "POST" });
+        const invite = (await response.json()) as { id: string; token: string };
+
+        expect(response.status).toBe(201);
+        expect(invite).toEqual({
+          id: expect.any(String),
+          token: expect.stringMatching(/^[\w-]{43}$/),
+          createdAt: expect.any(String),
+        });
+        expect(groupRepository.invites).toEqual([
+          expect.objectContaining({
+            groupId: group.id,
+            createdBy: "alice",
+            tokenHash: hashInviteToken(invite.token),
+          }),
+        ]);
+        expect(JSON.stringify(groupRepository.invites)).not.toContain(invite.token);
+      });
+
+      it("gives every invite a different token", async () => {
+        const group = await createGroup("alice", "Friday night");
+
+        const first = await createInvite("alice", group.id);
+        const second = await createInvite("alice", group.id);
+
+        expect(first.token).not.toBe(second.token);
+      });
+
+      it("doesn't let other members create invites", async () => {
+        const group = await createGroup("alice", "Friday night");
+        groupRepository.addMember(group.id, "bob");
+
+        const response = await as("bob", `/groups/${group.id}/invites`, { method: "POST" });
+
+        expect(response.status).toBe(403);
+        expect(await response.json()).toEqual(ownerRequired);
+        expect(groupRepository.invites).toHaveLength(0);
+      });
+
+      it("hides the group from users who aren't members", async () => {
+        const group = await createGroup("alice", "Friday night");
+
+        const response = await as("bob", `/groups/${group.id}/invites`, { method: "POST" });
+
+        expect(response.status).toBe(404);
+        expect(groupRepository.invites).toHaveLength(0);
+      });
+    });
+
+    describe("listing and revoking", () => {
+      it("lists pending invites to the owner, newest first, without their tokens", async () => {
+        const group = await createGroup("alice", "Friday night");
+        const used = await createInvite("alice", group.id);
+        const revoked = await createInvite("alice", group.id);
+        const older = await createInvite("alice", group.id);
+        const newer = await createInvite("alice", group.id);
+        await accept("bob", used.token);
+        await as("alice", `/groups/${group.id}/invites/${revoked.id}`, { method: "DELETE" });
+
+        const response = await as("alice", `/groups/${group.id}/invites`);
+
+        expect(response.status).toBe(200);
+        expect(await response.json()).toEqual([
+          { id: newer.id, createdAt: newer.createdAt },
+          { id: older.id, createdAt: older.createdAt },
+        ]);
+      });
+
+      it("doesn't show invites to other members", async () => {
+        const group = await createGroup("alice", "Friday night");
+        groupRepository.addMember(group.id, "bob");
+
+        const response = await as("bob", `/groups/${group.id}/invites`);
+
+        expect(response.status).toBe(403);
+      });
+
+      it("returns 404 to users who aren't members", async () => {
+        const group = await createGroup("alice", "Friday night");
+
+        expect((await as("bob", `/groups/${group.id}/invites`)).status).toBe(404);
+      });
+
+      it("lets the owner revoke an invite, so it can't be used", async () => {
+        const group = await createGroup("alice", "Friday night");
+        const invite = await createInvite("alice", group.id);
+
+        const response = await as("alice", `/groups/${group.id}/invites/${invite.id}`, {
+          method: "DELETE",
+        });
+
+        expect(response.status).toBe(204);
+        expect((await accept("bob", invite.token)).status).toBe(404);
+      });
+
+      it("doesn't let other members revoke invites", async () => {
+        const group = await createGroup("alice", "Friday night");
+        groupRepository.addMember(group.id, "bob");
+        const invite = await createInvite("alice", group.id);
+
+        const response = await as("bob", `/groups/${group.id}/invites/${invite.id}`, {
+          method: "DELETE",
+        });
+
+        expect(response.status).toBe(403);
+        expect(groupRepository.invites[0]?.revokedAt).toBeNull();
+      });
+
+      it("returns 404 for an invite that's used, already revoked, or in another group", async () => {
+        const group = await createGroup("alice", "Friday night");
+        const otherGroup = await createGroup("alice", "Work");
+        const used = await createInvite("alice", group.id);
+        const revoked = await createInvite("alice", group.id);
+        const elsewhere = await createInvite("alice", otherGroup.id);
+        await accept("bob", used.token);
+        await as("alice", `/groups/${group.id}/invites/${revoked.id}`, { method: "DELETE" });
+
+        for (const invite of [used, revoked, elsewhere]) {
+          const response = await as("alice", `/groups/${group.id}/invites/${invite.id}`, {
+            method: "DELETE",
+          });
+          expect(response.status).toBe(404);
+        }
+        expect(
+          groupRepository.invites.find((row) => row.id === elsewhere.id)?.revokedAt,
+        ).toBeNull();
+      });
+
+      it("rejects a malformed invite ID", async () => {
+        const group = await createGroup("alice", "Friday night");
+
+        const response = await as("alice", `/groups/${group.id}/invites/nope`, {
+          method: "DELETE",
+        });
+
+        expect(response.status).toBe(400);
+      });
+    });
+
+    describe("using", () => {
+      it("shows the group to someone with an invite before they join", async () => {
+        const group = await createGroup("alice", "Friday night");
+        groupRepository.addMember(group.id, "erin");
+        const invite = await createInvite("alice", group.id);
+
+        const response = await preview("bob", invite.token);
+
+        expect(response.status).toBe(200);
+        expect(await response.json()).toEqual({
+          group: { id: group.id, name: "Friday night" },
+          memberCount: 2,
+          invitedBy: { id: "alice", username: "alice" },
+          isMember: false,
+        });
+      });
+
+      it("tells a member looking at an invite that they're already in the group", async () => {
+        const group = await createGroup("alice", "Friday night");
+        const invite = await createInvite("alice", group.id);
+
+        const response = await preview("alice", invite.token);
+
+        expect(await response.json()).toMatchObject({ isMember: true });
+      });
+
+      it("lets a user join with an invite, after which they can see the group", async () => {
+        const group = await createGroup("alice", "Friday night");
+        const invite = await createInvite("alice", group.id);
+
+        const response = await accept("bob", invite.token);
+
+        expect(response.status).toBe(200);
+        expect(await response.json()).toMatchObject({
+          group: { id: group.id, name: "Friday night", role: "member" },
+          joined: true,
+        });
+        expect((await as("bob", `/groups/${group.id}`)).status).toBe(200);
+        const members = (await (await as("alice", `/groups/${group.id}/members`)).json()) as {
+          username: string;
+        }[];
+        expect(members.map((member) => member.username)).toEqual(["alice", "bob"]);
+      });
+
+      it("only lets an invite be used once", async () => {
+        const group = await createGroup("alice", "Friday night");
+        const invite = await createInvite("alice", group.id);
+        await accept("bob", invite.token);
+
+        const response = await accept("erin", invite.token);
+
+        expect(response.status).toBe(404);
+        expect((await as("erin", `/groups/${group.id}`)).status).toBe(404);
+      });
+
+      it("doesn't add a member twice, and leaves the invite for someone else", async () => {
+        const group = await createGroup("alice", "Friday night");
+        groupRepository.addMember(group.id, "bob");
+        const invite = await createInvite("alice", group.id);
+
+        const response = await accept("bob", invite.token);
+
+        expect(response.status).toBe(200);
+        expect(await response.json()).toMatchObject({ group: { role: "member" }, joined: false });
+        expect(groupRepository.members.filter((member) => member.userId === "bob")).toHaveLength(1);
+        expect((await accept("erin", invite.token)).status).toBe(200);
+      });
+
+      it("keeps the owner's role if they use their own invite", async () => {
+        const group = await createGroup("alice", "Friday night");
+        const invite = await createInvite("alice", group.id);
+
+        const response = await accept("alice", invite.token);
+
+        expect(await response.json()).toMatchObject({ group: { role: "owner" }, joined: false });
+      });
+
+      it("stops an invite working once its creator hands over ownership", async () => {
+        const group = await createGroup("alice", "Friday night");
+        groupRepository.addMember(group.id, "bob");
+        const invite = await createInvite("alice", group.id);
+        groupRepository.transferOwnership(group.id, "bob");
+
+        expect((await preview("erin", invite.token)).status).toBe(404);
+        expect((await accept("erin", invite.token)).status).toBe(404);
+      });
+
+      it("stops an invite working once its creator is no longer in the group", async () => {
+        const group = await createGroup("alice", "Friday night");
+        const invite = await createInvite("alice", group.id);
+        groupRepository.removeMember(group.id, "alice");
+
+        expect((await preview("bob", invite.token)).status).toBe(404);
+        expect((await accept("bob", invite.token)).status).toBe(404);
+      });
+
+      it.each([
+        ["unknown", async () => "not-a-real-token"],
+        [
+          "used",
+          async () => {
+            const group = await createGroup("alice", "Friday night");
+            const invite = await createInvite("alice", group.id);
+            await accept("erin", invite.token);
+            return invite.token;
+          },
+        ],
+        [
+          "revoked",
+          async () => {
+            const group = await createGroup("alice", "Friday night");
+            const invite = await createInvite("alice", group.id);
+            await as("alice", `/groups/${group.id}/invites/${invite.id}`, { method: "DELETE" });
+            return invite.token;
+          },
+        ],
+      ])("gives the same error for an invite that's %s", async (_, getToken) => {
+        const token = await getToken();
+
+        for (const response of [await preview("bob", token), await accept("bob", token)]) {
+          expect(response.status).toBe(404);
+          expect(await response.json()).toEqual(inviteInvalid);
+        }
+        expect(groupRepository.members.some((member) => member.userId === "bob")).toBe(false);
+      });
+
+      it("rejects a request without a token", async () => {
+        const response = await as("bob", "/invites/accept", { method: "POST", body: {} });
+
+        expect(response.status).toBe(400);
+      });
+
+      it("requires a username first", async () => {
+        const group = await createGroup("alice", "Friday night");
+        const invite = await createInvite("alice", group.id);
+
+        const response = await accept("carol", invite.token);
+
+        expect(response.status).toBe(403);
+        expect(await response.json()).toEqual(usernameRequired);
+        expect(groupRepository.invites[0]?.usedAt).toBeNull();
+      });
     });
   });
 });

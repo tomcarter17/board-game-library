@@ -1,11 +1,18 @@
-import { and, asc, eq, getTableColumns, sql } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, isNull, sql } from "drizzle-orm";
 
 import type { DrizzleDb } from "../db/db";
 import { profiles } from "../profiles/models";
-import { groupMembers, groups } from "./models";
-import type { CreateGroupInput, GroupMemberRow, MemberGroupRow } from "./types";
+import { groupInvites, groupMembers, groups } from "./models";
+import type {
+  AcceptInviteResult,
+  CreateGroupInput,
+  GroupInviteRow,
+  GroupMemberRow,
+  InvitePreviewRow,
+  MemberGroupRow,
+} from "./types";
 
-// Every method is scoped to one user: groups they aren't a member of behave as if they don't exist
+// Group methods are scoped to one user: groups they aren't a member of behave as if they don't exist
 export interface GroupRepository {
   getGroup(userId: string, groupId: string): Promise<MemberGroupRow | undefined>;
   getGroupList(userId: string): Promise<MemberGroupRow[]>;
@@ -13,7 +20,49 @@ export interface GroupRepository {
   getGroupMembers(userId: string, groupId: string): Promise<GroupMemberRow[] | undefined>;
   // The creator becomes the group's owner
   createGroup(userId: string, input: CreateGroupInput): Promise<MemberGroupRow>;
+
+  // Managing invites isn't scoped to a user: callers must first check the user owns the group
+  createInvite(groupId: string, createdBy: string, tokenHash: string): Promise<GroupInviteRow>;
+  // Invites that are neither used nor revoked, newest first
+  getPendingInvites(groupId: string): Promise<GroupInviteRow[]>;
+  // False if there's no such pending invite in the group
+  revokeInvite(groupId: string, inviteId: string): Promise<boolean>;
+
+  // Using an invite: anyone with the link may do this. An invite is only valid while it's unused,
+  // unrevoked, and its creator is still the group's owner; otherwise these return undefined, without
+  // saying why, so tokens can't be probed
+  getInvitePreview(userId: string, tokenHash: string): Promise<InvitePreviewRow | undefined>;
+  acceptInvite(userId: string, tokenHash: string): Promise<AcceptInviteResult | undefined>;
 }
+
+// Accepts the database or a transaction
+type Executor = Pick<DrizzleDb, "select">;
+
+function validInvites(executor: Executor, tokenHash: string) {
+  return executor
+    .select({ invite: getTableColumns(groupInvites), group: getTableColumns(groups) })
+    .from(groupInvites)
+    .innerJoin(groups, eq(groups.id, groupInvites.groupId))
+    .innerJoin(
+      groupMembers,
+      and(
+        eq(groupMembers.groupId, groupInvites.groupId),
+        eq(groupMembers.userId, groupInvites.createdBy),
+        // Only owners can invite, so an owner who leaves or hands over ownership takes their
+        // invites with them
+        eq(groupMembers.role, "owner"),
+      ),
+    )
+    .where(
+      and(
+        eq(groupInvites.tokenHash, tokenHash),
+        isNull(groupInvites.revokedAt),
+        isNull(groupInvites.usedAt),
+      ),
+    );
+}
+
+const isPending = and(isNull(groupInvites.revokedAt), isNull(groupInvites.usedAt));
 
 export class DrizzleGroupRepository implements GroupRepository {
   private readonly db: DrizzleDb;
@@ -82,6 +131,104 @@ export class DrizzleGroupRepository implements GroupRepository {
       }
 
       return { ...group, role: membership.role };
+    });
+  }
+
+  async createInvite(groupId: string, createdBy: string, tokenHash: string) {
+    const [invite] = await this.db
+      .insert(groupInvites)
+      .values({ groupId, createdBy, tokenHash })
+      .returning();
+
+    if (!invite) {
+      throw new Error("Insert returned no rows");
+    }
+
+    return invite;
+  }
+
+  async getPendingInvites(groupId: string) {
+    return await this.db
+      .select()
+      .from(groupInvites)
+      .where(and(eq(groupInvites.groupId, groupId), isPending))
+      .orderBy(desc(groupInvites.createdAt), asc(groupInvites.id));
+  }
+
+  async revokeInvite(groupId: string, inviteId: string) {
+    const revoked = await this.db
+      .update(groupInvites)
+      .set({ revokedAt: new Date() })
+      .where(and(eq(groupInvites.id, inviteId), eq(groupInvites.groupId, groupId), isPending))
+      .returning({ id: groupInvites.id });
+
+    return revoked.length > 0;
+  }
+
+  async getInvitePreview(userId: string, tokenHash: string) {
+    const [found] = await validInvites(this.db, tokenHash).limit(1);
+
+    if (!found) {
+      return undefined;
+    }
+
+    // The creator is the owner, so they have a profile
+    const [invitedBy] = await this.db
+      .select()
+      .from(profiles)
+      .where(eq(profiles.userId, found.invite.createdBy));
+
+    if (!invitedBy) {
+      return undefined;
+    }
+
+    const memberCount = await this.db.$count(
+      groupMembers,
+      eq(groupMembers.groupId, found.group.id),
+    );
+    const membership = await this.getGroup(userId, found.group.id);
+
+    return { group: found.group, memberCount, invitedBy, isMember: !!membership };
+  }
+
+  async acceptInvite(userId: string, tokenHash: string) {
+    return await this.db.transaction(async (tx) => {
+      // Locks the invite, so two people can't both use it. Someone waiting on the lock re-checks
+      // the conditions once it's released, and finds the invite used
+      const [found] = await validInvites(tx, tokenHash)
+        .limit(1)
+        .for("update", { of: groupInvites });
+
+      if (!found) {
+        return undefined;
+      }
+
+      const [joined] = await tx
+        .insert(groupMembers)
+        .values({ groupId: found.group.id, userId, role: "member" })
+        .onConflictDoNothing()
+        .returning({ role: groupMembers.role });
+
+      // Already a member: leave the invite for someone else
+      if (!joined) {
+        const [existing] = await tx
+          .select({ role: groupMembers.role })
+          .from(groupMembers)
+          .where(and(eq(groupMembers.groupId, found.group.id), eq(groupMembers.userId, userId)));
+
+        if (!existing) {
+          throw new Error("Membership conflicted but wasn't found");
+        }
+
+        return { group: { ...found.group, role: existing.role }, joined: false };
+      }
+
+      await tx
+        .update(groupInvites)
+        .set({ usedBy: userId, usedAt: new Date() })
+        .where(eq(groupInvites.id, found.invite.id));
+
+      return { group: { ...found.group, role: joined.role }, joined: true };
     });
   }
 }
