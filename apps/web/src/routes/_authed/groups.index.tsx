@@ -9,7 +9,8 @@ import PageContainer from "@/components/page-container";
 
 export const Route = createFileRoute("/_authed/groups/")({
   component: GroupListPage,
-  loader: ({ context }) => context.queryClient.ensureQueryData(getGroupListQuery()),
+  loader: ({ context }) =>
+    context.queryClient.query({ ...getGroupListQuery(), staleTime: "static" }),
 });
 
 function GroupListPage() {

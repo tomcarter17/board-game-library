@@ -17,7 +17,8 @@ import { getLibraryStats } from "@/utils/library-stats";
 
 export const Route = createFileRoute("/_authed/")({
   component: GameListPage,
-  loader: ({ context }) => context.queryClient.ensureQueryData(getGameListQuery()),
+  loader: ({ context }) =>
+    context.queryClient.query({ ...getGameListQuery(), staleTime: "static" }),
 });
 
 const breadcrumbs: Breadcrumb[] = [{ title: "Games", url: "/" }];

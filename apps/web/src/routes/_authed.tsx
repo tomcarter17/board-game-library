@@ -17,7 +17,7 @@ export const Route = createFileRoute("/_authed")({
 
     // Every signed-in user must choose a username before using the app. Cached after the first
     // check, so later navigations don't call the API again
-    const profile = await context.queryClient.ensureQueryData(getProfileQuery());
+    const profile = await context.queryClient.query({ ...getProfileQuery(), staleTime: "static" });
     if (!profile) {
       throw redirect({ to: "/welcome", search: { redirect: location.href } });
     }

@@ -21,7 +21,7 @@ export const Route = createFileRoute("/welcome")({
     }
 
     // Already chosen one: carry on to where they were going
-    if (await context.queryClient.ensureQueryData(getProfileQuery())) {
+    if (await context.queryClient.query({ ...getProfileQuery(), staleTime: "static" })) {
       throw redirect({ href: getSafeRedirect(search.redirect) });
     }
   },

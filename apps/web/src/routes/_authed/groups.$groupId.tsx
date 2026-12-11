@@ -21,13 +21,13 @@ export const Route = createFileRoute("/_authed/groups/$groupId")({
   component: GroupDetailPage,
   loader: async ({ context, params: { groupId } }) => {
     const [group] = await Promise.all([
-      context.queryClient.ensureQueryData(getGroupDetailQuery(groupId)),
-      context.queryClient.ensureQueryData(getGroupMembersQuery(groupId)),
+      context.queryClient.query({ ...getGroupDetailQuery(groupId), staleTime: "static" }),
+      context.queryClient.query({ ...getGroupMembersQuery(groupId), staleTime: "static" }),
     ]);
 
     // Only the owner can see invites
     if (group.role === "owner") {
-      await context.queryClient.ensureQueryData(getGroupInvitesQuery(groupId));
+      await context.queryClient.query({ ...getGroupInvitesQuery(groupId), staleTime: "static" });
     }
   },
 });

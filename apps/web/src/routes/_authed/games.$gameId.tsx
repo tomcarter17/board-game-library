@@ -13,7 +13,7 @@ import { formatPlayers } from "@/utils/format";
 export const Route = createFileRoute("/_authed/games/$gameId")({
   component: GameDetailPage,
   loader: ({ context, params: { gameId } }) =>
-    context.queryClient.ensureQueryData(getGameDetailQuery(gameId)),
+    context.queryClient.query({ ...getGameDetailQuery(gameId), staleTime: "static" }),
 });
 
 // Fixed locale and time zone so server and client render the same string.

@@ -8,7 +8,7 @@ import JoinGroupCard, { INVITE_GONE_MESSAGE } from "@/components/join-group-card
 // username) first and are then brought back here
 export const Route = createFileRoute("/_authed/join/$token")({
   loader: ({ context, params: { token } }) =>
-    context.queryClient.ensureQueryData(getInvitePreviewQuery(token)),
+    context.queryClient.query({ ...getInvitePreviewQuery(token), staleTime: "static" }),
   head: () => ({
     meta: [
       { title: "Join a group · Board Game Library" },
