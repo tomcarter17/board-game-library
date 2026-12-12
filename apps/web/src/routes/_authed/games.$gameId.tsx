@@ -14,8 +14,8 @@ import {
   useUnshareGame,
 } from "@/features/games/api";
 import ShareGameGroups from "@/features/games/components/share-game-groups";
+import { formatPlayers } from "@/features/games/format";
 import { getGroupListQuery } from "@/features/groups/api";
-import { formatPlayers } from "@/utils/format";
 
 export const Route = createFileRoute("/_authed/games/$gameId")({
   component: GameDetailPage,

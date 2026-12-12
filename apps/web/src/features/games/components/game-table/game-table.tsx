@@ -7,7 +7,8 @@ import type { ReactNode } from "react";
 
 import Table from "@/components/table";
 import type { Game } from "@/features/games/api";
-import { formatPlayers, pluralize } from "@/utils/format";
+import { formatPlayers } from "@/features/games/format";
+import { pluralize } from "@/utils/format";
 
 import RowActions from "./row-actions";
 
