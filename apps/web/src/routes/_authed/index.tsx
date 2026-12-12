@@ -1,7 +1,4 @@
-import { Badge, Card, Heading, HStack, SimpleGrid } from "@chakra-ui/react";
-import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
-import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
-import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
+import { Badge, Card, Heading, HStack } from "@chakra-ui/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
@@ -10,10 +7,9 @@ import { type CreateGameRequest, type Game, getGameListQuery, useCreateGame } fr
 import type { Breadcrumb } from "@/components/breadcrumbs";
 import CreateGameModal from "@/components/create-game-modal";
 import GamesTable from "@/components/game-table/game-table";
+import LibraryStats from "@/components/library-stats";
 import PageContainer from "@/components/page-container";
-import StatCard from "@/components/stat-card";
 import { pluralize } from "@/utils/format";
-import { getLibraryStats } from "@/utils/library-stats";
 
 export const Route = createFileRoute("/_authed/")({
   component: GameListPage,
@@ -22,29 +18,6 @@ export const Route = createFileRoute("/_authed/")({
 });
 
 const breadcrumbs: Breadcrumb[] = [{ title: "Games", url: "/" }];
-
-function LibraryStats({ games }: { games: Game[] }) {
-  const { gameCount, totalPlays, mostPlayed } = getLibraryStats(games);
-
-  return (
-    <SimpleGrid columns={{ base: 1, sm: 3 }} gap={4}>
-      <StatCard icon={ExtensionRoundedIcon} label="Games in library" value={gameCount} />
-      <StatCard
-        icon={ReplayRoundedIcon}
-        label="Total plays"
-        value={totalPlays}
-        colorPalette="blue"
-      />
-      <StatCard
-        icon={EmojiEventsRoundedIcon}
-        label="Most played"
-        value={mostPlayed?.name ?? "—"}
-        helpText={mostPlayed ? pluralize(mostPlayed.playCount, "play") : "No plays logged yet"}
-        colorPalette="orange"
-      />
-    </SimpleGrid>
-  );
-}
 
 function CollectionCard({ games, emptyAction }: { games: Game[]; emptyAction: ReactNode }) {
   return (
