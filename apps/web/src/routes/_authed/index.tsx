@@ -3,12 +3,17 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 
-import { type CreateGameRequest, type Game, getGameListQuery, useCreateGame } from "@/api/games";
 import type { Breadcrumb } from "@/components/breadcrumbs";
-import CreateGameModal from "@/components/create-game-modal";
-import GamesTable from "@/components/game-table/game-table";
-import LibraryStats from "@/components/library-stats";
 import PageContainer from "@/components/page-container";
+import {
+  type CreateGameRequest,
+  type Game,
+  getGameListQuery,
+  useCreateGame,
+} from "@/features/games/api";
+import CreateGameModal from "@/features/games/components/create-game-modal";
+import GamesTable from "@/features/games/components/game-table/game-table";
+import LibraryStats from "@/features/games/components/library-stats";
 import { pluralize } from "@/utils/format";
 
 export const Route = createFileRoute("/_authed/")({

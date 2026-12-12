@@ -2,10 +2,10 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
-import { type CreateGroupRequest, getGroupListQuery, useCreateGroup } from "@/api/groups";
-import CreateGroupModal from "@/components/create-group-modal";
-import GroupList from "@/components/group-list";
 import PageContainer from "@/components/page-container";
+import { type CreateGroupRequest, getGroupListQuery, useCreateGroup } from "@/features/groups/api";
+import CreateGroupModal from "@/features/groups/components/create-group-modal";
+import GroupList from "@/features/groups/components/group-list";
 
 export const Route = createFileRoute("/_authed/groups/")({
   component: GroupListPage,

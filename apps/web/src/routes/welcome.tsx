@@ -1,15 +1,15 @@
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 
+import { authSearchSchema, getSafeRedirect } from "@/auth/redirect";
+import { getSession } from "@/auth/session";
 import {
   getProfileQuery,
   isUsernameAvailable,
   UsernameTakenError,
   useCreateProfile,
-} from "@/api/profile";
-import { authSearchSchema, getSafeRedirect } from "@/auth/redirect";
-import { getSession } from "@/auth/session";
-import AuthCard from "@/components/auth-card";
-import UsernameForm, { TAKEN_MESSAGE } from "@/components/username-form";
+} from "@/features/account/api";
+import AuthCard from "@/features/account/components/auth-card";
+import UsernameForm, { TAKEN_MESSAGE } from "@/features/account/components/username-form";
 
 // Where signed-in users without a username are sent (by the _authed layout) to choose one.
 // Outside _authed, since that layout is what redirects here

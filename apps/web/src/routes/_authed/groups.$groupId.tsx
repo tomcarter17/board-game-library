@@ -3,6 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
+import PageContainer from "@/components/page-container";
 import {
   type GroupMember,
   getGroupDetailQuery,
@@ -13,13 +14,12 @@ import {
   useCreateInvite,
   useRevokeInvite,
   useTransferOwnership,
-} from "@/api/groups";
-import GroupLibrary from "@/components/group-library";
-import InviteModal from "@/components/invite-modal";
-import MemberList from "@/components/member-list";
-import PageContainer from "@/components/page-container";
-import PendingInviteList from "@/components/pending-invite-list";
-import TransferOwnershipModal from "@/components/transfer-ownership-modal";
+} from "@/features/groups/api";
+import GroupLibrary from "@/features/groups/components/group-library";
+import InviteModal from "@/features/groups/components/invite-modal";
+import MemberList from "@/features/groups/components/member-list";
+import PendingInviteList from "@/features/groups/components/pending-invite-list";
+import TransferOwnershipModal from "@/features/groups/components/transfer-ownership-modal";
 import { pluralize } from "@/utils/format";
 
 export const Route = createFileRoute("/_authed/groups/$groupId")({

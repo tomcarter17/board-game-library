@@ -1,0 +1,206 @@
+import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  DetailedError,
+  type InferRequestType,
+  type InferResponseType,
+  parseResponse,
+} from "hono/client";
+
+import { getApiClient } from "@/api/client";
+import { QUERY_KEYS } from "@/api/query-keys";
+
+type GroupsEndpoint = ReturnType<typeof getApiClient>["groups"];
+type GroupEndpoint = GroupsEndpoint[":groupId"];
+type InvitesEndpoint = ReturnType<typeof getApiClient>["invites"];
+
+export type Group = InferResponseType<GroupEndpoint["$get"], 200>;
+export type GroupMember = InferResponseType<GroupEndpoint["members"]["$get"], 200>[number];
+export type GroupGame = InferResponseType<GroupEndpoint["games"]["$get"], 200>[number];
+export type CreateGroupRequest = InferRequestType<GroupsEndpoint["$post"]>["json"];
+export type GroupInvite = InferResponseType<GroupEndpoint["invites"]["$get"], 200>[number];
+export type InvitePreview = InferResponseType<InvitesEndpoint["preview"]["$post"], 200>;
+
+const groups = () => getApiClient().groups;
+const group = () => getApiClient().groups[":groupId"];
+const invites = () => getApiClient().invites;
+
+// The groups the signed-in user belongs to, sorted by name
+export async function getGroupList() {
+  return await parseResponse(groups().$get());
+}
+
+export const getGroupListQuery = () =>
+  queryOptions({
+    queryKey: QUERY_KEYS.GROUPS,
+    queryFn: getGroupList,
+  });
+
+export async function getGroup(id: string) {
+  return await parseResponse(group().$get({ param: { groupId: id } }));
+}
+
+export const getGroupDetailQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...QUERY_KEYS.GROUP_DETAIL, id],
+    queryFn: () => getGroup(id),
+  });
+
+// The owner first, then everyone else by username
+export async function getGroupMembers(id: string) {
+  return await parseResponse(group().members.$get({ param: { groupId: id } }));
+}
+
+export const getGroupMembersQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...QUERY_KEYS.GROUP_MEMBERS, id],
+    queryFn: () => getGroupMembers(id),
+  });
+
+// The group's library: games its members have shared with it, by name
+export async function getGroupGames(id: string) {
+  return await parseResponse(group().games.$get({ param: { groupId: id } }));
+}
+
+export const getGroupGamesQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...QUERY_KEYS.GROUP_GAMES, id],
+    queryFn: () => getGroupGames(id),
+  });
+
+export async function createGroup(input: CreateGroupRequest) {
+  return await parseResponse(groups().$post({ json: input }));
+}
+
+export function useCreateGroup() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: createGroup,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GROUPS }),
+  });
+}
+
+// Makes another member the group's owner straight away. The signed-in user becomes an ordinary
+// member, and their unused invite links stop working
+export async function transferOwnership(groupId: string, newOwnerId: string) {
+  return await parseResponse(
+    group().owner.$put({ param: { groupId }, json: { userId: newOwnerId } }),
+  );
+}
+
+export function useTransferOwnership(groupId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (newOwnerId: string) => transferOwnership(groupId, newOwnerId),
+    onSettled: async (_data, error) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GROUPS }),
+        queryClient.invalidateQueries({ queryKey: [...QUERY_KEYS.GROUP_DETAIL, groupId] }),
+        queryClient.invalidateQueries({ queryKey: [...QUERY_KEYS.GROUP_MEMBERS, groupId] }),
+      ]);
+
+      // The old owner can't see invites any more. Drop them rather than refetch and get a 403.
+      // Only once the group has refetched, so the page has stopped showing them
+      if (!error) {
+        queryClient.removeQueries({ queryKey: [...QUERY_KEYS.GROUP_INVITES, groupId] });
+      }
+    },
+  });
+}
+
+// Pending invites to a group, newest first. Only its owner can see them
+export async function getGroupInvites(groupId: string) {
+  return await parseResponse(group().invites.$get({ param: { groupId } }));
+}
+
+export const getGroupInvitesQuery = (groupId: string) =>
+  queryOptions({
+    queryKey: [...QUERY_KEYS.GROUP_INVITES, groupId],
+    queryFn: () => getGroupInvites(groupId),
+  });
+
+// The link someone follows to join. The token is only returned once, when the invite is created
+export function getInviteUrl(token: string) {
+  return new URL(`/join/${token}`, window.location.origin).href;
+}
+
+export async function createInvite(groupId: string) {
+  return await parseResponse(group().invites.$post({ param: { groupId } }));
+}
+
+export function useCreateInvite(groupId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: () => createInvite(groupId),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: [...QUERY_KEYS.GROUP_INVITES, groupId] }),
+  });
+}
+
+export async function revokeInvite(groupId: string, inviteId: string) {
+  await parseResponse(group().invites[":inviteId"].$delete({ param: { groupId, inviteId } }));
+}
+
+export function useRevokeInvite(groupId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (inviteId: string) => revokeInvite(groupId, inviteId),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: [...QUERY_KEYS.GROUP_INVITES, groupId] }),
+  });
+}
+
+const isInvalidInvite = (error: unknown) =>
+  error instanceof DetailedError && error.statusCode === 404;
+
+// The group an invite is for, or null if the invite can't be used (unknown, used or revoked: the
+// API doesn't say which)
+export async function getInvitePreview(token: string): Promise<InvitePreview | null> {
+  try {
+    return await parseResponse(invites().preview.$post({ json: { token } }));
+  } catch (error) {
+    if (isInvalidInvite(error)) return null;
+    throw error;
+  }
+}
+
+export const getInvitePreviewQuery = (token: string) =>
+  queryOptions({
+    queryKey: [...QUERY_KEYS.INVITE_PREVIEW, token],
+    queryFn: () => getInvitePreview(token),
+  });
+
+export class InvalidInviteError extends Error {
+  constructor() {
+    super("This invite link is invalid or has already been used");
+  }
+}
+
+export async function acceptInvite(token: string) {
+  try {
+    return await parseResponse(invites().accept.$post({ json: { token } }));
+  } catch (error) {
+    // Someone else used it, or it was revoked, after the preview loaded
+    if (isInvalidInvite(error)) throw new InvalidInviteError();
+    throw error;
+  }
+}
+
+export function useAcceptInvite() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: acceptInvite,
+    // Not the invite preview: refetching it would show the join page's "link doesn't work" while
+    // navigating away. It's refetched whenever the page is next opened
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GROUPS }),
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GROUP_DETAIL }),
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GROUP_MEMBERS }),
+      ]),
+  });
+}
