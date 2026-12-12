@@ -1,4 +1,4 @@
-import { Avatar, Badge, Card, HStack, Stack, StackSeparator, Text } from "@chakra-ui/react";
+import { Avatar, Badge, Button, Card, HStack, Stack, StackSeparator, Text } from "@chakra-ui/react";
 
 import type { GroupMember } from "@/api/groups";
 
@@ -6,11 +6,19 @@ interface MemberListProps {
   // Marks the signed-in user's own row. Usernames are unique, ignoring case
   currentUsername?: string;
   members: GroupMember[];
+  // Shows a "Make owner" button on every other member's row. Only pass this to the group's owner
+  onMakeOwner?: (member: GroupMember) => void;
 }
 
 const joinedDate = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
-function MemberRow({ member, isCurrentUser }: { member: GroupMember; isCurrentUser: boolean }) {
+interface MemberRowProps {
+  member: GroupMember;
+  isCurrentUser: boolean;
+  onMakeOwner?: (member: GroupMember) => void;
+}
+
+function MemberRow({ member, isCurrentUser, onMakeOwner }: MemberRowProps) {
   return (
     <HStack as="li" gap={3} paddingX={5} paddingY={4}>
       <Avatar.Root size="sm" colorPalette="brand" variant="subtle">
@@ -35,11 +43,22 @@ function MemberRow({ member, isCurrentUser }: { member: GroupMember; isCurrentUs
           Owner
         </Badge>
       )}
+      {onMakeOwner && member.role !== "owner" && (
+        <Button
+          aria-label={`Make ${member.username} the owner`}
+          size="sm"
+          variant="outline"
+          marginStart="auto"
+          onClick={() => onMakeOwner(member)}
+        >
+          Make owner
+        </Button>
+      )}
     </HStack>
   );
 }
 
-export default function MemberList({ currentUsername, members }: MemberListProps) {
+export default function MemberList({ currentUsername, members, onMakeOwner }: MemberListProps) {
   return (
     <Card.Root variant="outline" rounded="xl" shadow="xs" overflow="hidden">
       <Stack as="ul" gap={0} listStyleType="none" separator={<StackSeparator />}>
@@ -48,6 +67,7 @@ export default function MemberList({ currentUsername, members }: MemberListProps
             key={member.id}
             member={member}
             isCurrentUser={member.username.toLowerCase() === currentUsername?.toLowerCase()}
+            onMakeOwner={onMakeOwner}
           />
         ))}
       </Stack>

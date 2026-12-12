@@ -80,6 +80,35 @@ export function useCreateGroup() {
   });
 }
 
+// Makes another member the group's owner straight away. The signed-in user becomes an ordinary
+// member, and their unused invite links stop working
+export async function transferOwnership(groupId: string, newOwnerId: string) {
+  return await parseResponse(
+    group().owner.$put({ param: { groupId }, json: { userId: newOwnerId } }),
+  );
+}
+
+export function useTransferOwnership(groupId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (newOwnerId: string) => transferOwnership(groupId, newOwnerId),
+    onSettled: async (_data, error) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GROUPS }),
+        queryClient.invalidateQueries({ queryKey: [...QUERY_KEYS.GROUP_DETAIL, groupId] }),
+        queryClient.invalidateQueries({ queryKey: [...QUERY_KEYS.GROUP_MEMBERS, groupId] }),
+      ]);
+
+      // The old owner can't see invites any more. Drop them rather than refetch and get a 403.
+      // Only once the group has refetched, so the page has stopped showing them
+      if (!error) {
+        queryClient.removeQueries({ queryKey: [...QUERY_KEYS.GROUP_INVITES, groupId] });
+      }
+    },
+  });
+}
+
 // Pending invites to a group, newest first. Only its owner can see them
 export async function getGroupInvites(groupId: string) {
   return await parseResponse(group().invites.$get({ param: { groupId } }));

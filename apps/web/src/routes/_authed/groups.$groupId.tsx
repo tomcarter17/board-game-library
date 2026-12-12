@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
 import {
+  type GroupMember,
   getGroupDetailQuery,
   getGroupGamesQuery,
   getGroupInvitesQuery,
@@ -11,12 +12,14 @@ import {
   getInviteUrl,
   useCreateInvite,
   useRevokeInvite,
+  useTransferOwnership,
 } from "@/api/groups";
 import GroupLibrary from "@/components/group-library";
 import InviteModal from "@/components/invite-modal";
 import MemberList from "@/components/member-list";
 import PageContainer from "@/components/page-container";
 import PendingInviteList from "@/components/pending-invite-list";
+import TransferOwnershipModal from "@/components/transfer-ownership-modal";
 import { pluralize } from "@/utils/format";
 
 export const Route = createFileRoute("/_authed/groups/$groupId")({
@@ -75,6 +78,56 @@ function PendingInvites({ groupId }: { groupId: string }) {
   );
 }
 
+function Members({
+  groupId,
+  groupName,
+  isOwner,
+  currentUsername,
+}: {
+  groupId: string;
+  groupName: string;
+  isOwner: boolean;
+  currentUsername: string;
+}) {
+  const { data: members } = useSuspenseQuery(getGroupMembersQuery(groupId));
+  const { mutateAsync: transferOwnership } = useTransferOwnership(groupId);
+  // Kept after the dialog closes, so its text doesn't change while it animates out
+  const [newOwner, setNewOwner] = useState<GroupMember>();
+  const [isConfirming, setIsConfirming] = useState(false);
+
+  return (
+    <Stack as="section" gap={4} aria-labelledby="group-members-heading">
+      <Heading as="h2" id="group-members-heading" size="lg">
+        Members
+      </Heading>
+      <MemberList
+        members={members}
+        currentUsername={currentUsername}
+        onMakeOwner={
+          isOwner
+            ? (member) => {
+                setNewOwner(member);
+                setIsConfirming(true);
+              }
+            : undefined
+        }
+      />
+      {newOwner && (
+        <TransferOwnershipModal
+          groupName={groupName}
+          newOwnerUsername={newOwner.username}
+          isOpen={isConfirming}
+          onChangeOpen={({ open }) => setIsConfirming(open)}
+          onConfirm={async () => {
+            await transferOwnership(newOwner.id);
+            setIsConfirming(false);
+          }}
+        />
+      )}
+    </Stack>
+  );
+}
+
 function GroupDetailPage() {
   const { groupId } = Route.useParams();
   const { profile } = Route.useRouteContext();
@@ -107,12 +160,12 @@ function GroupDetailPage() {
         </Stack>
         <GroupLibrary games={games} currentUsername={profile.username} />
       </Stack>
-      <Stack as="section" gap={4} aria-labelledby="group-members-heading">
-        <Heading as="h2" id="group-members-heading" size="lg">
-          Members
-        </Heading>
-        <MemberList members={members} currentUsername={profile.username} />
-      </Stack>
+      <Members
+        groupId={groupId}
+        groupName={group.name}
+        isOwner={isOwner}
+        currentUsername={profile.username}
+      />
       {isOwner && <PendingInvites groupId={groupId} />}
     </PageContainer>
   );
