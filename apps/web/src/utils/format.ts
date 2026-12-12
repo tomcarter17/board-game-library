@@ -1,4 +1,4 @@
-import type { Game } from "@/api/games";
+import type { Game } from "@/features/games/api";
 
 export function pluralize(count: number, singular: string, plural = `${singular}s`) {
   return `${count} ${count === 1 ? singular : plural}`;

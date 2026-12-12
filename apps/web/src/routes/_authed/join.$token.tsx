@@ -1,8 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { getInvitePreviewQuery, InvalidInviteError, useAcceptInvite } from "@/api/groups";
-import JoinGroupCard, { INVITE_GONE_MESSAGE } from "@/components/join-group-card";
+import { getInvitePreviewQuery, InvalidInviteError, useAcceptInvite } from "@/features/groups/api";
+import JoinGroupCard, { INVITE_GONE_MESSAGE } from "@/features/groups/components/join-group-card";
 
 // Where invite links lead. Under _authed, so signed-out visitors sign in (or sign up and choose a
 // username) first and are then brought back here

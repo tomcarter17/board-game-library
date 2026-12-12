@@ -5,16 +5,16 @@ import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
+import PageContainer from "@/components/page-container";
+import StatCard from "@/components/stat-card";
 import {
   getGameDetailQuery,
   getSharedGroupsQuery,
   useShareGame,
   useUnshareGame,
-} from "@/api/games";
-import { getGroupListQuery } from "@/api/groups";
-import PageContainer from "@/components/page-container";
-import ShareGameGroups from "@/components/share-game-groups";
-import StatCard from "@/components/stat-card";
+} from "@/features/games/api";
+import ShareGameGroups from "@/features/games/components/share-game-groups";
+import { getGroupListQuery } from "@/features/groups/api";
 import { formatPlayers } from "@/utils/format";
 
 export const Route = createFileRoute("/_authed/games/$gameId")({

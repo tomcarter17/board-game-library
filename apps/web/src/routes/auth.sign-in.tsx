@@ -4,8 +4,8 @@ import { createFileRoute, Link as RouterLink, redirect, useRouter } from "@tanst
 import { getAuthClient } from "@/auth/client";
 import { authSearchSchema, getSafeRedirect } from "@/auth/redirect";
 import { getSession } from "@/auth/session";
-import AuthCard from "@/components/auth-card";
-import AuthForm, { type SignInValues } from "@/components/auth-form";
+import AuthCard from "@/features/account/components/auth-card";
+import AuthForm, { type SignInValues } from "@/features/account/components/auth-form";
 
 export const Route = createFileRoute("/auth/sign-in")({
   validateSearch: authSearchSchema,

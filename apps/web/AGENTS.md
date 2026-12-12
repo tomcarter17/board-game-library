@@ -6,9 +6,9 @@
 
 **Auth:** Neon Auth (managed Better Auth), provisioned in `infra/auth.tf`. The browser never talks to Neon directly: `src/auth/client.ts` (browser-only, created lazily) calls this app's `/api/auth/*` route, which proxies to Neon with `@neon/auth/server` so session cookies are first-party. Server code reads the session with `getSessionUser()` from `src/auth/server.ts` (server-only); route guards use the `getSession` server function in `src/auth/session.ts`. API tokens: `getServerAuthToken()` during SSR (never cached, the module is shared across requests) and `browserAuthToken` in the browser (cached until a minute before expiry, cleared on sign-out). Always pass post-sign-in redirects through `getSafeRedirect()`. Server env: `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET` (32+ chars).
 
-**Data fetching:** TanStack React Query with Ky HTTP client (`src/api/client.ts`). Query keys in `src/api/query-keys.ts`, query/mutation functions in `src/api/games.ts`. Route loaders use `ensureQueryData()` for SSR-ready prefetching. Query keys are built as `[QUERY_KEYS.GAMES]`, so invalidate with that same shape (`queryKey: [QUERY_KEYS.GAMES]`), not `QUERY_KEYS.GAMES` on its own.
+**Data fetching:** TanStack React Query with Ky HTTP client (`src/api/client.ts`). Query keys in `src/api/query-keys.ts`, query/mutation functions in each domain's `api.ts` (e.g. `src/features/games/api.ts`). Route loaders use `ensureQueryData()` for SSR-ready prefetching. Query keys are built as `[QUERY_KEYS.GAMES]`, so invalidate with that same shape (`queryKey: [QUERY_KEYS.GAMES]`), not `QUERY_KEYS.GAMES` on its own.
 
-**Forms:** TanStack React Form with inline field validators (see `components/create-game-modal`).
+**Forms:** TanStack React Form with inline field validators (see `features/games/components/create-game-modal`).
 
 **UI:** Chakra UI v3 (Emotion under the hood), with icons from `@mui/icons-material`.
 
@@ -19,7 +19,9 @@
 - Avoid nesting interactive elements (e.g. a `Button` inside `Dialog.Trigger`); use `asChild` instead, or SSR hydration fails.
 - Format dates with a fixed locale and time zone so server and client output match.
 
-**Components:** one folder per component in `src/components/`, with an `index.ts` re-export, a Storybook story, and tests where relevant. Shared pieces: `page-container` (breadcrumbs, title, description, actions slot), `stat-card`, `table` (generic TanStack Table renderer with empty state).
+**Code layout:** domain code lives in `src/features/<domain>/` (`games`, `groups`, `account`), mirroring the API's modules. Each domain has an `api.ts` (query options and mutation functions) and a `components/` folder. `src/components/` holds only generic, domain-agnostic UI: `page-container` (breadcrumbs, title, description, actions slot), `breadcrumbs`, `sidebar`, `stat-card` and `table` (generic TanStack Table renderer with empty state). Shared components must not import from `src/features/`. Features may import from each other where the UI genuinely spans domains (e.g. `share-game-groups` uses the groups API). `src/api/` keeps the cross-cutting pieces: the HTTP client, query keys and server env. Routes stay in `src/routes/` (file-based routing).
+
+**Components:** one folder per component, with an `index.ts` re-export, a Storybook story, and tests where relevant. Put a new component under its domain's `components/` folder, or in `src/components/` only if it has no domain knowledge.
 
 **State:** React Query for server state, React `useState` for local UI state. No Redux/Zustand.
 
