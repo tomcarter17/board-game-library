@@ -1,6 +1,7 @@
-# Production deploys of the API run from GitHub Actions (.github/workflows/deploy.yml) so database
-# migrations are applied before new code goes live. Vercel's own Git deploys for `main` are turned
-# off in apps/api/vercel.json; preview deploys for other branches are unchanged.
+# Production deploys of the API and the web app run from GitHub Actions (.github/workflows/deploy.yml):
+# the API first, so database migrations are applied before new code goes live, then the web app.
+# Vercel's own Git deploys for `main` are turned off in apps/api/vercel.json and apps/web/vercel.json;
+# preview deploys for other branches are unchanged.
 
 locals {
   github_repo_name = split("/", local.github_repo)[1]
@@ -31,10 +32,26 @@ resource "github_actions_environment_secret" "vercel_token" {
   value       = vercel_user_token.github_actions_api.bearer_token
 }
 
+# The same for the web project, so each deploy job can only touch its own project.
+# To rotate: terraform apply -replace=vercel_user_token.github_actions_web
+resource "vercel_user_token" "github_actions_web" {
+  name       = "github-actions-deploy-web"
+  team_id    = local.vercel_team_id
+  project_id = vercel_project.web.id
+}
+
+resource "github_actions_environment_secret" "vercel_web_token" {
+  repository  = local.github_repo_name
+  environment = github_repository_environment.production.environment
+  secret_name = "VERCEL_WEB_TOKEN"
+  value       = vercel_user_token.github_actions_web.bearer_token
+}
+
 locals {
   deploy_variables = {
     VERCEL_ORG_ID         = local.vercel_team_id
     VERCEL_API_PROJECT_ID = vercel_project.api.id
+    VERCEL_WEB_PROJECT_ID = vercel_project.web.id
     # Migrations use the direct (non-pooled) host; pgbouncer can interfere with migration transactions
     POSTGRES_HOST = neon_project.app.database_host
     POSTGRES_DB   = neon_database.main.name
