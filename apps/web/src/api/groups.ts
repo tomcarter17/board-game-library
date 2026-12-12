@@ -15,6 +15,7 @@ type InvitesEndpoint = ReturnType<typeof getApiClient>["invites"];
 
 export type Group = InferResponseType<GroupEndpoint["$get"], 200>;
 export type GroupMember = InferResponseType<GroupEndpoint["members"]["$get"], 200>[number];
+export type GroupGame = InferResponseType<GroupEndpoint["games"]["$get"], 200>[number];
 export type CreateGroupRequest = InferRequestType<GroupsEndpoint["$post"]>["json"];
 export type GroupInvite = InferResponseType<GroupEndpoint["invites"]["$get"], 200>[number];
 export type InvitePreview = InferResponseType<InvitesEndpoint["preview"]["$post"], 200>;
@@ -53,6 +54,17 @@ export const getGroupMembersQuery = (id: string) =>
   queryOptions({
     queryKey: [...QUERY_KEYS.GROUP_MEMBERS, id],
     queryFn: () => getGroupMembers(id),
+  });
+
+// The group's library: games its members have shared with it, by name
+export async function getGroupGames(id: string) {
+  return await parseResponse(group().games.$get({ param: { groupId: id } }));
+}
+
+export const getGroupGamesQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...QUERY_KEYS.GROUP_GAMES, id],
+    queryFn: () => getGroupGames(id),
   });
 
 export async function createGroup(input: CreateGroupRequest) {

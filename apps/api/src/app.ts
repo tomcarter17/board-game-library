@@ -27,7 +27,7 @@ app.use(
   "*",
   cors({
     origin: createOriginMatcher(env.ALLOWED_ORIGINS),
-    allowMethods: ["GET", "POST", "PATCH", "DELETE"],
+    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
     allowHeaders: ["Content-Type", "Authorization"],
     exposeHeaders: ["Content-Type", "Authorization"],
     credentials: true,

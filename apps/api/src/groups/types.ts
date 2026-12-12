@@ -1,3 +1,4 @@
+import type { GameRow } from "../games/types";
 import type { ProfileRow } from "../profiles/types";
 import type { groupInvites, groupMembers, groups } from "./models";
 
@@ -31,4 +32,11 @@ export type AcceptInviteResult = {
   group: MemberGroupRow;
   // False if the user was already a member, in which case the invite is left unused
   joined: boolean;
+};
+
+// A game in a group's library, with the member who owns it
+export type GroupGameRow = {
+  game: GameRow;
+  owner: ProfileRow;
+  sharedAt: Date;
 };

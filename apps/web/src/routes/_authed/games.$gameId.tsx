@@ -1,20 +1,62 @@
-import { SimpleGrid } from "@chakra-ui/react";
+import { Heading, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
-import { getGameDetailQuery } from "@/api/games";
+import {
+  getGameDetailQuery,
+  getSharedGroupsQuery,
+  useShareGame,
+  useUnshareGame,
+} from "@/api/games";
+import { getGroupListQuery } from "@/api/groups";
 import PageContainer from "@/components/page-container";
+import ShareGameGroups from "@/components/share-game-groups";
 import StatCard from "@/components/stat-card";
 import { formatPlayers } from "@/utils/format";
 
 export const Route = createFileRoute("/_authed/games/$gameId")({
   component: GameDetailPage,
   loader: ({ context, params: { gameId } }) =>
-    context.queryClient.query({ ...getGameDetailQuery(gameId), staleTime: "static" }),
+    Promise.all([
+      context.queryClient.query({ ...getGameDetailQuery(gameId), staleTime: "static" }),
+      context.queryClient.query({ ...getSharedGroupsQuery(gameId), staleTime: "static" }),
+      context.queryClient.query({ ...getGroupListQuery(), staleTime: "static" }),
+    ]),
 });
+
+function SharedGroups({ gameId }: { gameId: string }) {
+  const { data: groups } = useSuspenseQuery(getGroupListQuery());
+  const { data: sharedGroups } = useSuspenseQuery(getSharedGroupsQuery(gameId));
+  const { mutateAsync: shareGame } = useShareGame(gameId);
+  const { mutateAsync: unshareGame } = useUnshareGame(gameId);
+
+  return (
+    <Stack as="section" gap={4} aria-labelledby="game-groups-heading">
+      <Stack gap={1}>
+        <Heading as="h2" id="game-groups-heading" size="lg">
+          Share with groups
+        </Heading>
+        <Text color="fg.muted" fontSize="sm">
+          Members of these groups can see this game in the group's library. It stays in your
+          library.
+        </Text>
+      </Stack>
+      <ShareGameGroups
+        groups={groups}
+        sharedGroupIds={sharedGroups.map((group) => group.id)}
+        onShare={async (groupId) => {
+          await shareGame(groupId);
+        }}
+        onUnshare={async (groupId) => {
+          await unshareGame(groupId);
+        }}
+      />
+    </Stack>
+  );
+}
 
 // Fixed locale and time zone so server and client render the same string.
 const dateFormatter = new Intl.DateTimeFormat("en-GB", {
@@ -52,6 +94,7 @@ function GameDetailPage() {
           colorPalette="orange"
         />
       </SimpleGrid>
+      <SharedGroups gameId={gameId} />
     </PageContainer>
   );
 }

@@ -1,4 +1,4 @@
-import type { GameRow } from "./types";
+import type { GameRow, SharedGroupRow } from "./types";
 
 /** A game as sent over HTTP (dates serialised as ISO strings). RPC clients infer this type. */
 export type GameResponse = {
@@ -24,5 +24,20 @@ export function toGameResponse(row: GameRow): GameResponse {
     playCount: row.playCount,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+/** A group a game is shared with, as the game's owner sees it. */
+export type SharedGroupResponse = {
+  id: string;
+  name: string;
+  sharedAt: string;
+};
+
+export function toSharedGroupResponse(row: SharedGroupRow): SharedGroupResponse {
+  return {
+    id: row.id,
+    name: row.name,
+    sharedAt: row.sharedAt.toISOString(),
   };
 }

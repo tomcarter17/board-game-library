@@ -1,11 +1,13 @@
 import { and, asc, desc, eq, getTableColumns, isNull, sql } from "drizzle-orm";
 
 import type { DrizzleDb } from "../db/db";
+import { games } from "../games/models";
 import { profiles } from "../profiles/models";
-import { groupInvites, groupMembers, groups } from "./models";
+import { groupGames, groupInvites, groupMembers, groups } from "./models";
 import type {
   AcceptInviteResult,
   CreateGroupInput,
+  GroupGameRow,
   GroupInviteRow,
   GroupMemberRow,
   InvitePreviewRow,
@@ -18,6 +20,9 @@ export interface GroupRepository {
   getGroupList(userId: string): Promise<MemberGroupRow[]>;
   // The owner first, then everyone else by username. Undefined if the user isn't a member
   getGroupMembers(userId: string, groupId: string): Promise<GroupMemberRow[] | undefined>;
+  // The group's library: games its members have shared with it, by name. Undefined if the user
+  // isn't a member
+  getGroupGames(userId: string, groupId: string): Promise<GroupGameRow[] | undefined>;
   // The creator becomes the group's owner
   createGroup(userId: string, input: CreateGroupInput): Promise<MemberGroupRow>;
 
@@ -109,6 +114,34 @@ export class DrizzleGroupRepository implements GroupRepository {
         sql`${groupMembers.role} = 'owner' desc`,
         asc(sql`lower(${profiles.username})`),
         asc(profiles.userId),
+      );
+  }
+
+  async getGroupGames(userId: string, groupId: string) {
+    if (!(await this.getGroup(userId, groupId))) {
+      return undefined;
+    }
+
+    return await this.db
+      .select({
+        game: getTableColumns(games),
+        owner: getTableColumns(profiles),
+        sharedAt: groupGames.sharedAt,
+      })
+      .from(groupGames)
+      .innerJoin(games, eq(games.id, groupGames.gameId))
+      // Only games whose owner is still in the group, so a member who leaves takes their games
+      // with them
+      .innerJoin(
+        groupMembers,
+        and(eq(groupMembers.groupId, groupGames.groupId), eq(groupMembers.userId, games.userId)),
+      )
+      .innerJoin(profiles, eq(profiles.userId, games.userId))
+      .where(eq(groupGames.groupId, groupId))
+      .orderBy(
+        asc(sql`lower(${games.name})`),
+        asc(sql`lower(${profiles.username})`),
+        asc(games.id),
       );
   }
 

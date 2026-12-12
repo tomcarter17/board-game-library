@@ -1,6 +1,7 @@
 import { type PublicUserResponse, toPublicUserResponse } from "../profiles/serializers";
 import type {
   AcceptInviteResult,
+  GroupGameRow,
   GroupInviteRow,
   GroupMemberRow,
   GroupRole,
@@ -40,6 +41,28 @@ export function toGroupMemberResponse(row: GroupMemberRow): GroupMemberResponse 
     ...toPublicUserResponse(row.profile),
     role: row.role,
     joinedAt: row.joinedAt.toISOString(),
+  };
+}
+
+/** A game in a group's library, as shown to the group's members. */
+export type GroupGameResponse = {
+  id: string;
+  name: string;
+  minimumPlayers: number;
+  maximumPlayers: number;
+  owner: PublicUserResponse;
+  sharedAt: string;
+};
+
+// Picks fields explicitly: the owner's own details (such as play counts) stay private to them
+export function toGroupGameResponse(row: GroupGameRow): GroupGameResponse {
+  return {
+    id: row.game.id,
+    name: row.game.name,
+    minimumPlayers: row.game.minimumPlayers,
+    maximumPlayers: row.game.maximumPlayers,
+    owner: toPublicUserResponse(row.owner),
+    sharedAt: row.sharedAt.toISOString(),
   };
 }
 
