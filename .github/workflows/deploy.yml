@@ -85,6 +85,10 @@ jobs:
 
       - name: Build
         run: bunx vercel@68.6.0 build --prod --token="$VERCEL_TOKEN"
+        env:
+          # Nitro only auto-detects the vercel preset on Vercel's own builders; on Actions it would
+          # emit a plain Node server (.output/) that `vercel deploy --prebuilt` can't use
+          NITRO_PRESET: vercel
 
       - name: Deploy
         run: bunx vercel@68.6.0 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
