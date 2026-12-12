@@ -25,11 +25,16 @@ resource "vercel_user_token" "github_actions_api" {
   project_id = vercel_project.api.id
 }
 
-resource "github_actions_environment_secret" "vercel_token" {
+resource "github_actions_environment_secret" "vercel_api_token" {
   repository  = local.github_repo_name
   environment = github_repository_environment.production.environment
-  secret_name = "VERCEL_TOKEN"
+  secret_name = "VERCEL_API_TOKEN"
   value       = vercel_user_token.github_actions_api.bearer_token
+}
+
+moved {
+  from = github_actions_environment_secret.vercel_token
+  to   = github_actions_environment_secret.vercel_api_token
 }
 
 # The same for the web project, so each deploy job can only touch its own project.
