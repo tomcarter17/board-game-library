@@ -3,9 +3,9 @@
 Playwright tests that sign up real users and click through the web app, against the real API, database and Neon Auth.
 
 ```sh
-bun run e2e                                  # all tests
+bun run e2e                                  # all tests; works here or from the repo root
 bun run e2e tests/groups.spec.ts --headed    # extra arguments go to `playwright test`
-bun run report                               # open the last HTML report
+bun run report                               # open the last HTML report (from apps/e2e)
 ```
 
 Each run:
