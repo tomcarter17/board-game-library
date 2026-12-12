@@ -17,3 +17,8 @@ export type CreateGroupRequest = z.infer<typeof createGroupSchema>;
 export const inviteTokenSchema = z.object({ token: z.string().min(1).max(100) });
 
 export type InviteTokenRequest = z.infer<typeof inviteTokenSchema>;
+
+/** Request body for transferring a group's ownership: the member who becomes its owner. */
+export const transferOwnershipSchema = z.object({ userId: z.string().min(1) });
+
+export type TransferOwnershipRequest = z.infer<typeof transferOwnershipSchema>;

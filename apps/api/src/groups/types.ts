@@ -40,3 +40,6 @@ export type GroupGameRow = {
   owner: ProfileRow;
   sharedAt: Date;
 };
+
+// Why a transfer didn't happen: the caller isn't the group's owner, or the new owner isn't a member
+export type TransferOwnershipResult = "transferred" | "not-owner" | "not-member";

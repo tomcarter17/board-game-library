@@ -9,7 +9,7 @@ import type { CreateProfileResult, ProfileRow } from "../profiles/types";
 import { createInviteRoutes, inviteInvalid } from "./invite-routes";
 import { hashInviteToken } from "./invite-token";
 import type { GroupRepository } from "./repository";
-import { createGroupRoutes, ownerRequired } from "./routes";
+import { createGroupRoutes, newOwnerNotMember, ownerRequired } from "./routes";
 import { GROUP_NAME_MAX_LENGTH } from "./schemas";
 import type {
   CreateGroupInput,
@@ -119,11 +119,23 @@ class InMemoryGroupRepository implements GroupRepository {
     );
   }
 
-  // Stands in for transferring ownership (BGL-13) until there's a route for it
-  transferOwnership(groupId: string, newOwnerId: string) {
-    for (const member of this.members.filter((row) => row.groupId === groupId)) {
-      member.role = member.userId === newOwnerId ? "owner" : "member";
+  async transferOwnership(groupId: string, ownerId: string, newOwnerId: string) {
+    const find = (userId: string) =>
+      this.members.find((member) => member.groupId === groupId && member.userId === userId);
+    const owner = find(ownerId);
+    const newOwner = find(newOwnerId);
+
+    if (owner?.role !== "owner") return "not-owner" as const;
+    if (!newOwner || newOwner.role === "owner") return "not-member" as const;
+
+    owner.role = "member";
+    newOwner.role = "owner";
+    for (const invite of this.invites) {
+      if (invite.groupId === groupId && invite.createdBy === ownerId && this.isPending(invite)) {
+        invite.revokedAt = new Date();
+      }
     }
+    return "transferred" as const;
   }
 
   async createInvite(groupId: string, createdBy: string, tokenHash: string) {
@@ -244,6 +256,27 @@ const createGroup = async (userId: string, name: string) => {
   const response = await as(userId, "/groups", { method: "POST", body: { name } });
   return (await response.json()) as { id: string; name: string; role: GroupRole };
 };
+
+const createInvite = async (userId: string, groupId: string) => {
+  const response = await as(userId, `/groups/${groupId}/invites`, { method: "POST" });
+  return (await response.json()) as { id: string; token: string; createdAt: string };
+};
+
+const accept = (userId: string, token: string) =>
+  as(userId, "/invites/accept", { method: "POST", body: { token } });
+
+const preview = (userId: string, token: string) =>
+  as(userId, "/invites/preview", { method: "POST", body: { token } });
+
+const transferOwnership = (userId: string, groupId: string, newOwnerId: string) =>
+  as(userId, `/groups/${groupId}/owner`, { method: "PUT", body: { userId: newOwnerId } });
+
+const roles = (groupId: string) =>
+  Object.fromEntries(
+    groupRepository.members
+      .filter((member) => member.groupId === groupId)
+      .map((member) => [member.userId, member.role]),
+  );
 
 beforeEach(() => {
   groupRepository = new InMemoryGroupRepository();
@@ -476,18 +509,117 @@ describe("group routes", () => {
     });
   });
 
+  describe("transferring ownership", () => {
+    it("lets the owner make another member the owner, straight away", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.addMember(group.id, "bob");
+      groupRepository.addMember(group.id, "erin");
+
+      const response = await transferOwnership("alice", group.id, "bob");
+
+      expect(response.status).toBe(200);
+      // The group as Alice now sees it
+      expect(await response.json()).toMatchObject({ id: group.id, role: "member" });
+      expect(roles(group.id)).toEqual({ alice: "member", bob: "owner", erin: "member" });
+    });
+
+    it("lets the new owner do what only owners can, and stops the old owner", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.addMember(group.id, "bob");
+      await transferOwnership("alice", group.id, "bob");
+
+      expect((await as("bob", `/groups/${group.id}/invites`)).status).toBe(200);
+      expect((await as("alice", `/groups/${group.id}/invites`)).status).toBe(403);
+      expect((await transferOwnership("alice", group.id, "bob")).status).toBe(403);
+    });
+
+    it("doesn't let other members transfer ownership", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.addMember(group.id, "bob");
+      groupRepository.addMember(group.id, "erin");
+
+      const response = await transferOwnership("bob", group.id, "erin");
+
+      expect(response.status).toBe(403);
+      expect(await response.json()).toEqual(ownerRequired);
+      expect(roles(group.id)).toEqual({ alice: "owner", bob: "member", erin: "member" });
+    });
+
+    it("hides the group from users who aren't members", async () => {
+      const group = await createGroup("alice", "Friday night");
+
+      const response = await transferOwnership("bob", group.id, "bob");
+
+      expect(response.status).toBe(404);
+      expect(roles(group.id)).toEqual({ alice: "owner" });
+    });
+
+    it.each([
+      ["someone who isn't a member", "bob"],
+      ["a member of another group", "erin"],
+      ["a user who doesn't exist", "nobody"],
+      ["the owner themselves", "alice"],
+    ])("won't transfer ownership to %s", async (_, newOwnerId) => {
+      const group = await createGroup("alice", "Friday night");
+      const other = await createGroup("erin", "Erin's group");
+      const invite = await createInvite("alice", group.id);
+
+      const response = await transferOwnership("alice", group.id, newOwnerId);
+
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual(newOwnerNotMember);
+      expect(roles(group.id)).toEqual({ alice: "owner" });
+      expect(roles(other.id)).toEqual({ erin: "owner" });
+      // Nothing changed, so the owner's invites still work
+      expect((await preview("dave", invite.token)).status).toBe(200);
+    });
+
+    it.each([
+      ["no new owner", {}],
+      ["an empty new owner", { userId: "" }],
+    ])("rejects a request with %s", async (_, body) => {
+      const group = await createGroup("alice", "Friday night");
+
+      const response = await as("alice", `/groups/${group.id}/owner`, { method: "PUT", body });
+
+      expect(response.status).toBe(400);
+      expect(roles(group.id)).toEqual({ alice: "owner" });
+    });
+
+    it("rejects a malformed group ID", async () => {
+      expect((await transferOwnership("alice", "not-a-uuid", "bob")).status).toBe(400);
+    });
+
+    it("revokes the old owner's unused invites, so they don't work again if it's handed back", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.addMember(group.id, "bob");
+      const invite = await createInvite("alice", group.id);
+
+      await transferOwnership("alice", group.id, "bob");
+      await transferOwnership("bob", group.id, "alice");
+
+      expect(roles(group.id)).toEqual({ alice: "owner", bob: "member" });
+      expect((await preview("erin", invite.token)).status).toBe(404);
+      expect((await accept("erin", invite.token)).status).toBe(404);
+      expect(await (await as("alice", `/groups/${group.id}/invites`)).json()).toEqual([]);
+    });
+
+    it("leaves the old owner's used invites and other groups' invites alone", async () => {
+      const group = await createGroup("alice", "Friday night");
+      const other = await createGroup("alice", "Work");
+      const used = await createInvite("alice", group.id);
+      await accept("bob", used.token);
+      const elsewhere = await createInvite("alice", other.id);
+
+      await transferOwnership("alice", group.id, "bob");
+
+      const usedRow = groupRepository.invites.find((invite) => invite.id === used.id);
+      expect(usedRow).toMatchObject({ usedBy: "bob", revokedAt: null });
+      expect((await preview("erin", elsewhere.token)).status).toBe(200);
+    });
+  });
+
   describe("invites", () => {
-    const createInvite = async (userId: string, groupId: string) => {
-      const response = await as(userId, `/groups/${groupId}/invites`, { method: "POST" });
-      return (await response.json()) as { id: string; token: string; createdAt: string };
-    };
-
-    const accept = (userId: string, token: string) =>
-      as(userId, "/invites/accept", { method: "POST", body: { token } });
-
-    const preview = (userId: string, token: string) =>
-      as(userId, "/invites/preview", { method: "POST", body: { token } });
-
     describe("creating", () => {
       it("lets the owner create an invite, storing only a hash of its token", async () => {
         const group = await createGroup("alice", "Friday night");
@@ -712,7 +844,7 @@ describe("group routes", () => {
         const group = await createGroup("alice", "Friday night");
         groupRepository.addMember(group.id, "bob");
         const invite = await createInvite("alice", group.id);
-        groupRepository.transferOwnership(group.id, "bob");
+        await transferOwnership("alice", group.id, "bob");
 
         expect((await preview("erin", invite.token)).status).toBe(404);
         expect((await accept("erin", invite.token)).status).toBe(404);

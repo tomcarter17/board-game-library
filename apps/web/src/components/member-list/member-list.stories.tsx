@@ -33,3 +33,15 @@ export const OwnerOnly: Story = {
     members: [{ id: "1", username: "alice", role: "owner", joinedAt }],
   },
 };
+
+export const AsOwner: Story = {
+  args: {
+    currentUsername: "alice",
+    members: [
+      { id: "1", username: "alice", role: "owner", joinedAt },
+      { id: "2", username: "bob", role: "member", joinedAt },
+      { id: "3", username: "Dave_the_meeple", role: "member", joinedAt },
+    ],
+    onMakeOwner: () => {},
+  },
+};

@@ -53,3 +53,26 @@ export async function createGame(page: Page, name: string) {
   await dialog.getByRole("button", { name: "Submit" }).click();
   await expect(dialog).toBeHidden();
 }
+
+// Creates a group from the groups page and leaves the user on its page
+export async function createGroup(page: Page, name: string) {
+  await page.getByRole("link", { name: "Groups" }).click();
+  await page.getByRole("button", { name: "Create group" }).click();
+  const dialog = page.getByRole("dialog", { name: "Create group" });
+  await dialog.getByLabel("Name").fill(name);
+  await dialog.getByRole("button", { name: "Create" }).click();
+  await page.getByRole("link", { name }).click();
+  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+}
+
+// Creates an invite link from the group page the owner is on, and returns it
+export async function createInviteLink(page: Page) {
+  await page.getByRole("button", { name: "Invite people" }).click();
+  const dialog = page.getByRole("dialog", { name: "Invite people" });
+  await dialog.getByRole("button", { name: "Create link" }).click();
+  const link = await dialog.getByRole("textbox", { name: "Invite link" }).inputValue();
+  expect(link).toMatch(/\/join\/\S+$/);
+  await dialog.getByRole("button", { name: "Done" }).click();
+  await expect(dialog).toBeHidden();
+  return link;
+}

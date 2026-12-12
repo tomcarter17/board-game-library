@@ -1,6 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-import { chooseUsername, createGame, newUser, signUp, signUpNewUser } from "./helpers";
+import {
+  chooseUsername,
+  createGame,
+  createGroup,
+  createInviteLink,
+  newUser,
+  signUp,
+  signUpNewUser,
+} from "./helpers";
 
 test("an invited player joins a group and sees the games shared with it", async ({ browser }) => {
   // Separate contexts, so the two users have separate sessions
@@ -10,19 +18,8 @@ test("an invited player joins a group and sees the games shared with it", async 
 
   // The owner creates a group and an invite link
   const ownerUser = await signUpNewUser(owner);
-  await owner.getByRole("link", { name: "Groups" }).click();
-  await owner.getByRole("button", { name: "Create group" }).click();
-  const createDialog = owner.getByRole("dialog", { name: "Create group" });
-  await createDialog.getByLabel("Name").fill(groupName);
-  await createDialog.getByRole("button", { name: "Create" }).click();
-  await owner.getByRole("link", { name: groupName }).click();
-  await expect(owner.getByRole("heading", { name: groupName, level: 1 })).toBeVisible();
-
-  await owner.getByRole("button", { name: "Invite people" }).click();
-  const inviteDialog = owner.getByRole("dialog", { name: "Invite people" });
-  await inviteDialog.getByRole("button", { name: "Create link" }).click();
-  const inviteLink = await inviteDialog.getByRole("textbox", { name: "Invite link" }).inputValue();
-  expect(inviteLink).toMatch(/\/join\/\S+$/);
+  await createGroup(owner, groupName);
+  const inviteLink = await createInviteLink(owner);
 
   // Someone without an account follows the link, signs up, and is brought back to join
   const memberUser = newUser();
@@ -53,4 +50,47 @@ test("an invited player joins a group and sees the games shared with it", async 
   const library = member.getByRole("region", { name: "Library" });
   await expect(library.getByText("Cascadia")).toBeVisible();
   await expect(library.getByText(ownerUser.username)).toBeVisible();
+});
+
+test("the owner hands a group over to another member", async ({ browser }) => {
+  const owner = await (await browser.newContext()).newPage();
+  const member = await (await browser.newContext()).newPage();
+  const groupName = `Game night ${crypto.randomUUID().slice(0, 8)}`;
+
+  await signUpNewUser(owner);
+  const memberUser = await signUpNewUser(member);
+  await createGroup(owner, groupName);
+  await member.goto(await createInviteLink(owner));
+  await member.getByRole("button", { name: "Join group" }).click();
+  await expect(member.getByRole("heading", { name: groupName, level: 1 })).toBeVisible();
+  // A second link, left unused, which should stop working once ownership is handed over
+  const unusedLink = await createInviteLink(owner);
+
+  // The owner makes the member the owner, after confirming. Reload to see the new member
+  await owner.reload();
+  await owner.getByRole("button", { name: `Make ${memberUser.username} the owner` }).click();
+  const confirmDialog = owner.getByRole("alertdialog", { name: "Transfer ownership" });
+  await expect(confirmDialog.getByText(`Make ${memberUser.username} the owner`)).toBeVisible();
+  await confirmDialog.getByRole("button", { name: "Transfer ownership" }).click();
+  await expect(confirmDialog).toBeHidden();
+
+  // The old owner is now an ordinary member: no owner actions or invite links
+  const ownerMembers = owner.getByRole("region", { name: "Members" });
+  await expect(
+    ownerMembers.getByRole("listitem").filter({ hasText: memberUser.username }).getByText("Owner"),
+  ).toBeVisible();
+  await expect(owner.getByRole("button", { name: /Make .* the owner/ })).toHaveCount(0);
+  await expect(owner.getByRole("button", { name: "Invite people" })).toBeHidden();
+  await expect(owner.getByRole("region", { name: "Invite links" })).toBeHidden();
+
+  // The new owner can now invite people
+  await member.reload();
+  await expect(member.getByRole("button", { name: "Invite people" })).toBeVisible();
+
+  // The old owner's unused link no longer works
+  const stranger = await (await browser.newContext()).newPage();
+  await signUpNewUser(stranger);
+  await stranger.goto(unusedLink);
+  await expect(stranger.getByRole("button", { name: "Join group" })).toBeHidden();
+  await expect(stranger.getByText("This invite link doesn't work")).toBeVisible();
 });

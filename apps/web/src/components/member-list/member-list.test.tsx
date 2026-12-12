@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 import type { GroupMember } from "@/api/groups";
 
@@ -48,4 +48,33 @@ it("shows when each member joined", async () => {
 
   const expected = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(joinedAt);
   await expect.element(getByText(`Joined ${expected}`)).toBeVisible();
+});
+
+it("lets the owner make another member the owner", async () => {
+  const bob = member({ username: "bob" });
+  const onMakeOwner = vi.fn();
+  const { getByRole } = await render(
+    <MemberList
+      currentUsername="alice"
+      members={[member({ username: "alice", role: "owner" }), bob]}
+      onMakeOwner={onMakeOwner}
+    />,
+  );
+
+  await expect
+    .element(getByRole("button", { name: "Make alice the owner" }))
+    .not.toBeInTheDocument();
+  await getByRole("button", { name: "Make bob the owner" }).click();
+
+  expect(onMakeOwner).toHaveBeenCalledWith(bob);
+});
+
+it("doesn't offer to make anyone the owner unless asked to", async () => {
+  const { getByRole } = await render(
+    <MemberList
+      members={[member({ username: "alice", role: "owner" }), member({ username: "bob" })]}
+    />,
+  );
+
+  await expect.element(getByRole("button", { name: /Make .* the owner/ })).not.toBeInTheDocument();
 });
