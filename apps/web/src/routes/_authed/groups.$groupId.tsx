@@ -5,12 +5,14 @@ import { useState } from "react";
 
 import {
   getGroupDetailQuery,
+  getGroupGamesQuery,
   getGroupInvitesQuery,
   getGroupMembersQuery,
   getInviteUrl,
   useCreateInvite,
   useRevokeInvite,
 } from "@/api/groups";
+import GroupLibrary from "@/components/group-library";
 import InviteModal from "@/components/invite-modal";
 import MemberList from "@/components/member-list";
 import PageContainer from "@/components/page-container";
@@ -23,6 +25,7 @@ export const Route = createFileRoute("/_authed/groups/$groupId")({
     const [group] = await Promise.all([
       context.queryClient.query({ ...getGroupDetailQuery(groupId), staleTime: "static" }),
       context.queryClient.query({ ...getGroupMembersQuery(groupId), staleTime: "static" }),
+      context.queryClient.query({ ...getGroupGamesQuery(groupId), staleTime: "static" }),
     ]);
 
     // Only the owner can see invites
@@ -77,6 +80,7 @@ function GroupDetailPage() {
   const { profile } = Route.useRouteContext();
   const { data: group } = useSuspenseQuery(getGroupDetailQuery(groupId));
   const { data: members } = useSuspenseQuery(getGroupMembersQuery(groupId));
+  const { data: games } = useSuspenseQuery(getGroupGamesQuery(groupId));
 
   const breadcrumbs = [
     { title: "Groups", url: "/groups" },
@@ -91,6 +95,18 @@ function GroupDetailPage() {
       description={pluralize(members.length, "member")}
       actions={isOwner && <OwnerInviteModal groupId={groupId} groupName={group.name} />}
     >
+      <Stack as="section" gap={4} aria-labelledby="group-library-heading">
+        <Stack gap={1}>
+          <Heading as="h2" id="group-library-heading" size="lg">
+            Library
+          </Heading>
+          <Text color="fg.muted" fontSize="sm">
+            Games members have shared with the group. To share one of yours, open it from your
+            games.
+          </Text>
+        </Stack>
+        <GroupLibrary games={games} currentUsername={profile.username} />
+      </Stack>
       <Stack as="section" gap={4} aria-labelledby="group-members-heading">
         <Heading as="h2" id="group-members-heading" size="lg">
           Members
