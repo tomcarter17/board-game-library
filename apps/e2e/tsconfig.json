@@ -1,0 +1,4 @@
+{
+  "extends": "@board-game-library/tsconfig/bun.json",
+  "include": ["*.ts", "scripts", "tests"]
+}
