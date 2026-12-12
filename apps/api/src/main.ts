@@ -2,6 +2,7 @@
 import app from "./app";
 
 export default {
-  port: 8000,
+  // PORT lets the E2E tests run a second API alongside the dev server (apps/e2e)
+  port: Number(process.env.PORT) || 8000,
   fetch: app.fetch,
 };

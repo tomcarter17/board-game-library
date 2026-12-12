@@ -76,3 +76,9 @@ resource "github_actions_environment_variable" "deploy" {
 # POSTGRES_PASSWORD is deliberately not managed here: Neon only exposes it ephemerally and GitHub
 # secrets have no write-only field, so managing it would put it in state. Set it once with:
 #   gh secret set POSTGRES_PASSWORD --env production --repo tomcarter17/board-game-library
+
+# NEON_API_KEY, the repository secret the end-to-end tests use to create and delete their temporary
+# branches, isn't managed here either, to keep it out of state. It's limited to the Neon project.
+# To rotate it, revoke the old key (`neonctl api-keys list`, then `revoke`), then:
+#   neonctl api-keys create --name github-actions-e2e --project-id <project id> -o json \
+#     | jq -r .key | gh secret set NEON_API_KEY --repo tomcarter17/board-game-library
