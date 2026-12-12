@@ -10,6 +10,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import { games } from "../games/models";
 import { profiles } from "../profiles/models";
 
 export const groupRole = pgEnum("group_role", ["owner", "member"]);
@@ -70,4 +71,25 @@ export const groupInvites = pgTable(
     usedAt: timestamp("used_at"),
   },
   (table) => [index("group_invites_group_id_idx").on(table.groupId)],
+);
+
+// Games their owners have shared with a group. Only a game's owner (games.user_id) shares or
+// unshares it, and only with groups they belong to. A group's library is every game shared with it
+export const groupGames = pgTable(
+  "group_games",
+  {
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    // Deleting a game unshares it from every group
+    gameId: uuid("game_id")
+      .notNull()
+      .references(() => games.id, { onDelete: "cascade" }),
+    sharedAt: timestamp("shared_at").defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.groupId, table.gameId] }),
+    // Listing the groups a game is shared with looks up by game; the primary key covers lookups by group
+    index("group_games_game_id_idx").on(table.gameId),
+  ],
 );

@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import type { AuthVariables } from "../auth";
+import type { GameRow } from "../games/types";
 import type { ProfileRepository } from "../profiles/repository";
 import { usernameRequired } from "../profiles/require-profile";
 import type { CreateProfileResult, ProfileRow } from "../profiles/types";
@@ -12,6 +13,7 @@ import { createGroupRoutes, ownerRequired } from "./routes";
 import { GROUP_NAME_MAX_LENGTH } from "./schemas";
 import type {
   CreateGroupInput,
+  GroupGameRow,
   GroupInviteRow,
   GroupMemberRow,
   GroupRole,
@@ -26,6 +28,27 @@ class InMemoryGroupRepository implements GroupRepository {
   invites: GroupInviteRow[] = [];
   // Shared with StubProfileRepository, standing in for the join to profiles
   profiles: ProfileRow[] = [];
+  // Stand-ins for games and group_games. Sharing itself is tested in games/routes.test.ts
+  games: GameRow[] = [];
+  shares: { groupId: string; gameId: string; sharedAt: Date }[] = [];
+
+  // Setup shortcut: adds a game to its owner's library and shares it with the group
+  shareGame(groupId: string, userId: string, name: string) {
+    const now = new Date();
+    const game: GameRow = {
+      id: crypto.randomUUID(),
+      name,
+      minimumPlayers: 2,
+      maximumPlayers: 4,
+      playCount: 3,
+      createdAt: now,
+      updatedAt: now,
+      userId,
+    };
+    this.games.push(game);
+    this.shares.push({ groupId, gameId: game.id, sharedAt: now });
+    return game;
+  }
 
   private memberGroups(userId: string): MemberGroupRow[] {
     return this.members
@@ -59,6 +82,28 @@ class InMemoryGroupRepository implements GroupRepository {
         (a, b) =>
           Number(b.role === "owner") - Number(a.role === "owner") ||
           a.profile.username.toLowerCase().localeCompare(b.profile.username.toLowerCase()),
+      );
+  }
+
+  async getGroupGames(userId: string, groupId: string) {
+    if (!(await this.getGroup(userId, groupId))) {
+      return undefined;
+    }
+
+    return this.shares
+      .filter((share) => share.groupId === groupId)
+      .flatMap((share): GroupGameRow[] => {
+        const game = this.games.find((row) => row.id === share.gameId);
+        const owner = this.profiles.find((row) => row.userId === game?.userId);
+        const ownerIsMember = this.members.some(
+          (member) => member.groupId === groupId && member.userId === game?.userId,
+        );
+        return game && owner && ownerIsMember ? [{ game, owner, sharedAt: share.sharedAt }] : [];
+      })
+      .sort(
+        (a, b) =>
+          a.game.name.toLowerCase().localeCompare(b.game.name.toLowerCase()) ||
+          a.owner.username.toLowerCase().localeCompare(b.owner.username.toLowerCase()),
       );
   }
 
@@ -354,6 +399,80 @@ describe("group routes", () => {
 
     it("rejects a malformed group ID", async () => {
       expect((await as("alice", "/groups/not-a-uuid/members")).status).toBe(400);
+    });
+  });
+
+  describe("library", () => {
+    const library = async (userId: string, groupId: string) => {
+      const response = await as(userId, `/groups/${groupId}/games`);
+      return (await response.json()) as { name: string; owner: { username: string } }[];
+    };
+
+    it("lists the games members have shared, by name, with who owns each", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.addMember(group.id, "bob");
+      groupRepository.shareGame(group.id, "bob", "Catan");
+      groupRepository.shareGame(group.id, "alice", "azul");
+      groupRepository.shareGame(group.id, "alice", "Catan");
+
+      for (const userId of ["alice", "bob"]) {
+        const games = await library(userId, group.id);
+
+        expect(games.map(({ name, owner }) => ({ name, owner: owner.username }))).toEqual([
+          { name: "azul", owner: "alice" },
+          { name: "Catan", owner: "alice" },
+          { name: "Catan", owner: "bob" },
+        ]);
+      }
+    });
+
+    it("only shows each game's details and its owner's public details", async () => {
+      const group = await createGroup("alice", "Friday night");
+      const game = groupRepository.shareGame(group.id, "alice", "Catan");
+
+      const response = await as("alice", `/groups/${group.id}/games`);
+
+      expect(await response.json()).toEqual([
+        {
+          id: game.id,
+          name: "Catan",
+          minimumPlayers: 2,
+          maximumPlayers: 4,
+          owner: { id: "alice", username: "alice" },
+          sharedAt: expect.any(String),
+        },
+      ]);
+    });
+
+    it("doesn't include games shared only with other groups", async () => {
+      const group = await createGroup("alice", "Friday night");
+      const otherGroup = await createGroup("alice", "Work");
+      groupRepository.shareGame(otherGroup.id, "alice", "Catan");
+
+      expect(await library("alice", group.id)).toEqual([]);
+    });
+
+    it("leaves out games whose owner is no longer in the group", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.addMember(group.id, "bob");
+      groupRepository.shareGame(group.id, "bob", "Catan");
+      groupRepository.removeMember(group.id, "bob");
+
+      expect(await library("alice", group.id)).toEqual([]);
+    });
+
+    it("hides the library from users who aren't members", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.shareGame(group.id, "alice", "Catan");
+
+      const response = await as("bob", `/groups/${group.id}/games`);
+
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({ error: "Not Found" });
+    });
+
+    it("rejects a malformed group ID", async () => {
+      expect((await as("alice", "/groups/not-a-uuid/games")).status).toBe(400);
     });
   });
 

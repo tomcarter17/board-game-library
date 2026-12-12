@@ -8,7 +8,12 @@ import { requireProfile } from "../profiles/require-profile";
 import { generateInviteToken, hashInviteToken } from "./invite-token";
 import type { GroupRepository } from "./repository";
 import { createGroupSchema } from "./schemas";
-import { toGroupInviteResponse, toGroupMemberResponse, toGroupResponse } from "./serializers";
+import {
+  toGroupGameResponse,
+  toGroupInviteResponse,
+  toGroupMemberResponse,
+  toGroupResponse,
+} from "./serializers";
 
 // Rejects malformed IDs with a 400 instead of letting Postgres fail on the uuid cast
 const groupIdParam = zValidator("param", z.object({ groupId: z.uuid() }));
@@ -68,6 +73,19 @@ export function createGroupRoutes(
       }
 
       return c.json(members.map(toGroupMemberResponse));
+    })
+    .get("/:groupId/games", groupIdParam, async (c) => {
+      const groupGames = await groupRepository.getGroupGames(
+        c.var.userId,
+        c.req.valid("param").groupId,
+      );
+
+      // Same 404 as GET /:groupId, so non-members can't tell the group exists
+      if (!groupGames) {
+        return c.json(notFound, 404);
+      }
+
+      return c.json(groupGames.map(toGroupGameResponse));
     })
     .get("/:groupId/invites", groupIdParam, async (c) => {
       const { groupId } = c.req.valid("param");
