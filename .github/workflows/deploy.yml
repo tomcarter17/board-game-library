@@ -67,7 +67,8 @@ jobs:
     env:
       VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ vars.VERCEL_WEB_PROJECT_ID }}
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      # Separate from VERCEL_TOKEN, which is scoped to the API project only
+      VERCEL_TOKEN: ${{ secrets.VERCEL_WEB_TOKEN }}
 
     steps:
       - name: Checkout
