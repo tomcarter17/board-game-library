@@ -12,6 +12,7 @@ import type {
   GroupMemberRow,
   InvitePreviewRow,
   MemberGroupRow,
+  TransferOwnershipResult,
 } from "./types";
 
 // Group methods are scoped to one user: groups they aren't a member of behave as if they don't exist
@@ -25,6 +26,13 @@ export interface GroupRepository {
   getGroupGames(userId: string, groupId: string): Promise<GroupGameRow[] | undefined>;
   // The creator becomes the group's owner
   createGroup(userId: string, input: CreateGroupInput): Promise<MemberGroupRow>;
+  // Makes another member the owner and the old owner an ordinary member. Also revokes the old
+  // owner's pending invites, so they don't work again if ownership is ever handed back
+  transferOwnership(
+    groupId: string,
+    ownerId: string,
+    newOwnerId: string,
+  ): Promise<TransferOwnershipResult>;
 
   // Managing invites isn't scoped to a user: callers must first check the user owns the group
   createInvite(groupId: string, createdBy: string, tokenHash: string): Promise<GroupInviteRow>;
@@ -164,6 +172,50 @@ export class DrizzleGroupRepository implements GroupRepository {
       }
 
       return { ...group, role: membership.role };
+    });
+  }
+
+  // One transaction, so a group is never left with no owner or two, and the old owner's invites
+  // are revoked together with their role
+  async transferOwnership(groupId: string, ownerId: string, newOwnerId: string) {
+    return await this.db.transaction(async (tx): Promise<TransferOwnershipResult> => {
+      const membership = (userId: string) =>
+        and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId));
+
+      // Locks the owner's row, so two transfers from the same owner can't both go through: the
+      // second re-checks once the first commits, and finds they're no longer the owner
+      const [owner] = await tx
+        .select({ userId: groupMembers.userId })
+        .from(groupMembers)
+        .where(and(membership(ownerId), eq(groupMembers.role, "owner")))
+        .for("update");
+
+      if (!owner) {
+        return "not-owner";
+      }
+
+      // Locks the new owner's row, so they can't leave or be removed while this runs
+      const [newOwner] = await tx
+        .select({ role: groupMembers.role })
+        .from(groupMembers)
+        .where(membership(newOwnerId))
+        .for("update");
+
+      if (!newOwner || newOwner.role === "owner") {
+        return "not-member";
+      }
+
+      // Demote first: group_members_one_owner_idx rejects a moment with two owners
+      await tx.update(groupMembers).set({ role: "member" }).where(membership(ownerId));
+      await tx.update(groupMembers).set({ role: "owner" }).where(membership(newOwnerId));
+      await tx
+        .update(groupInvites)
+        .set({ revokedAt: new Date() })
+        .where(
+          and(eq(groupInvites.groupId, groupId), eq(groupInvites.createdBy, ownerId), isPending),
+        );
+
+      return "transferred";
     });
   }
 
