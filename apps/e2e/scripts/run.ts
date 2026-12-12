@@ -12,9 +12,9 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.on(signal, () => console.log(`\nReceived ${signal}, stopping…`));
 }
 
-console.log(`Creating Neon branch e2e-${runId}…`);
-const branch = await createTestBranch(`e2e-${runId}`);
-console.log(`Created ${branch.id}, with migrations applied`);
+console.log(`Creating a Neon branch for run ${runId}…`);
+const branch = await createTestBranch(runId);
+console.log(`Created ${branch.name} (${branch.id}), with migrations applied`);
 
 let exitCode = 1;
 try {

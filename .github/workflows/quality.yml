@@ -44,7 +44,7 @@ jobs:
     timeout-minutes: 20
 
     env:
-      # Scoped to this project only. Created with `neonctl api-keys create --project-id`, not Terraform
+      # Limited to this Neon project (infra/deploy-pipeline.tf)
       NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
 
     steps:

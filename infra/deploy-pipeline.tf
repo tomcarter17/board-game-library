@@ -77,8 +77,21 @@ resource "github_actions_environment_variable" "deploy" {
 # secrets have no write-only field, so managing it would put it in state. Set it once with:
 #   gh secret set POSTGRES_PASSWORD --env production --repo tomcarter17/board-game-library
 
-# NEON_API_KEY, the repository secret the end-to-end tests use to create and delete their temporary
-# branches, isn't managed here either, to keep it out of state. It's limited to the Neon project.
-# To rotate it, revoke the old key (`neonctl api-keys list`, then `revoke`), then:
-#   neonctl api-keys create --name github-actions-e2e --project-id <project id> -o json \
-#     | jq -r .key | gh secret set NEON_API_KEY --repo tomcarter17/board-game-library
+# Lets the end-to-end tests (apps/e2e, run by .github/workflows/quality.yml) create and delete their
+# temporary Neon branches. It can't reach other projects, but within this one it can change or delete
+# any branch, production included. Protecting the production branch would stop that, but protected
+# branches need a paid Neon plan.
+# Its value is stored in Terraform state. To rotate: terraform apply -replace=neon_org_api_key.github_actions_e2e
+resource "neon_org_api_key" "github_actions_e2e" {
+  name       = "github-actions-e2e"
+  org_id     = neon_project.app.org_id
+  project_id = neon_project.app.id
+}
+
+# A repository secret, not an environment one: the end-to-end tests run on every branch and PR,
+# without the production environment
+resource "github_actions_secret" "neon_api_key" {
+  repository  = local.github_repo_name
+  secret_name = "NEON_API_KEY"
+  value       = neon_org_api_key.github_actions_e2e.key
+}

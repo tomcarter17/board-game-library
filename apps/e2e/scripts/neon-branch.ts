@@ -17,7 +17,14 @@ const BRANCH_LIFETIME_MS = 60 * 60 * 1000;
 
 const API_DIR = new URL("../../api/", import.meta.url).pathname;
 
-const createdBranchSchema = z.object({ branch: z.object({ id: z.string() }) });
+// Every test branch's name starts with this, and deleteTestBranch refuses any other branch
+const TEST_BRANCH_PREFIX = "e2e-";
+
+// neonctl falls back to the default branch, production, when --branch is empty. A branch ID that
+// doesn't look like one must never reach it
+const branchIdSchema = z.string().regex(/^br-[a-z0-9-]+$/, "Expected a Neon branch ID");
+const createdBranchSchema = z.object({ branch: z.object({ id: branchIdSchema }) });
+const branchSchema = z.object({ name: z.string(), default: z.boolean() });
 const authSchema = z.object({ base_url: z.url(), jwks_url: z.url() });
 
 export interface TestBranch {
@@ -86,7 +93,8 @@ async function migrate(databaseUrl: string) {
   }
 }
 
-export async function createTestBranch(name: string): Promise<TestBranch> {
+export async function createTestBranch(runId: string): Promise<TestBranch> {
+  const name = `${TEST_BRANCH_PREFIX}${runId}`;
   // Whole seconds: Neon expects RFC 3339 without fractional seconds
   const expiresAt = new Date(Date.now() + BRANCH_LIFETIME_MS).toISOString().replace(/\.\d+Z$/, "Z");
 
@@ -127,6 +135,15 @@ export async function createTestBranch(name: string): Promise<TestBranch> {
   }
 }
 
+// Checks the branch really is a test branch before deleting it, since the API key can delete any branch
 export async function deleteTestBranch(id: string) {
+  const branch = branchSchema.parse(await neonctl(["branches", "get", branchIdSchema.parse(id)]));
+
+  if (branch.default || !branch.name.startsWith(TEST_BRANCH_PREFIX)) {
+    throw new Error(
+      `Refusing to delete branch ${id} (${branch.name}): it isn't an E2E test branch`,
+    );
+  }
+
   await neonctl(["branches", "delete", id]);
 }
