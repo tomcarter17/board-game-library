@@ -19,6 +19,7 @@ import type {
   GroupRole,
   GroupRow,
   MemberGroupRow,
+  RenameGroupInput,
 } from "./types";
 
 // Mirrors DrizzleGroupRepository's scoping: a group is only visible to its members
@@ -259,6 +260,18 @@ class InMemoryGroupRepository implements GroupRepository {
     this.members.push({ groupId: group.id, userId, role: "owner", joinedAt: now });
     return { ...group, role: "owner" as const };
   }
+
+  async renameGroup(groupId: string, ownerId: string, input: RenameGroupInput) {
+    const group = this.groups.find((row) => row.id === groupId);
+    const isOwner = this.members.some(
+      (member) =>
+        member.groupId === groupId && member.userId === ownerId && member.role === "owner",
+    );
+    if (!group || !isOwner) return undefined;
+
+    Object.assign(group, input, { updatedAt: new Date() });
+    return { ...group, role: "owner" as const };
+  }
 }
 
 // Only lookups are needed here; choosing usernames is tested in profiles/routes.test.ts
@@ -308,6 +321,9 @@ const preview = (userId: string, token: string) =>
 
 const transferOwnership = (userId: string, groupId: string, newOwnerId: string) =>
   as(userId, `/groups/${groupId}/owner`, { method: "PUT", body: { userId: newOwnerId } });
+
+const rename = (userId: string, groupId: string, body: unknown) =>
+  as(userId, `/groups/${groupId}`, { method: "PATCH", body });
 
 const deleteGroup = (userId: string, groupId: string) =>
   as(userId, `/groups/${groupId}`, { method: "DELETE" });
@@ -551,6 +567,82 @@ describe("group routes", () => {
 
     it("rejects a malformed group ID", async () => {
       expect((await as("alice", "/groups/not-a-uuid/games")).status).toBe(400);
+    });
+  });
+
+  describe("renaming", () => {
+    it("lets the owner rename the group, trimming the new name", async () => {
+      const group = await createGroup("alice", "Friday night");
+
+      const response = await rename("alice", group.id, { name: "  Saturday night  " });
+
+      expect(response.status).toBe(200);
+      expect(await response.json()).toMatchObject({
+        id: group.id,
+        name: "Saturday night",
+        role: "owner",
+      });
+    });
+
+    it("shows members the new name straight away", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.addMember(group.id, "bob");
+
+      await rename("alice", group.id, { name: "Saturday night" });
+
+      expect(await (await as("bob", `/groups/${group.id}`)).json()).toMatchObject({
+        name: "Saturday night",
+        role: "member",
+      });
+      expect(await (await as("bob", "/groups")).json()).toEqual([
+        expect.objectContaining({ name: "Saturday night" }),
+      ]);
+    });
+
+    it("doesn't let other members rename the group", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.addMember(group.id, "bob");
+
+      const response = await rename("bob", group.id, { name: "Bob's group" });
+
+      expect(response.status).toBe(403);
+      expect(await response.json()).toEqual(ownerRequired);
+      expect(groupRepository.groups[0]?.name).toBe("Friday night");
+    });
+
+    it("lets the new owner rename the group once ownership is handed over, and stops the old one", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.addMember(group.id, "bob");
+      await transferOwnership("alice", group.id, "bob");
+
+      expect((await rename("alice", group.id, { name: "Alice's group" })).status).toBe(403);
+      expect((await rename("bob", group.id, { name: "Bob's group" })).status).toBe(200);
+      expect(groupRepository.groups[0]?.name).toBe("Bob's group");
+    });
+
+    it("hides the group from users who aren't members", async () => {
+      const group = await createGroup("alice", "Friday night");
+
+      const response = await rename("bob", group.id, { name: "Bob's group" });
+
+      expect(response.status).toBe(404);
+      expect(groupRepository.groups[0]?.name).toBe("Friday night");
+    });
+
+    it.each([
+      ["no name", {}],
+      ["an empty name", { name: "" }],
+      ["a name of only spaces", { name: "   " }],
+      ["a name that's too long", { name: "a".repeat(GROUP_NAME_MAX_LENGTH + 1) }],
+    ])("rejects %s", async (_, body) => {
+      const group = await createGroup("alice", "Friday night");
+
+      expect((await rename("alice", group.id, body)).status).toBe(400);
+      expect(groupRepository.groups[0]?.name).toBe("Friday night");
+    });
+
+    it("rejects a malformed group ID", async () => {
+      expect((await rename("alice", "not-a-uuid", { name: "Saturday night" })).status).toBe(400);
     });
   });
 

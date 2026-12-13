@@ -17,6 +17,7 @@ export type Group = InferResponseType<GroupEndpoint["$get"], 200>;
 export type GroupMember = InferResponseType<GroupEndpoint["members"]["$get"], 200>[number];
 export type GroupGame = InferResponseType<GroupEndpoint["games"]["$get"], 200>[number];
 export type CreateGroupRequest = InferRequestType<GroupsEndpoint["$post"]>["json"];
+export type RenameGroupRequest = InferRequestType<GroupEndpoint["$patch"]>["json"];
 export type GroupInvite = InferResponseType<GroupEndpoint["invites"]["$get"], 200>[number];
 export type InvitePreview = InferResponseType<InvitesEndpoint["preview"]["$post"], 200>;
 
@@ -77,6 +78,26 @@ export function useCreateGroup() {
   return useMutation({
     mutationFn: createGroup,
     onSettled: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.GROUPS }),
+  });
+}
+
+// Only the group's owner can rename it
+export async function renameGroup(groupId: string, input: RenameGroupRequest) {
+  return await parseResponse(group().$patch({ param: { groupId }, json: input }));
+}
+
+export function useRenameGroup(groupId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: RenameGroupRequest) => renameGroup(groupId, input),
+    onSuccess: (renamed) => {
+      queryClient.setQueryData([...QUERY_KEYS.GROUP_DETAIL, groupId], renamed);
+      // Neither is shown on the group's page. Dropped rather than invalidated, because the pages
+      // that show them load them with staleTime "static", which would ignore invalidation
+      queryClient.removeQueries({ queryKey: QUERY_KEYS.GROUPS });
+      queryClient.removeQueries({ queryKey: QUERY_KEYS.GAME_SHARED_GROUPS });
+    },
   });
 }
 
