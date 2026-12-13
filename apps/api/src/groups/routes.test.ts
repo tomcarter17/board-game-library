@@ -142,6 +142,21 @@ class InMemoryGroupRepository implements GroupRepository {
     return "left" as const;
   }
 
+  async deleteGroup(groupId: string, ownerId: string) {
+    const isOwner = this.members.some(
+      (member) =>
+        member.groupId === groupId && member.userId === ownerId && member.role === "owner",
+    );
+    if (!isOwner) return "not-owner" as const;
+
+    // Stands in for the cascade from groups
+    this.groups = this.groups.filter((group) => group.id !== groupId);
+    this.members = this.members.filter((member) => member.groupId !== groupId);
+    this.invites = this.invites.filter((invite) => invite.groupId !== groupId);
+    this.shares = this.shares.filter((share) => share.groupId !== groupId);
+    return "deleted" as const;
+  }
+
   async transferOwnership(groupId: string, ownerId: string, newOwnerId: string) {
     const find = (userId: string) =>
       this.members.find((member) => member.groupId === groupId && member.userId === userId);
@@ -293,6 +308,9 @@ const preview = (userId: string, token: string) =>
 
 const transferOwnership = (userId: string, groupId: string, newOwnerId: string) =>
   as(userId, `/groups/${groupId}/owner`, { method: "PUT", body: { userId: newOwnerId } });
+
+const deleteGroup = (userId: string, groupId: string) =>
+  as(userId, `/groups/${groupId}`, { method: "DELETE" });
 
 const leave = (userId: string, groupId: string) =>
   as(userId, `/groups/${groupId}/membership`, { method: "DELETE" });
@@ -751,6 +769,89 @@ describe("group routes", () => {
 
     it("rejects a malformed group ID", async () => {
       expect((await leave("alice", "not-a-uuid")).status).toBe(400);
+    });
+  });
+
+  describe("deleting", () => {
+    it("lets the owner delete a group that has other members, so nobody can see it", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.addMember(group.id, "bob");
+      groupRepository.addMember(group.id, "erin");
+
+      const response = await deleteGroup("alice", group.id);
+
+      expect(response.status).toBe(204);
+      expect(groupRepository.groups).toEqual([]);
+      expect(roles(group.id)).toEqual({});
+      for (const userId of ["alice", "bob", "erin"]) {
+        expect((await as(userId, `/groups/${group.id}`)).status).toBe(404);
+        expect(await (await as(userId, "/groups")).json()).toEqual([]);
+      }
+    });
+
+    it("removes the shared games list and invites, keeping everyone's games in their library", async () => {
+      const group = await createGroup("alice", "Friday night");
+      const other = await createGroup("alice", "Work");
+      groupRepository.addMember(group.id, "bob");
+      groupRepository.addMember(other.id, "bob");
+      groupRepository.shareGame(group.id, "alice", "Azul");
+      const catan = groupRepository.shareGame(group.id, "bob", "Catan");
+      groupRepository.shares.push({ groupId: other.id, gameId: catan.id, sharedAt: new Date() });
+      const invite = await createInvite("alice", group.id);
+      const elsewhere = await createInvite("alice", other.id);
+
+      await deleteGroup("alice", group.id);
+
+      expect(groupRepository.games.map((game) => game.name)).toEqual(["Azul", "Catan"]);
+      expect(groupRepository.shares).toEqual([
+        expect.objectContaining({ groupId: other.id, gameId: catan.id }),
+      ]);
+      expect((await preview("dave", invite.token)).status).toBe(404);
+      expect((await accept("dave", invite.token)).status).toBe(404);
+      expect((await preview("dave", elsewhere.token)).status).toBe(200);
+      expect(roles(other.id)).toEqual({ alice: "owner", bob: "member" });
+    });
+
+    it("doesn't let other members delete the group", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.addMember(group.id, "bob");
+
+      const response = await deleteGroup("bob", group.id);
+
+      expect(response.status).toBe(403);
+      expect(await response.json()).toEqual(ownerRequired);
+      expect(roles(group.id)).toEqual({ alice: "owner", bob: "member" });
+    });
+
+    it("lets the new owner delete the group once it's handed over, and stops the old one", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.addMember(group.id, "bob");
+      await transferOwnership("alice", group.id, "bob");
+
+      expect((await deleteGroup("alice", group.id)).status).toBe(403);
+      expect((await deleteGroup("bob", group.id)).status).toBe(204);
+      expect(groupRepository.groups).toEqual([]);
+    });
+
+    it("hides the group from users who aren't members", async () => {
+      const group = await createGroup("alice", "Friday night");
+
+      const response = await deleteGroup("bob", group.id);
+
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({ error: "Not Found" });
+      expect(roles(group.id)).toEqual({ alice: "owner" });
+    });
+
+    it("treats deleting twice like deleting a group that doesn't exist", async () => {
+      const group = await createGroup("alice", "Friday night");
+      await deleteGroup("alice", group.id);
+
+      expect((await deleteGroup("alice", group.id)).status).toBe(404);
+    });
+
+    it("rejects a malformed group ID", async () => {
+      expect((await deleteGroup("alice", "not-a-uuid")).status).toBe(400);
     });
   });
 

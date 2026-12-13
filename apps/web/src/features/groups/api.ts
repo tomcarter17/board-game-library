@@ -115,27 +115,55 @@ export async function leaveGroup(groupId: string) {
   await parseResponse(group().membership.$delete({ param: { groupId } }));
 }
 
-// onLeft should navigate away from the group's page. Its data is only dropped after that: dropping
-// it while the page still shows it would refetch it and get a 404
-export function useLeaveGroup(groupId: string, onLeft: () => Promise<void>) {
+// Once the signed-in user can no longer see a group, runs onGone, which should navigate away from
+// the group's page, then drops the group's data. Only after navigating: dropping it while the page
+// still shows it would refetch it and get a 404
+function useForgetGroup(groupId: string, onGone: () => Promise<void>) {
   const queryClient = useQueryClient();
+
+  return async () => {
+    // Neither is shown on the group's page. Dropped rather than invalidated, because the pages
+    // that show them load them with staleTime "static", which would ignore invalidation
+    queryClient.removeQueries({ queryKey: QUERY_KEYS.GROUPS });
+    queryClient.removeQueries({ queryKey: QUERY_KEYS.GAME_SHARED_GROUPS });
+    await onGone();
+    for (const key of [
+      QUERY_KEYS.GROUP_DETAIL,
+      QUERY_KEYS.GROUP_MEMBERS,
+      QUERY_KEYS.GROUP_GAMES,
+      QUERY_KEYS.GROUP_INVITES,
+    ]) {
+      queryClient.removeQueries({ queryKey: [...key, groupId] });
+    }
+  };
+}
+
+// onLeft should navigate away from the group's page
+export function useLeaveGroup(groupId: string, onLeft: () => Promise<void>) {
+  const forgetGroup = useForgetGroup(groupId, onLeft);
 
   return useMutation({
     mutationFn: async () => {
       await leaveGroup(groupId);
-      // Neither is shown on the group's page. Dropped rather than invalidated, because the pages
-      // that show them load them with staleTime "static", which would ignore invalidation
-      queryClient.removeQueries({ queryKey: QUERY_KEYS.GROUPS });
-      queryClient.removeQueries({ queryKey: QUERY_KEYS.GAME_SHARED_GROUPS });
-      await onLeft();
-      for (const key of [
-        QUERY_KEYS.GROUP_DETAIL,
-        QUERY_KEYS.GROUP_MEMBERS,
-        QUERY_KEYS.GROUP_GAMES,
-        QUERY_KEYS.GROUP_INVITES,
-      ]) {
-        queryClient.removeQueries({ queryKey: [...key, groupId] });
-      }
+      await forgetGroup();
+    },
+  });
+}
+
+// Deletes the group for every member. Only its owner can do this. Members' games stay in their
+// own libraries
+export async function deleteGroup(groupId: string) {
+  await parseResponse(group().$delete({ param: { groupId } }));
+}
+
+// onDeleted should navigate away from the group's page
+export function useDeleteGroup(groupId: string, onDeleted: () => Promise<void>) {
+  const forgetGroup = useForgetGroup(groupId, onDeleted);
+
+  return useMutation({
+    mutationFn: async () => {
+      await deleteGroup(groupId);
+      await forgetGroup();
     },
   });
 }
