@@ -1,6 +1,6 @@
 import { index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
-import { users } from "../auth/models";
+import { users } from "../auth/models.js";
 
 export const games = pgTable(
   "games",

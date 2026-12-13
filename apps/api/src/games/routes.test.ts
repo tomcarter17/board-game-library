@@ -1,10 +1,10 @@
 import { Hono } from "hono";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { AuthVariables } from "../auth/middleware";
-import type { GameRepository } from "./repository";
-import { createGameRoutes } from "./routes";
-import type { CreateGameInput, GameRow, UpdateGameInput } from "./types";
+import type { AuthVariables } from "../auth/middleware.js";
+import type { GameRepository } from "./repository.js";
+import { createGameRoutes } from "./routes.js";
+import type { CreateGameInput, GameRow, UpdateGameInput } from "./types.js";
 
 // Mirrors DrizzleGameRepository's scoping: a game is only visible to the user who owns it
 class InMemoryGameRepository implements GameRepository {

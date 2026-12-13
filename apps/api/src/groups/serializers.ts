@@ -1,4 +1,4 @@
-import { type PublicUserResponse, toPublicUserResponse } from "../profiles/serializers";
+import { type PublicUserResponse, toPublicUserResponse } from "../profiles/serializers.js";
 import type {
   AcceptInviteResult,
   GroupGameRow,
@@ -7,7 +7,7 @@ import type {
   GroupRole,
   InvitePreviewRow,
   MemberGroupRow,
-} from "./types";
+} from "./types.js";
 
 /** A group as sent over HTTP to one of its members. RPC clients infer this type. */
 export type GroupResponse = {

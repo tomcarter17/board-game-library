@@ -1,6 +1,6 @@
 import { defineConfig } from "drizzle-kit";
 
-import { dbEnv as env } from "./src/db/env";
+import { dbEnv as env } from "./src/db/env.js";
 
 export default defineConfig({
   out: "./src/db/migrations",

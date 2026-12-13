@@ -1,4 +1,4 @@
-import type { profiles } from "./models";
+import type { profiles } from "./models.js";
 
 export type ProfileRow = typeof profiles.$inferSelect;
 

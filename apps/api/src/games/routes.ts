@@ -2,10 +2,10 @@ import { zValidator } from "@hono/zod-validator";
 import { type Context, Hono } from "hono";
 import * as z from "zod";
 
-import type { AuthVariables } from "../auth/middleware";
-import type { GameRepository } from "./repository";
-import { createGameSchema, updateGameSchema } from "./schemas";
-import { toGameResponse, toSharedGroupResponse } from "./serializers";
+import type { AuthVariables } from "../auth/middleware.js";
+import type { GameRepository } from "./repository.js";
+import { createGameSchema, updateGameSchema } from "./schemas.js";
+import { toGameResponse, toSharedGroupResponse } from "./serializers.js";
 
 // c.notFound() returns an untyped Response; a typed 404 lets RPC clients see this case
 const notFound = (c: Context) => c.json({ error: "Not Found" }, 404);

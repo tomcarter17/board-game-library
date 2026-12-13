@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createOriginMatcher } from "./allowed-origins";
+import { createOriginMatcher } from "./allowed-origins.js";
 
 const matches = createOriginMatcher([
   "https://games.example.com",

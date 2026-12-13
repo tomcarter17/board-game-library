@@ -1,15 +1,15 @@
 import { and, asc, eq } from "drizzle-orm";
 
-import type { DrizzleDb } from "../db/db";
-import { groupGames, groupMembers, groups } from "../groups/models";
-import { games } from "./models";
+import type { DrizzleDb } from "../db/db.js";
+import { groupGames, groupMembers, groups } from "../groups/models.js";
+import { games } from "./models.js";
 import type {
   CreateGameInput,
   GameRow,
   SharedGroupRow,
   ShareGameResult,
   UpdateGameInput,
-} from "./types";
+} from "./types.js";
 
 // Every method is scoped to one user: games owned by anyone else behave as if they don't exist
 export interface GameRepository {

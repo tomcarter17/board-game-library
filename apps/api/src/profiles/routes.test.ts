@@ -1,12 +1,12 @@
 import { Hono } from "hono";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { AuthVariables } from "../auth/middleware";
-import type { ProfileRepository } from "./repository";
-import { requireProfile, usernameRequired } from "./require-profile";
-import { createProfileRoutes } from "./routes";
-import { toPublicUserResponse } from "./serializers";
-import type { CreateProfileResult, ProfileRow } from "./types";
+import type { AuthVariables } from "../auth/middleware.js";
+import type { ProfileRepository } from "./repository.js";
+import { requireProfile, usernameRequired } from "./require-profile.js";
+import { createProfileRoutes } from "./routes.js";
+import { toPublicUserResponse } from "./serializers.js";
+import type { CreateProfileResult, ProfileRow } from "./types.js";
 
 // Mirrors the database's constraints: one profile per user, usernames unique ignoring case
 class InMemoryProfileRepository implements ProfileRepository {

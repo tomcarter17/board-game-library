@@ -17,12 +17,10 @@
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix .",
     "test": "vitest run",
-    "typecheck": "tsc -p .",
-    "vercel-build": "bun build src/app.ts --target=bun --format=esm --outfile=dist/app.js && bun vercel/check-bundle.ts && cp vercel/entry.ts src/app.ts"
+    "typecheck": "tsc -p ."
   },
   "dependencies": {
     "@hono/zod-validator": "0.9.1",
-    "@opentelemetry/api": "1.10.0",
     "better-auth": "1.7.30",
     "drizzle-orm": "0.45.4",
     "hono": "catalog:",

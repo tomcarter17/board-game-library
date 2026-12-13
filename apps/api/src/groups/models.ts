@@ -10,8 +10,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
-import { games } from "../games/models";
-import { profiles } from "../profiles/models";
+import { games } from "../games/models.js";
+import { profiles } from "../profiles/models.js";
 
 export const groupRole = pgEnum("group_role", ["owner", "member"]);
 

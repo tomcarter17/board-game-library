@@ -1,8 +1,8 @@
 import { eq, sql } from "drizzle-orm";
 
-import type { DrizzleDb } from "../db/db";
-import { profiles } from "./models";
-import type { CreateProfileResult, ProfileRow } from "./types";
+import type { DrizzleDb } from "../db/db.js";
+import { profiles } from "./models.js";
+import type { CreateProfileResult, ProfileRow } from "./types.js";
 
 export interface ProfileRepository {
   getProfile(userId: string): Promise<ProfileRow | undefined>;

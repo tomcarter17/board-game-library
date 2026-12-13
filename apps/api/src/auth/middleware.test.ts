@@ -10,7 +10,7 @@ import {
 } from "jose";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { createSigningKeys, requireAuth } from "./middleware";
+import { createSigningKeys, requireAuth } from "./middleware.js";
 
 type PrivateKey = Awaited<ReturnType<typeof generateKeyPair>>["privateKey"];
 

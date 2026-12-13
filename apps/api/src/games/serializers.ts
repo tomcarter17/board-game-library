@@ -1,4 +1,4 @@
-import type { GameRow, SharedGroupRow } from "./types";
+import type { GameRow, SharedGroupRow } from "./types.js";
 
 /** A game as sent over HTTP (dates serialised as ISO strings). RPC clients infer this type. */
 export type GameResponse = {

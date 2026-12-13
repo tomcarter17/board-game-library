@@ -1,9 +1,9 @@
 import { and, asc, desc, eq, getTableColumns, inArray, isNull, sql } from "drizzle-orm";
 
-import type { DrizzleDb } from "../db/db";
-import { games } from "../games/models";
-import { profiles } from "../profiles/models";
-import { groupGames, groupInvites, groupMembers, groups } from "./models";
+import type { DrizzleDb } from "../db/db.js";
+import { games } from "../games/models.js";
+import { profiles } from "../profiles/models.js";
+import { groupGames, groupInvites, groupMembers, groups } from "./models.js";
 import type {
   AcceptInviteResult,
   CreateGroupInput,
@@ -14,7 +14,7 @@ import type {
   LeaveGroupResult,
   MemberGroupRow,
   TransferOwnershipResult,
-} from "./types";
+} from "./types.js";
 
 // Group methods are scoped to one user: groups they aren't a member of behave as if they don't exist
 export interface GroupRepository {

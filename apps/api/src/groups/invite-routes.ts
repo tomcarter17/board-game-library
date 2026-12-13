@@ -1,13 +1,13 @@
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 
-import type { AuthVariables } from "../auth/middleware";
-import type { ProfileRepository } from "../profiles/repository";
-import { requireProfile } from "../profiles/require-profile";
-import { hashInviteToken } from "./invite-token";
-import type { GroupRepository } from "./repository";
-import { inviteTokenSchema } from "./schemas";
-import { toAcceptInviteResponse, toInvitePreviewResponse } from "./serializers";
+import type { AuthVariables } from "../auth/middleware.js";
+import type { ProfileRepository } from "../profiles/repository.js";
+import { requireProfile } from "../profiles/require-profile.js";
+import { hashInviteToken } from "./invite-token.js";
+import type { GroupRepository } from "./repository.js";
+import { inviteTokenSchema } from "./schemas.js";
+import { toAcceptInviteResponse, toInvitePreviewResponse } from "./serializers.js";
 
 // Unknown, used and revoked invites all get this, so tokens can't be probed
 export const inviteInvalid = {

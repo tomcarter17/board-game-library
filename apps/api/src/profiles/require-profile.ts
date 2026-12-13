@@ -1,8 +1,8 @@
 import { createMiddleware } from "hono/factory";
 
-import type { AuthVariables } from "../auth/middleware";
-import type { ProfileRepository } from "./repository";
-import type { ProfileRow } from "./types";
+import type { AuthVariables } from "../auth/middleware.js";
+import type { ProfileRepository } from "./repository.js";
+import type { ProfileRow } from "./types.js";
 
 export interface ProfileVariables extends AuthVariables {
   profile: ProfileRow;

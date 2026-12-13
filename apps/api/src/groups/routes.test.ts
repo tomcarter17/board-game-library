@@ -1,16 +1,21 @@
 import { Hono } from "hono";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { AuthVariables } from "../auth/middleware";
-import type { GameRow } from "../games/types";
-import type { ProfileRepository } from "../profiles/repository";
-import { usernameRequired } from "../profiles/require-profile";
-import type { CreateProfileResult, ProfileRow } from "../profiles/types";
-import { createInviteRoutes, inviteInvalid } from "./invite-routes";
-import { hashInviteToken } from "./invite-token";
-import type { GroupRepository } from "./repository";
-import { createGroupRoutes, newOwnerNotMember, ownerMustTransfer, ownerRequired } from "./routes";
-import { GROUP_NAME_MAX_LENGTH } from "./schemas";
+import type { AuthVariables } from "../auth/middleware.js";
+import type { GameRow } from "../games/types.js";
+import type { ProfileRepository } from "../profiles/repository.js";
+import { usernameRequired } from "../profiles/require-profile.js";
+import type { CreateProfileResult, ProfileRow } from "../profiles/types.js";
+import { createInviteRoutes, inviteInvalid } from "./invite-routes.js";
+import { hashInviteToken } from "./invite-token.js";
+import type { GroupRepository } from "./repository.js";
+import {
+  createGroupRoutes,
+  newOwnerNotMember,
+  ownerMustTransfer,
+  ownerRequired,
+} from "./routes.js";
+import { GROUP_NAME_MAX_LENGTH } from "./schemas.js";
 import type {
   CreateGroupInput,
   GroupGameRow,
@@ -19,7 +24,7 @@ import type {
   GroupRole,
   GroupRow,
   MemberGroupRow,
-} from "./types";
+} from "./types.js";
 
 // Mirrors DrizzleGroupRepository's scoping: a group is only visible to its members
 class InMemoryGroupRepository implements GroupRepository {

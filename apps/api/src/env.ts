@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-import { dbEnvSchema, parseEnv } from "./db/env";
+import { dbEnvSchema, parseEnv } from "./db/env.js";
 
 const envSchema = dbEnvSchema.extend({
   // Comma-separated origins the browser may call the API from (CORS). `*` matches within one

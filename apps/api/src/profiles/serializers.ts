@@ -1,4 +1,4 @@
-import type { ProfileRow } from "./types";
+import type { ProfileRow } from "./types.js";
 
 /** The signed-in user's own profile. */
 export type ProfileResponse = {

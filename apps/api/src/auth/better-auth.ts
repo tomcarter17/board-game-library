@@ -2,9 +2,9 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { jwt } from "better-auth/plugins/jwt";
 
-import type { DrizzleDb } from "../db/db";
-import { accounts, jwks, rateLimits, sessions, users, verifications } from "./models";
-import { AUTH_CLIENT_IP_HEADER } from "./proxy-headers";
+import type { DrizzleDb } from "../db/db.js";
+import { accounts, jwks, rateLimits, sessions, users, verifications } from "./models.js";
+import { AUTH_CLIENT_IP_HEADER } from "./proxy-headers.js";
 
 export interface AuthOptions {
   baseUrl: string;

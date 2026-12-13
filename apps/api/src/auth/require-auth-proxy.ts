@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 
 import { createMiddleware } from "hono/factory";
 
-import { AUTH_PROXY_SECRET_HEADER } from "./proxy-headers";
+import { AUTH_PROXY_SECRET_HEADER } from "./proxy-headers.js";
 
 // Lets through only requests from the web app's /api/auth proxy. Browsers never call the API's
 // auth routes directly: the proxy keeps session cookies on the web app's domain, and passes on the

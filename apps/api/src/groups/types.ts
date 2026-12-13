@@ -1,6 +1,6 @@
-import type { GameRow } from "../games/types";
-import type { ProfileRow } from "../profiles/types";
-import type { groupInvites, groupMembers, groups } from "./models";
+import type { GameRow } from "../games/types.js";
+import type { ProfileRow } from "../profiles/types.js";
+import type { groupInvites, groupMembers, groups } from "./models.js";
 
 export type GroupRow = typeof groups.$inferSelect;
 export type GroupRole = (typeof groupMembers.$inferSelect)["role"];

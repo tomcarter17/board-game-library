@@ -1,8 +1,8 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 
-import { AUTH_PROXY_SECRET_HEADER } from "./proxy-headers";
-import { requireAuthProxy } from "./require-auth-proxy";
+import { AUTH_PROXY_SECRET_HEADER } from "./proxy-headers.js";
+import { requireAuthProxy } from "./require-auth-proxy.js";
 
 const SECRET = "a".repeat(32);
 

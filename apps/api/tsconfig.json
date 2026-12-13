@@ -1,8 +1,14 @@
 {
   "extends": "@board-game-library/tsconfig/bun.json",
   "compilerOptions": {
+    // On Vercel the API runs on Node, which needs the extension on every relative import
+    // (`./env.js`, even though the file is env.ts). NodeNext makes a missing one a type error
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "allowImportingTsExtensions": false,
     // Vercel compiles via a temp tsconfig outside the repo, so pin where `types` are resolved from
     "typeRoots": ["./node_modules/@types"]
   },
-  "include": ["src", "vercel", "*.ts"]
+  // Not oxlint.config.ts, which imports the root config by its .ts path
+  "include": ["src", "drizzle.config.ts", "vitest.config.ts"]
 }

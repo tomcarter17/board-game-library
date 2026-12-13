@@ -1,10 +1,10 @@
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 
-import type { AuthVariables } from "../auth/middleware";
-import type { ProfileRepository } from "./repository";
-import { createProfileSchema, usernameAvailabilityQuerySchema } from "./schemas";
-import { toProfileResponse } from "./serializers";
+import type { AuthVariables } from "../auth/middleware.js";
+import type { ProfileRepository } from "./repository.js";
+import { createProfileSchema, usernameAvailabilityQuerySchema } from "./schemas.js";
+import { toProfileResponse } from "./serializers.js";
 
 // Expects requireAuth to have run, so every request has the signed-in user's ID
 export function createProfileRoutes(profileRepository: ProfileRepository) {

@@ -2,18 +2,18 @@ import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import * as z from "zod";
 
-import type { AuthVariables } from "../auth/middleware";
-import type { ProfileRepository } from "../profiles/repository";
-import { requireProfile } from "../profiles/require-profile";
-import { generateInviteToken, hashInviteToken } from "./invite-token";
-import type { GroupRepository } from "./repository";
-import { createGroupSchema, transferOwnershipSchema } from "./schemas";
+import type { AuthVariables } from "../auth/middleware.js";
+import type { ProfileRepository } from "../profiles/repository.js";
+import { requireProfile } from "../profiles/require-profile.js";
+import { generateInviteToken, hashInviteToken } from "./invite-token.js";
+import type { GroupRepository } from "./repository.js";
+import { createGroupSchema, transferOwnershipSchema } from "./schemas.js";
 import {
   toGroupGameResponse,
   toGroupInviteResponse,
   toGroupMemberResponse,
   toGroupResponse,
-} from "./serializers";
+} from "./serializers.js";
 
 // Rejects malformed IDs with a 400 instead of letting Postgres fail on the uuid cast
 const groupIdParam = zValidator("param", z.object({ groupId: z.uuid() }));

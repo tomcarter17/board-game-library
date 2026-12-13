@@ -1,5 +1,5 @@
-import type { GroupRow } from "../groups/types";
-import type { games } from "./models";
+import type { GroupRow } from "../groups/types.js";
+import type { games } from "./models.js";
 
 // userId is set from the auth token, never from the request
 type OmittedGameInputFields = "createdAt" | "id" | "updatedAt" | "playCount" | "userId";

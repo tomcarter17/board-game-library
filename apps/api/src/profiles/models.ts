@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { check, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
-import { users } from "../auth/models";
+import { users } from "../auth/models.js";
 
 export const profiles = pgTable(
   "profiles",
