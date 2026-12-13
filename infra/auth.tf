@@ -1,26 +1,6 @@
 # Auth runs in the API with Better Auth (apps/api/src/auth/better-auth.ts), with users, sessions and
 # signing keys in the app's own database. It used to be Neon Auth; see docs/adr/0002.
 
-# Neon Auth is no longer used, but stays switched on: Neon can't turn it back on for a branch once
-# it's been turned off, and its `neon_auth` schema still holds the users as they were when they
-# were copied over (migration 0007). Terraform stops managing it rather than destroying it.
-# Turn it off in the Neon console once there's no chance of going back
-removed {
-  from = neon_auth.app
-
-  lifecycle {
-    destroy = false
-  }
-}
-
-removed {
-  from = neon_auth_trusted_domain.web
-
-  lifecycle {
-    destroy = false
-  }
-}
-
 # Encrypts the token signing keys in the database and signs session cookies. Generated
 # ephemerally, so it's never written to state
 ephemeral "random_password" "auth_secret" {

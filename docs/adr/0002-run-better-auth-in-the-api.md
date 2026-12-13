@@ -46,8 +46,10 @@ migrations.
   IDs. Neon Auth's password hashes are in Better Auth's own scrypt format, so passwords carry over.
   We checked this on a copy of production before switching. Sessions don't carry over, so everyone
   signs in once more.
-- **Neon Auth is left on but unused.** Terraform stops managing it (a `removed` block) rather than
-  destroying it, so we can go back. Turn it off in the Neon console once that's no longer needed.
+- **Neon Auth was left on but unused at first,** so we could go back: Terraform stopped managing it
+  rather than destroying it. It was switched off, and its `neon_auth` schema removed, on 2026-12-13
+  once sign-in on Better Auth had been confirmed in production. Going back to Neon Auth is no longer
+  possible, because Neon can't turn it on again for a branch once it's been turned off.
 
 ## Alternatives considered
 
