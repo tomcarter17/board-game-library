@@ -19,6 +19,7 @@
       "name": "@board-game-library/api",
       "dependencies": {
         "@hono/zod-validator": "0.9.1",
+        "@opentelemetry/api": "1.10.0",
         "better-auth": "1.7.30",
         "drizzle-orm": "0.45.4",
         "hono": "catalog:",
@@ -625,6 +626,8 @@
     "@oozcitak/url": ["@oozcitak/url@4.0.2", "", { "dependencies": { "@oozcitak/infra": "^3.0.1", "@oozcitak/util": "^11.0.1" } }, "sha512-txD1d7ploZEAvuJHY9u4bvBq4Lncf/DJzhgJZJ+bc1YeyhVjE5CK/TjXiw9hSXDgqXT/WkMt/7Cv6FmazlYMjQ=="],
 
     "@oozcitak/util": ["@oozcitak/util@11.0.3", "", {}, "sha512-nxY0IuSe1WK4Ag5wGx1+fZBQyV2auhuL6ffac97QezSsGHe72T17d84mCXtxguu2eKRR9B8xXt2wp9uiziZMVw=="],
+
+    "@opentelemetry/api": ["@opentelemetry/api@1.10.0", "", {}, "sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ=="],
 
     "@oxc-parser/binding-android-arm-eabi": ["@oxc-parser/binding-android-arm-eabi@0.155.0", "", { "os": "android", "cpu": "arm" }, "sha512-A6xv7hDtnTm+xlZ7utn6rRQpRMJHRhVr3gjRGqlx0RUX84mNk0pAsy6YN/wWhuOTkaZhRrrzaLxf0NfbH77j2w=="],
 
