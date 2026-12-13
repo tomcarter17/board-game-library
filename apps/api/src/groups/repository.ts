@@ -14,6 +14,7 @@ import type {
   InvitePreviewRow,
   LeaveGroupResult,
   MemberGroupRow,
+  RenameGroupInput,
   TransferOwnershipResult,
 } from "./types";
 
@@ -28,6 +29,12 @@ export interface GroupRepository {
   getGroupGames(userId: string, groupId: string): Promise<GroupGameRow[] | undefined>;
   // The creator becomes the group's owner
   createGroup(userId: string, input: CreateGroupInput): Promise<MemberGroupRow>;
+  // Undefined, changing nothing, unless the user is the group's owner
+  renameGroup(
+    groupId: string,
+    ownerId: string,
+    input: RenameGroupInput,
+  ): Promise<MemberGroupRow | undefined>;
   // Makes another member the owner and the old owner an ordinary member. Also revokes the old
   // owner's pending invites, so they don't work again if ownership is ever handed back
   transferOwnership(
@@ -188,6 +195,28 @@ export class DrizzleGroupRepository implements GroupRepository {
 
       return { ...group, role: membership.role };
     });
+  }
+
+  // One statement, so ownership can't be handed over between checking it and renaming
+  async renameGroup(groupId: string, ownerId: string, input: RenameGroupInput) {
+    const [group] = await this.db
+      .update(groups)
+      .set(input)
+      .where(
+        and(
+          eq(groups.id, groupId),
+          inArray(
+            groups.id,
+            this.db
+              .select({ groupId: groupMembers.groupId })
+              .from(groupMembers)
+              .where(and(eq(groupMembers.userId, ownerId), eq(groupMembers.role, "owner"))),
+          ),
+        ),
+      )
+      .returning();
+
+    return group && { ...group, role: "owner" as const };
   }
 
   // One transaction, so a group is never left with no owner or two, and the old owner's invites

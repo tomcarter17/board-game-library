@@ -16,6 +16,8 @@ export const POOL_USERS = [
   "transferStranger",
   "leaveOwner",
   "leaveMember",
+  "renameOwner",
+  "renameMember",
   "deleteOwner",
   "deleteMember",
   "libraryAdder",

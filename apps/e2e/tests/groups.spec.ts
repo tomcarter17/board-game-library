@@ -91,6 +91,38 @@ test("the owner hands a group over to another member", async ({ signedInAs }) =>
   await expect(stranger.getByText("This invite link doesn't work")).toBeVisible();
 });
 
+test("the owner renames a group, and members see the new name", async ({ signedInAs }) => {
+  const suffix = crypto.randomUUID().slice(0, 8);
+  const oldName = `Game night ${suffix}`;
+  const newName = `Board game club ${suffix}`;
+  const { page: owner } = await signedInAs("renameOwner");
+  const { page: member } = await signedInAs("renameMember");
+  await createGroup(owner, oldName);
+  await member.goto(await createInviteLink(owner));
+  await member.getByRole("button", { name: "Join group" }).click();
+  await expect(member.getByRole("heading", { name: oldName, level: 1 })).toBeVisible();
+
+  // Only the owner can rename the group
+  await expect(member.getByRole("button", { name: "Rename" })).toBeHidden();
+
+  await owner.getByRole("button", { name: "Rename" }).click();
+  const dialog = owner.getByRole("dialog", { name: "Rename group" });
+  await dialog.getByLabel("Name").fill(newName);
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(owner.getByRole("heading", { name: newName, level: 1 })).toBeVisible();
+
+  // The member sees the new name on the group's page and in their groups
+  await member.reload();
+  await expect(member.getByRole("heading", { name: newName, level: 1 })).toBeVisible();
+  await member
+    .getByRole("navigation", { name: "breadcrumb" })
+    .getByRole("link", { name: "Groups" })
+    .click();
+  await expect(member.getByRole("link", { name: newName })).toBeVisible();
+  await expect(member.getByRole("link", { name: oldName })).toBeHidden();
+});
+
 test("a member leaves a group, and the owner deletes it by leaving last", async ({
   signedInAs,
 }) => {

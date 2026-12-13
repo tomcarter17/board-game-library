@@ -7,7 +7,7 @@ import type { ProfileRepository } from "../profiles/repository";
 import { requireProfile } from "../profiles/require-profile";
 import { generateInviteToken, hashInviteToken } from "./invite-token";
 import type { GroupRepository } from "./repository";
-import { createGroupSchema, transferOwnershipSchema } from "./schemas";
+import { createGroupSchema, renameGroupSchema, transferOwnershipSchema } from "./schemas";
 import {
   toGroupGameResponse,
   toGroupInviteResponse,
@@ -66,6 +66,29 @@ export function createGroupRoutes(
         // Same response as a group that doesn't exist, so non-members can't tell it's there
         if (!group) {
           return c.json(notFound, 404);
+        }
+
+        return c.json(toGroupResponse(group));
+      })
+      // Only the owner renames the group. Members see the new name the next time they load it
+      .patch("/:groupId", groupIdParam, zValidator("json", renameGroupSchema), async (c) => {
+        const { groupId } = c.req.valid("param");
+        const access = await getOwnerAccess(c.var.userId, groupId);
+
+        if (access === "not-found") {
+          return c.json(notFound, 404);
+        }
+        if (access === "forbidden") {
+          return c.json(ownerRequired, 403);
+        }
+
+        const group = await groupRepository.renameGroup(groupId, c.var.userId, {
+          name: c.req.valid("json").name,
+        });
+
+        // Another request transferred ownership between the check above and this one
+        if (!group) {
+          return c.json(ownerRequired, 403);
         }
 
         return c.json(toGroupResponse(group));

@@ -13,6 +13,11 @@ export const createGroupSchema = z.object({ name: groupNameSchema });
 
 export type CreateGroupRequest = z.infer<typeof createGroupSchema>;
 
+/** Request body for renaming a group. The same name rules apply as when creating one. */
+export const renameGroupSchema = z.object({ name: groupNameSchema });
+
+export type RenameGroupRequest = z.infer<typeof renameGroupSchema>;
+
 /** Request body for looking up or accepting an invite: the token from the invite link. */
 export const inviteTokenSchema = z.object({ token: z.string().min(1).max(100) });
 

@@ -10,6 +10,8 @@ export type MemberGroupRow = GroupRow & { role: GroupRole };
 
 export type CreateGroupInput = Pick<typeof groups.$inferInsert, "name">;
 
+export type RenameGroupInput = Pick<typeof groups.$inferInsert, "name">;
+
 // One member of a group, with the profile other members see them by
 export type GroupMemberRow = {
   profile: ProfileRow;

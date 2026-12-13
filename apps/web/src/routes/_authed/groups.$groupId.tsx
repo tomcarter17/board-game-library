@@ -14,6 +14,7 @@ import {
   useCreateInvite,
   useDeleteGroup,
   useLeaveGroup,
+  useRenameGroup,
   useRevokeInvite,
   useTransferOwnership,
 } from "@/features/groups/api";
@@ -23,6 +24,7 @@ import InviteModal from "@/features/groups/components/invite-modal";
 import LeaveGroupModal from "@/features/groups/components/leave-group-modal";
 import MemberList from "@/features/groups/components/member-list";
 import PendingInviteList from "@/features/groups/components/pending-invite-list";
+import RenameGroupModal from "@/features/groups/components/rename-group-modal";
 import TransferOwnershipModal from "@/features/groups/components/transfer-ownership-modal";
 import { pluralize } from "@/utils/format";
 
@@ -54,6 +56,23 @@ function OwnerInviteModal({ groupId, groupName }: { groupId: string; groupName: 
       isOpen={isOpen}
       onChangeOpen={({ open }) => setIsOpen(open)}
       onCreateLink={onCreateLink}
+    />
+  );
+}
+
+function OwnerRenameModal({ groupId, groupName }: { groupId: string; groupName: string }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const { mutateAsync: renameGroup } = useRenameGroup(groupId);
+
+  return (
+    <RenameGroupModal
+      groupName={groupName}
+      isOpen={isOpen}
+      onChangeOpen={({ open }) => setIsOpen(open)}
+      onConfirm={async (input) => {
+        await renameGroup(input);
+        setIsOpen(false);
+      }}
     />
   );
 }
@@ -213,6 +232,7 @@ function GroupDetailPage() {
             isOwner={isOwner}
             isLastMember={members.length === 1}
           />
+          {isOwner && <OwnerRenameModal groupId={groupId} groupName={group.name} />}
           {isOwner && (
             <OwnerDeleteModal
               groupId={groupId}
