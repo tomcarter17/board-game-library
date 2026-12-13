@@ -1,5 +1,3 @@
-import { expect, test } from "@playwright/test";
-
 import {
   chooseUsername,
   createGame,
@@ -7,21 +5,23 @@ import {
   createInviteLink,
   newUser,
   signUp,
-  signUpNewUser,
 } from "./helpers";
+import { expect, test } from "./user-pool";
 
-test("an invited player joins a group and sees the games shared with it", async ({ browser }) => {
-  // Separate contexts, so the two users have separate sessions
-  const owner = await (await browser.newContext()).newPage();
-  const member = await (await browser.newContext()).newPage();
+test("an invited player joins a group and sees the games shared with it", async ({
+  browser,
+  signedInAs,
+}) => {
   const groupName = `Game night ${crypto.randomUUID().slice(0, 8)}`;
 
   // The owner creates a group and an invite link
-  const ownerUser = await signUpNewUser(owner);
+  const { page: owner, user: ownerUser } = await signedInAs("inviteOwner");
   await createGroup(owner, groupName);
   const inviteLink = await createInviteLink(owner);
 
-  // Someone without an account follows the link, signs up, and is brought back to join
+  // Someone without an account follows the link, signs up, and is brought back to join. A separate
+  // context, so they don't share the owner's session
+  const member = await (await browser.newContext()).newPage();
   const memberUser = newUser();
   await member.goto(inviteLink);
   await member.getByRole("link", { name: "Create an account" }).click();
@@ -52,13 +52,10 @@ test("an invited player joins a group and sees the games shared with it", async 
   await expect(library.getByText(ownerUser.username)).toBeVisible();
 });
 
-test("the owner hands a group over to another member", async ({ browser }) => {
-  const owner = await (await browser.newContext()).newPage();
-  const member = await (await browser.newContext()).newPage();
+test("the owner hands a group over to another member", async ({ signedInAs }) => {
   const groupName = `Game night ${crypto.randomUUID().slice(0, 8)}`;
-
-  await signUpNewUser(owner);
-  const memberUser = await signUpNewUser(member);
+  const { page: owner } = await signedInAs("transferOwner");
+  const { page: member, user: memberUser } = await signedInAs("transferMember");
   await createGroup(owner, groupName);
   await member.goto(await createInviteLink(owner));
   await member.getByRole("button", { name: "Join group" }).click();
@@ -88,9 +85,67 @@ test("the owner hands a group over to another member", async ({ browser }) => {
   await expect(member.getByRole("button", { name: "Invite people" })).toBeVisible();
 
   // The old owner's unused link no longer works
-  const stranger = await (await browser.newContext()).newPage();
-  await signUpNewUser(stranger);
+  const { page: stranger } = await signedInAs("transferStranger");
   await stranger.goto(unusedLink);
   await expect(stranger.getByRole("button", { name: "Join group" })).toBeHidden();
   await expect(stranger.getByText("This invite link doesn't work")).toBeVisible();
+});
+
+test("a member leaves a group, and the owner deletes it by leaving last", async ({
+  signedInAs,
+}) => {
+  const groupName = `Game night ${crypto.randomUUID().slice(0, 8)}`;
+  const { page: owner } = await signedInAs("leaveOwner");
+  const { page: member, user: memberUser } = await signedInAs("leaveMember");
+  await createGroup(owner, groupName);
+  await member.goto(await createInviteLink(owner));
+  await member.getByRole("button", { name: "Join group" }).click();
+  await expect(member.getByRole("heading", { name: groupName, level: 1 })).toBeVisible();
+
+  // The member shares a game with the group
+  await member.goto("/");
+  await createGame(member, "Cascadia");
+  await member.getByRole("link", { name: "Cascadia" }).click();
+  const shareSwitch = member.getByRole("checkbox", { name: groupName });
+  await member.getByText(groupName).click();
+  await expect(shareSwitch).toBeChecked();
+  await expect(shareSwitch).toBeEnabled();
+
+  // The owner can't leave while the member is still in the group
+  await owner.reload();
+  await owner.getByRole("button", { name: "Leave group" }).click();
+  const ownerDialog = owner.getByRole("alertdialog", { name: "Leave group" });
+  await expect(ownerDialog.getByText("make another member the owner")).toBeVisible();
+  await ownerDialog.getByRole("button", { name: "OK" }).click();
+  await expect(ownerDialog).toBeHidden();
+
+  // The member leaves, after confirming, and is taken back to their groups
+  await member.getByRole("link", { name: "Groups" }).click();
+  await member.getByRole("link", { name: groupName }).click();
+  await member.getByRole("button", { name: "Leave group" }).click();
+  const memberDialog = member.getByRole("alertdialog", { name: "Leave group" });
+  await memberDialog.getByRole("button", { name: "Leave group" }).click();
+  await expect(member.getByRole("heading", { name: "Groups", level: 1 })).toBeVisible();
+  await expect(member.getByRole("link", { name: groupName })).toBeHidden();
+
+  // Their game stays in their library, no longer shared
+  await member.getByRole("link", { name: "Games" }).click();
+  await member.getByRole("link", { name: "Cascadia" }).click();
+  await expect(member.getByRole("checkbox", { name: groupName })).toBeHidden();
+
+  // The owner no longer sees them or their game
+  await owner.reload();
+  await expect(
+    owner.getByRole("region", { name: "Members" }).getByText(memberUser.username),
+  ).toBeHidden();
+  await expect(owner.getByRole("region", { name: "Library" }).getByText("Cascadia")).toBeHidden();
+
+  // Now the only member, the owner leaves, which deletes the group
+  await owner.getByRole("button", { name: "Leave group" }).click();
+  await owner
+    .getByRole("alertdialog", { name: "Leave group" })
+    .getByRole("button", { name: "Leave and delete group" })
+    .click();
+  await expect(owner.getByRole("heading", { name: "Groups", level: 1 })).toBeVisible();
+  await expect(owner.getByRole("link", { name: groupName })).toBeHidden();
 });

@@ -2,3 +2,5 @@
 test-results
 playwright-report
 blob-report
+# Signed-in users saved by tests/user-pool.setup.ts
+playwright/.auth
