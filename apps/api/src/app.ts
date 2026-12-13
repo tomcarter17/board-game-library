@@ -5,7 +5,6 @@ import { logger } from "hono/logger";
 import { createOriginMatcher, requireAllowedOrigin } from "./allowed-origins";
 import { createAuth } from "./auth/better-auth";
 import { createSessionLookup, requireSession } from "./auth/middleware";
-import { requireProxy } from "./auth/require-proxy";
 import { db } from "./db/db";
 import { env } from "./env";
 import { DrizzleGameRepository } from "./games/repository";
@@ -15,6 +14,7 @@ import { DrizzleGroupRepository } from "./groups/repository";
 import { createGroupRoutes } from "./groups/routes";
 import { DrizzleProfileRepository } from "./profiles/repository";
 import { createProfileRoutes } from "./profiles/routes";
+import { requireProxy } from "./proxy/require-proxy";
 
 const gameRepository = new DrizzleGameRepository(db);
 const profileRepository = new DrizzleProfileRepository(db);
@@ -35,7 +35,7 @@ app.get("/health", (c) => c.json({ status: "ok" }));
 
 // Browsers reach the API only through the web app (its /api proxy, or server-side rendering), so
 // there's no CORS: every request the API answers comes from the web app's server
-app.use(requireProxy(env.AUTH_PROXY_SECRET));
+app.use(requireProxy(env.PROXY_SECRET));
 
 // Sign-up, sign-in and sessions
 app.on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw));

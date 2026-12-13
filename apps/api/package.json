@@ -7,7 +7,7 @@
     "./schemas": "./src/games/schemas.ts",
     "./profile-schemas": "./src/profiles/schemas.ts",
     "./group-schemas": "./src/groups/schemas.ts",
-    "./auth-proxy-headers": "./src/auth/proxy-headers.ts"
+    "./proxy-headers": "./src/proxy/headers.ts"
   },
   "scripts": {
     "db:generate": "bun --bun drizzle-kit generate",

@@ -16,27 +16,3 @@ resource "vercel_project_environment_variable" "api_auth_secret" {
   target    = local.api_env_targets
   sensitive = true
 }
-
-# Shared by the web app and the API, which answers requests only when it's present: browsers reach
-# the API only through the web app's /api proxy. Kept in state (unlike the secrets above) because both projects need the same value, and
-# replacing either variable on its own would otherwise give them different ones
-resource "random_password" "auth_proxy_secret" {
-  length  = 48
-  special = false
-}
-
-resource "vercel_project_environment_variable" "api_auth_proxy_secret" {
-  project_id = vercel_project.api.id
-  key        = "AUTH_PROXY_SECRET"
-  value      = random_password.auth_proxy_secret.result
-  target     = local.api_env_targets
-  sensitive  = true
-}
-
-resource "vercel_project_environment_variable" "web_auth_proxy_secret" {
-  project_id = vercel_project.web.id
-  key        = "AUTH_PROXY_SECRET"
-  value      = random_password.auth_proxy_secret.result
-  target     = local.web_env_targets
-  sensitive  = true
-}

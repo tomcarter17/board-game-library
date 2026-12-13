@@ -18,7 +18,7 @@ const envSchema = dbEnvSchema.extend({
   AUTH_SECRET: z.string().min(32),
   // Shared with the web app. Only requests carrying it are answered, so the client IP the web app
   // passes on (used for rate limiting) can be trusted
-  AUTH_PROXY_SECRET: z.string().min(32),
+  PROXY_SECRET: z.string().min(32),
 });
 
 export const env = parseEnv(envSchema);

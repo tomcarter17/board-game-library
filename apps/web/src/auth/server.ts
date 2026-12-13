@@ -2,13 +2,13 @@ import { createServerOnlyFn } from "@tanstack/react-start";
 import { appendResponseHeader, getRequest } from "@tanstack/react-start/server";
 import * as z from "zod";
 
-import { getApiUrl } from "@/api/api-url";
 import { toApiHeaders } from "@/api/server";
+import { getServerEnv } from "@/api/server-env";
 
 // Auth lives in the API, at /api/auth. The browser reaches it through this app's /api proxy
 // (src/api/server.ts), so session cookies are first-party and SSR can read them
 
-const authBaseUrl = () => `${getApiUrl()}/auth/`;
+const authBaseUrl = () => `${getServerEnv().API_URL}/auth/`;
 
 // Calls an auth endpoint with the current request's session cookie
 async function fetchAuth(path: string): Promise<Response> {

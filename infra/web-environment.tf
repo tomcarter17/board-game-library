@@ -1,5 +1,5 @@
 locals {
-  # Targets for the web app's config (build-time VITE_ variables and server-side ones)
+  # Targets for the web app's server-side config
   web_env_targets = ["production", "preview"]
 }
 
@@ -7,7 +7,7 @@ locals {
 # the web app's /api proxy. Only server code reads it, so it isn't in the browser bundle
 resource "vercel_project_environment_variable" "web_api_url" {
   project_id = vercel_project.web.id
-  key        = "VITE_API_URL"
+  key        = "API_URL"
   value      = "https://${local.api_domain}/api"
   target     = local.web_env_targets
   sensitive  = false
