@@ -22,19 +22,3 @@ resource "vercel_project_environment_variable" "web_proxy_secret" {
   target     = local.web_env_targets
   sensitive  = true
 }
-
-# Renamed from auth_proxy_secret (AUTH_PROXY_SECRET). Moving them keeps the generated secret
-moved {
-  from = random_password.auth_proxy_secret
-  to   = random_password.proxy_secret
-}
-
-moved {
-  from = vercel_project_environment_variable.api_auth_proxy_secret
-  to   = vercel_project_environment_variable.api_proxy_secret
-}
-
-moved {
-  from = vercel_project_environment_variable.web_auth_proxy_secret
-  to   = vercel_project_environment_variable.web_proxy_secret
-}
