@@ -12,8 +12,8 @@ export interface AuthOptions {
   trustedOrigins: string[];
 }
 
-// Email and password sign-in, with sessions in a cookie on the web app's domain. The API itself
-// doesn't use sessions: the web app swaps the session for a short-lived JWT (GET /api/auth/token)
+// Email and password sign-in, with sessions in a cookie on the web app's domain. The API's own
+// routes don't check the session: the web app swaps it for a short-lived JWT (GET /api/auth/token)
 // and sends that as a Bearer token, which requireAuth checks (middleware.ts)
 export function createAuth(db: DrizzleDb, options: AuthOptions) {
   return betterAuth({
