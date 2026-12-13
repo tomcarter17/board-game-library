@@ -1,17 +1,10 @@
 import { createMiddleware } from "hono/factory";
 
-const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-// Turns ALLOWED_ORIGINS entries into an origin check. Entries are exact origins, or patterns where
-// `*` stands for one or more letters, digits or hyphens within a single hostname label, e.g.
-// `https://my-app-*-my-team.vercel.app` for Vercel preview deployments. A `*` never matches a `.`,
-// so a pattern can't be stretched across subdomains
+// Turns ALLOWED_ORIGINS into an origin check. Origins must match exactly
 export function createOriginMatcher(allowedOrigins: string[]) {
-  const patterns = allowedOrigins.map(
-    (allowed) => new RegExp(`^${allowed.split("*").map(escapeRegExp).join("[a-z0-9-]+")}$`),
-  );
+  const allowed = new Set(allowedOrigins);
 
-  return (origin: string): boolean => patterns.some((pattern) => pattern.test(origin));
+  return (origin: string): boolean => allowed.has(origin);
 }
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);

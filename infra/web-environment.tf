@@ -1,6 +1,7 @@
 locals {
-  # Targets for the web app's server-side config
-  web_env_targets = ["production", "preview"]
+  # Targets for the web app's server-side config. There are no preview deployments
+  # (apps/web/vercel.json)
+  web_env_targets = ["production"]
 }
 
 # Where the web app's server sends API requests: its own (SSR) and the browser's, which reach it through

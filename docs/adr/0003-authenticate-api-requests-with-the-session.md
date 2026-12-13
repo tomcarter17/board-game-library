@@ -50,6 +50,10 @@ web preview deployments run on `*.vercel.app`, which can't share a cookie with t
 browser API calls in previews would no longer be signed in. It would also keep CORS, and need
 `credentials: "include"` on every call.
 
+**Update:** preview deployments have since been turned off, as they weren't used. That removes this
+reason for not sharing the cookie, though the proxy was kept: it means one way into the API and no
+CORS, and the extra hop hasn't been a problem.
+
 ### Keep the JWTs
 
 A 15-minute window is arguably acceptable for a board game library, and the JWT check needs no
