@@ -1,0 +1,114 @@
+# Shortcuts for common tasks. Run `make` (or `make help`) to list them.
+# Extra arguments can be passed through with ARGS, e.g. `make tf-plan ARGS="-target=neon_project.main"`
+
+.DEFAULT_GOAL := help
+
+API_DIR := apps/api
+INFRA_DIR := infra
+COMPOSE := docker compose -f $(API_DIR)/compose.yaml
+# The GitHub provider reads GITHUB_TOKEN; fall back to the gh CLI's token when it isn't set
+TF := GITHUB_TOKEN="$${GITHUB_TOKEN:-$$(gh auth token)}" terraform -chdir=$(INFRA_DIR)
+
+.PHONY: help
+help: ## List the available commands
+	@awk 'BEGIN { FS = ":.*## " } \
+		/^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5) } \
+		/^[a-zA-Z0-9_-]+:.*## / { printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+
+##@ Development
+
+.PHONY: install
+install: ## Install dependencies
+	bun install
+
+.PHONY: dev
+dev: db-up ## Start the local database and all apps in dev mode
+	bun run dev
+
+.PHONY: storybook
+storybook: ## Start Storybook for the web app
+	bun run --cwd apps/web storybook
+
+##@ Quality
+
+.PHONY: check
+check: quality typecheck test ## Run every check that CI runs (except e2e)
+
+.PHONY: test
+test: ## Run unit tests
+	bun run test
+
+.PHONY: e2e
+e2e: ## Run end-to-end tests
+	bun run e2e
+
+.PHONY: typecheck
+typecheck: ## Type-check every package
+	bun run typecheck
+
+.PHONY: quality
+quality: ## Lint and check formatting
+	bun run quality
+
+.PHONY: fix
+fix: ## Fix lint and formatting issues
+	bun run quality:fix
+
+##@ Database (local Postgres in Docker, configured by apps/api/.env)
+
+.PHONY: db-up
+db-up: ## Start the local database
+	$(COMPOSE) up -d --wait db
+
+.PHONY: db-down
+db-down: ## Stop the local database (keeps its data)
+	$(COMPOSE) down
+
+.PHONY: db-logs
+db-logs: ## Follow the local database's logs
+	$(COMPOSE) logs -f db
+
+.PHONY: db-generate
+db-generate: ## Generate a migration from schema changes
+	bun run --cwd $(API_DIR) db:generate $(ARGS)
+
+.PHONY: db-migrate
+db-migrate: db-up ## Apply pending migrations to the local database
+	bun run --cwd $(API_DIR) db:migrate
+
+.PHONY: db-studio
+db-studio: db-up ## Open Drizzle Studio
+	bun run --cwd $(API_DIR) db:studio
+
+.PHONY: db-reset
+db-reset: ## Delete the local database's data, then recreate and migrate it
+	@printf "This deletes all data in the local database. Continue? [y/N] " && read answer && [ "$$answer" = y ]
+	$(COMPOSE) down -v
+	$(MAKE) db-migrate
+
+##@ Infrastructure (Terraform in infra/)
+
+.PHONY: tf-init
+tf-init: ## Initialise Terraform (providers and state backend)
+	$(TF) init $(ARGS)
+
+.PHONY: tf-plan
+tf-plan: ## Show the changes Terraform would make
+	$(TF) plan $(ARGS)
+
+.PHONY: tf-apply
+tf-apply: ## Apply infrastructure changes
+	$(TF) apply $(ARGS)
+
+.PHONY: tf-output
+tf-output: ## Show Terraform outputs
+	$(TF) output $(ARGS)
+
+.PHONY: tf-fmt
+tf-fmt: ## Format Terraform files
+	terraform -chdir=$(INFRA_DIR) fmt
+
+.PHONY: tf-validate
+tf-validate: ## Check Terraform formatting and validate the configuration
+	terraform -chdir=$(INFRA_DIR) fmt -check
+	terraform -chdir=$(INFRA_DIR) validate
