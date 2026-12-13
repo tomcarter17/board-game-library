@@ -1,3 +1,5 @@
+// Fails the build if this module is ever imported into the browser bundle
+import "@tanstack/react-start/server-only";
 import { createServerOnlyFn } from "@tanstack/react-start";
 import * as z from "zod";
 
