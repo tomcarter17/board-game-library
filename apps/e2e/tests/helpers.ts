@@ -19,29 +19,13 @@ export function newUser(): TestUser {
   };
 }
 
-const SIGN_UP_ATTEMPTS = 3;
-const SIGN_UP_RETRY_DELAY_MS = 10_000;
-
 // Fills in and submits the sign-up form, which must already be open
 export async function signUp(page: Page, user: TestUser) {
   await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
   await page.getByLabel("Name", { exact: true }).fill(user.name);
   await page.getByLabel("Email", { exact: true }).fill(user.email);
   await page.getByLabel("Password", { exact: true }).fill(user.password);
-
-  // Neon Auth rate-limits sign-ups, with no Retry-After. The suite signs most users up one at a
-  // time (tests/user-pool.ts), but if it's still hit, wait and try again rather than fail
-  for (let attempt = 1; ; attempt++) {
-    const response = page.waitForResponse(
-      (res) => res.url().endsWith("/api/auth/sign-up/email") && res.request().method() === "POST",
-    );
-    await page.getByRole("button", { name: "Create account" }).click();
-
-    if ((await response).status() !== 429 || attempt === SIGN_UP_ATTEMPTS) {
-      return;
-    }
-    await page.waitForTimeout(SIGN_UP_RETRY_DELAY_MS);
-  }
+  await page.getByRole("button", { name: "Create account" }).click();
 }
 
 // Every new account is sent to choose a username before it can use the app

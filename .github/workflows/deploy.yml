@@ -14,8 +14,6 @@ jobs:
   checks:
     name: Checks
     uses: ./.github/workflows/quality.yml
-    secrets:
-      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
 
   deploy-api:
     name: Deploy API

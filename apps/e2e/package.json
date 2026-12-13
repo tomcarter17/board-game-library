@@ -14,9 +14,7 @@
     "@playwright/test": "1.65.2",
     "@types/bun": "catalog:",
     "@types/pg": "8.23.1",
-    "neonctl": "9.15.5",
     "pg": "8.23.1",
-    "typescript": "catalog:",
-    "zod": "catalog:"
+    "typescript": "catalog:"
   }
 }

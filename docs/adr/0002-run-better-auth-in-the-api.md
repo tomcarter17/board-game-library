@@ -73,7 +73,8 @@ the database.
 ### Positive
 
 - Any fresh Postgres database has everything the app needs, so end-to-end tests can run against a
-  Postgres container with no Neon access (BGL-23).
+  Postgres container with no Neon access. Done in BGL-23 (2026-12-13): CI's e2e job runs on a
+  Postgres service container, each run in its own new database, and CI's Neon API key is deleted.
 - No more Neon Auth sign-up rate limits or `prevent_destroy` lock-in.
 - The API checks the token issuer and audience.
 - Users are in our own tables, with real foreign keys from app data.

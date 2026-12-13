@@ -5,8 +5,8 @@ import { test as base, expect, type Page } from "@playwright/test";
 
 import { signUpNewUser, type TestUser } from "./helpers";
 
-// Users signed up once per run, one at a time, by user-pool.setup.ts before any test starts. Neon
-// Auth rate-limits sign-ups, so tests that signed up all their users at once failed with 429s.
+// Users signed up once per run by user-pool.setup.ts before any test starts, so tests skip the
+// sign-up and username screens and start signed in, which is quicker.
 // Each test gets its own users from here, so tests stay independent: never use a user in two tests.
 // Add one when a test needs another signed-in user. Tests about signing up still sign up for real
 export const POOL_USERS = [
