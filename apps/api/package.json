@@ -17,7 +17,8 @@
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix .",
     "test": "vitest run",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "vercel-build": "bun build src/app.ts --target=bun --format=esm --outfile=dist/app.js && cp vercel/entry.ts src/app.ts"
   },
   "dependencies": {
     "@hono/zod-validator": "0.9.1",
