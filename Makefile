@@ -39,7 +39,7 @@ test: ## Run unit tests
 	bun run test
 
 .PHONY: e2e
-e2e: ## Run end-to-end tests
+e2e: db-up ## Run end-to-end tests, each run in its own new database on the local Postgres
 	bun run e2e
 
 .PHONY: typecheck

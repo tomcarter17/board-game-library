@@ -2,8 +2,8 @@ import { randomBytes } from "node:crypto";
 
 import { defineConfig, devices } from "@playwright/test";
 
-// Not the dev servers' ports (3000 and 8000), so a running dev server, which talks to the production
-// database, is never mistaken for the one under test
+// Not the dev servers' ports (3000 and 8000), so a running dev server, which uses the dev database,
+// is never mistaken for the one under test
 const WEB_PORT = 3100;
 const API_PORT = 8100;
 const WEB_URL = `http://localhost:${WEB_PORT}`;
@@ -21,7 +21,7 @@ function requireEnv(name: string): string {
 }
 
 const database = new URL(requireEnv("E2E_DATABASE_URL"));
-// Hosted Postgres (Neon) needs TLS; a local Docker one doesn't support it
+// scripts/test-database.ts sets sslmode=disable: neither CI's Postgres nor the Docker one has TLS
 const databaseSsl = database.searchParams.get("sslmode") !== "disable";
 
 // Fresh for each run: they only need to match between the API and the web app
@@ -37,9 +37,6 @@ export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
   forbidOnly: isCI,
-  // Every request crosses to Neon (eu-west-2), so allow more time than Playwright's defaults
-  timeout: 60_000,
-  expect: { timeout: 10_000 },
   retries: isCI ? 1 : 0,
   reporter: isCI
     ? [["github"], ["list"], ["html", { open: "never" }]]

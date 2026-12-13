@@ -7,9 +7,6 @@ on:
       - main
   pull_request:
   workflow_call:
-    secrets:
-      NEON_API_KEY:
-        required: true
 
 jobs:
   checks:
@@ -40,12 +37,27 @@ jobs:
   e2e:
     name: End-to-end tests
     runs-on: ubuntu-latest
-    # A hung run would otherwise hold its Neon branch until the branch expires (apps/e2e/scripts/neon-branch.ts)
     timeout-minutes: 20
 
+    # Same image as the local database (apps/api/compose.yaml). Each run creates its own database
+    # on it (apps/e2e/scripts/test-database.ts)
+    services:
+      postgres:
+        image: postgres:18.1-alpine
+        env:
+          POSTGRES_USER: e2e
+          POSTGRES_PASSWORD: e2e
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U e2e"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+
     env:
-      # Limited to this Neon project (infra/deploy-pipeline.tf)
-      NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+      E2E_POSTGRES_URL: postgres://e2e:e2e@localhost:5432/postgres
 
     steps:
       - name: Checkout
@@ -57,7 +69,7 @@ jobs:
       - name: Install dependencies
         run: bun ci
 
-      # Creates a temporary Neon branch, runs Playwright against it, and deletes the branch
+      # Creates a database, runs Playwright against it, and drops the database
       - name: Run end-to-end tests
         working-directory: apps/e2e
         run: bun run e2e
