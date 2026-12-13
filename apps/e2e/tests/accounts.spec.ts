@@ -27,3 +27,21 @@ test("a new user can sign up, choose a username, sign out and sign back in", asy
   await expect(page.getByRole("heading", { name: "Games", level: 1 })).toBeVisible();
   await expect(page).toHaveURL("/");
 });
+
+test("signing out stops the session working straight away", async ({ page, playwright }) => {
+  await signUpNewUser(page);
+
+  // A copy of the session cookie, as someone who'd taken it might keep
+  const storageState = await page.context().storageState();
+  const stolen = await playwright.request.newContext({
+    baseURL: test.info().project.use.baseURL,
+    storageState,
+  });
+  expect((await stolen.get("/api/games")).status()).toBe(200);
+
+  await page.getByRole("button", { name: "Log out" }).click();
+  await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+
+  expect((await stolen.get("/api/games")).status()).toBe(401);
+  await stolen.dispose();
+});

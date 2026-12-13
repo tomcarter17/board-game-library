@@ -1,12 +1,11 @@
 import { Hono } from "hono";
-import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { logger } from "hono/logger";
 
-import { createOriginMatcher } from "./allowed-origins";
+import { createOriginMatcher, requireAllowedOrigin } from "./allowed-origins";
 import { createAuth } from "./auth/better-auth";
-import { createSigningKeys, requireAuth } from "./auth/middleware";
-import { requireAuthProxy } from "./auth/require-auth-proxy";
+import { createSessionLookup, requireSession } from "./auth/middleware";
+import { requireProxy } from "./auth/require-proxy";
 import { db } from "./db/db";
 import { env } from "./env";
 import { DrizzleGameRepository } from "./games/repository";
@@ -31,30 +30,20 @@ const app = new Hono().basePath("/api");
 
 app.use(logger());
 
-app.use(
-  "*",
-  cors({
-    origin: createOriginMatcher(env.ALLOWED_ORIGINS),
-    allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allowHeaders: ["Content-Type", "Authorization"],
-    exposeHeaders: ["Content-Type", "Authorization"],
-    credentials: true,
-    maxAge: 600,
-  }),
-);
+// Public, so tools such as the end-to-end tests can tell the API is up
+app.get("/health", (c) => c.json({ status: "ok" }));
 
-// Sign-up, sign-in, sessions and tokens. Reached only through the web app's proxy
-app.on(["GET", "POST"], "/auth/*", requireAuthProxy(env.AUTH_PROXY_SECRET), (c) =>
-  auth.handler(c.req.raw),
-);
+// Browsers reach the API only through the web app (its /api proxy, or server-side rendering), so
+// there's no CORS: every request the API answers comes from the web app's server
+app.use(requireProxy(env.AUTH_PROXY_SECRET));
 
-const signingKeys = createSigningKeys(() => auth.api.getJwks());
-const tokenClaims = { issuer: env.AUTH_BASE_URL, audience: env.AUTH_BASE_URL };
+// Sign-up, sign-in and sessions
+app.on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw));
 
 // Typed without the /api prefix so clients use the same base URL as before (…/api)
 const routes = new Hono()
-  // After CORS, so preflight requests (which carry no token) are answered before this runs
-  .use(requireAuth(signingKeys, tokenClaims))
+  .use(requireAllowedOrigin(createOriginMatcher(env.ALLOWED_ORIGINS)))
+  .use(requireSession(createSessionLookup(auth)))
   .route("/games", createGameRoutes(gameRepository))
   .route("/groups", createGroupRoutes(groupRepository, profileRepository))
   .route("/invites", createInviteRoutes(groupRepository, profileRepository))

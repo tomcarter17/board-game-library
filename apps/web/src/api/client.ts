@@ -1,24 +1,12 @@
 import { createClient } from "@board-game-library/api/client";
 import { createIsomorphicFn } from "@tanstack/react-start";
 
-import { browserAuthToken } from "@/auth/client";
-import { getServerAuthToken } from "@/auth/server";
-
 import { getApiUrl } from "./api-url";
+import { getServerApiHeaders } from "./server";
 
-const bearer = (token: string | null): Record<string, string> =>
-  token ? { Authorization: `Bearer ${token}` } : {};
-
-// The API checks a JWT from /api/auth/token on every request. During SSR the token is fetched for the
-// visitor's session on each call; in the browser it's cached until shortly before it expires
+// The API checks the session cookie on every request. In the browser, requests go to this app's
+// /api, which forwards them with the cookie (src/routes/api/$.ts). During SSR, they go straight to
+// the API, with the visitor's cookie passed on
 export const getApiClient = createIsomorphicFn()
-  .server(() =>
-    createClient(getApiUrl(), {
-      headers: async () => bearer(await getServerAuthToken()),
-    }),
-  )
-  .client(() =>
-    createClient(getApiUrl(), {
-      headers: async () => bearer(await browserAuthToken.get()),
-    }),
-  );
+  .server(() => createClient(getApiUrl(), { headers: () => getServerApiHeaders() }))
+  .client(() => createClient(new URL("/api", window.location.origin).href));

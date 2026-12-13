@@ -64,8 +64,7 @@ export default defineConfig({
       name: "API",
       command: "bun src/main.ts",
       cwd: "../api",
-      // Any response means it's up; this one is a 401
-      url: `${API_URL}/games`,
+      url: `${API_URL}/health`,
       reuseExistingServer: false,
       env: {
         PORT: String(API_PORT),

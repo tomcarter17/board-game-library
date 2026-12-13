@@ -2,18 +2,18 @@ import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 
 import { AUTH_PROXY_SECRET_HEADER } from "./proxy-headers";
-import { requireAuthProxy } from "./require-auth-proxy";
+import { requireProxy } from "./require-proxy";
 
 const SECRET = "a".repeat(32);
 
-const app = new Hono().get("/auth/session", requireAuthProxy(SECRET), (c) => c.text("ok"));
+const app = new Hono().get("/games", requireProxy(SECRET), (c) => c.text("ok"));
 
 const request = (secret?: string) =>
-  app.request("/auth/session", {
+  app.request("/games", {
     headers: secret === undefined ? {} : { [AUTH_PROXY_SECRET_HEADER]: secret },
   });
 
-describe("requireAuthProxy", () => {
+describe("requireProxy", () => {
   it("lets through a request with the proxy's secret", async () => {
     expect((await request(SECRET)).status).toBe(200);
   });

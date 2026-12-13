@@ -57,6 +57,13 @@
       "when": 1797178539876,
       "tag": "0007_better_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797186069271,
+      "tag": "0008_drop_jwks",
+      "breakpoints": true
     }
   ]
 }
