@@ -32,11 +32,6 @@ resource "github_actions_environment_secret" "vercel_api_token" {
   value       = vercel_user_token.github_actions_api.bearer_token
 }
 
-moved {
-  from = github_actions_environment_secret.vercel_token
-  to   = github_actions_environment_secret.vercel_api_token
-}
-
 # The same for the web project, so each deploy job can only touch its own project.
 # To rotate: terraform apply -replace=vercel_user_token.github_actions_web
 resource "vercel_user_token" "github_actions_web" {
