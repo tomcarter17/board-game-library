@@ -12,6 +12,9 @@ const envSchema = dbEnvSchema.extend({
   // Shared with the web app. Only requests carrying it are answered, so the client IP the web app
   // passes on (used for rate limiting) can be trusted
   PROXY_SECRET: z.string().min(32),
+  // Token of the app registered at https://boardgamegeek.com/applications. Without it, BGG search
+  // is unavailable and games are added by hand
+  BGG_API_TOKEN: z.string().min(1).optional(),
 });
 
 export const env = parseEnv(envSchema);

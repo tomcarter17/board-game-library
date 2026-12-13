@@ -25,6 +25,7 @@
     "@opentelemetry/api": "1.10.0",
     "better-auth": "1.7.30",
     "drizzle-orm": "0.45.4",
+    "fast-xml-parser": "5.12.1",
     "hono": "catalog:",
     "pg": "8.23.1",
     "zod": "catalog:"
