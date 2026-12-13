@@ -17,7 +17,7 @@ resource "vercel_project" "api" {
 
   enable_affected_projects_deployments = true
 
-  # Public: every request must carry a Neon Auth JWT, which the API verifies itself (src/auth.ts)
+  # Public: every request must carry a JWT, which the API verifies itself (src/auth/middleware.ts)
   vercel_authentication = {
     deployment_type = "none"
   }

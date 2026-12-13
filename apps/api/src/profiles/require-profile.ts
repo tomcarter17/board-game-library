@@ -1,6 +1,6 @@
 import { createMiddleware } from "hono/factory";
 
-import type { AuthVariables } from "../auth";
+import type { AuthVariables } from "../auth/middleware";
 import type { ProfileRepository } from "./repository";
 import type { ProfileRow } from "./types";
 

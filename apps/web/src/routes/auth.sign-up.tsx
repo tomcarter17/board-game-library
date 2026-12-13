@@ -21,7 +21,7 @@ function SignUpPage() {
   const search = Route.useSearch();
   const router = useRouter();
 
-  // Email verification is off for this branch (infra/auth.tf), so sign-up also signs the user in
+  // Email verification is off (apps/api/src/auth/better-auth.ts), so sign-up also signs the user in
   const onSubmit = async (values: SignUpValues) => {
     const { error } = await getAuthClient().signUp.email(values);
     if (error) return error.message ?? "Couldn't create your account. Please try again.";

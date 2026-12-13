@@ -2,7 +2,7 @@ import { zValidator } from "@hono/zod-validator";
 import { type Context, Hono } from "hono";
 import * as z from "zod";
 
-import type { AuthVariables } from "../auth";
+import type { AuthVariables } from "../auth/middleware";
 import type { GameRepository } from "./repository";
 import { createGameSchema, updateGameSchema } from "./schemas";
 import { toGameResponse, toSharedGroupResponse } from "./serializers";

@@ -11,7 +11,7 @@ const API_URL = `http://localhost:${API_PORT}/api`;
 
 const isCI = !!process.env.CI;
 
-// Set by scripts/run.ts for the temporary Neon branch it creates
+// Set by scripts/run.ts for the temporary database it creates
 function requireEnv(name: string): string {
   const value = process.env[name];
   if (!value) {
@@ -21,6 +21,11 @@ function requireEnv(name: string): string {
 }
 
 const database = new URL(requireEnv("E2E_DATABASE_URL"));
+// Hosted Postgres (Neon) needs TLS; a local Docker one doesn't support it
+const databaseSsl = database.searchParams.get("sslmode") !== "disable";
+
+// Fresh for each run: they only need to match between the API and the web app
+const authProxySecret = randomBytes(32).toString("base64");
 
 const browserUse = {
   ...devices["Desktop Chrome"],
@@ -68,13 +73,15 @@ export default defineConfig({
       env: {
         PORT: String(API_PORT),
         ALLOWED_ORIGINS: WEB_URL,
-        NEON_AUTH_JWKS_URL: requireEnv("E2E_NEON_AUTH_JWKS_URL"),
+        AUTH_BASE_URL: WEB_URL,
+        AUTH_SECRET: randomBytes(32).toString("base64"),
+        AUTH_PROXY_SECRET: authProxySecret,
         POSTGRES_HOST: database.hostname,
         POSTGRES_PORT: database.port || "5432",
         POSTGRES_DB: database.pathname.slice(1),
         POSTGRES_USER: decodeURIComponent(database.username),
         POSTGRES_PASSWORD: decodeURIComponent(database.password),
-        POSTGRES_SSL: "true",
+        POSTGRES_SSL: String(databaseSsl),
       },
     },
     {
@@ -88,8 +95,7 @@ export default defineConfig({
       env: {
         PORT: String(WEB_PORT),
         VITE_API_URL: API_URL,
-        NEON_AUTH_BASE_URL: requireEnv("E2E_NEON_AUTH_BASE_URL"),
-        NEON_AUTH_COOKIE_SECRET: randomBytes(32).toString("base64"),
+        AUTH_PROXY_SECRET: authProxySecret,
       },
     },
   ],

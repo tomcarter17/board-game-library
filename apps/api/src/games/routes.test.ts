@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { AuthVariables } from "../auth";
+import type { AuthVariables } from "../auth/middleware";
 import type { GameRepository } from "./repository";
 import { createGameRoutes } from "./routes";
 import type { CreateGameInput, GameRow, UpdateGameInput } from "./types";

@@ -6,7 +6,8 @@
     "./client": "./src/client.ts",
     "./schemas": "./src/games/schemas.ts",
     "./profile-schemas": "./src/profiles/schemas.ts",
-    "./group-schemas": "./src/groups/schemas.ts"
+    "./group-schemas": "./src/groups/schemas.ts",
+    "./auth-proxy-headers": "./src/auth/proxy-headers.ts"
   },
   "scripts": {
     "db:generate": "bun --bun drizzle-kit generate",
@@ -20,6 +21,7 @@
   },
   "dependencies": {
     "@hono/zod-validator": "0.9.1",
+    "better-auth": "1.7.30",
     "drizzle-orm": "0.45.4",
     "hono": "catalog:",
     "jose": "6.3.1",

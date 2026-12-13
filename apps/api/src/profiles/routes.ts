@@ -1,7 +1,7 @@
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 
-import type { AuthVariables } from "../auth";
+import type { AuthVariables } from "../auth/middleware";
 import type { ProfileRepository } from "./repository";
 import { createProfileSchema, usernameAvailabilityQuerySchema } from "./schemas";
 import { toProfileResponse } from "./serializers";

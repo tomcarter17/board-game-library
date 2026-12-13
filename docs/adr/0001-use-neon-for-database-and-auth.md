@@ -1,6 +1,7 @@
 # 1. Use Neon for the database and authentication
 
-- **Status:** Accepted
+- **Status:** Accepted. The authentication part is superseded by
+  [ADR 2](0002-run-better-auth-in-the-api.md): auth now runs in the API with Better Auth.
 - **Date:** 2026-12-13 (written after the fact; Neon has been used since the initial commit on 2026-06-24, and Neon Auth since 2026-12-05)
 
 > This record was written after the decision was made. No reasoning was written down at the time, so

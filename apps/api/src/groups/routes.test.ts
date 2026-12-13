@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { AuthVariables } from "../auth";
+import type { AuthVariables } from "../auth/middleware";
 import type { GameRow } from "../games/types";
 import type { ProfileRepository } from "../profiles/repository";
 import { usernameRequired } from "../profiles/require-profile";

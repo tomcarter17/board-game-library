@@ -2,7 +2,7 @@ import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
 import * as z from "zod";
 
-import type { AuthVariables } from "../auth";
+import type { AuthVariables } from "../auth/middleware";
 import type { ProfileRepository } from "../profiles/repository";
 import { requireProfile } from "../profiles/require-profile";
 import { generateInviteToken, hashInviteToken } from "./invite-token";

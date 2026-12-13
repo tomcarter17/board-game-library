@@ -1,12 +1,14 @@
 import { sql } from "drizzle-orm";
 import { check, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
+import { users } from "../auth/models";
+
 export const profiles = pgTable(
   "profiles",
   {
-    // Neon Auth user ID (neon_auth.user.id). Not a foreign key, since that table is managed by
-    // Neon Auth
-    userId: text("user_id").primaryKey(),
+    userId: text("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
     // Stored as the user typed it; uniqueness ignores case (see the index below)
     username: text("username").notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
