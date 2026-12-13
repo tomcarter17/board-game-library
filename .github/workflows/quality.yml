@@ -12,9 +12,10 @@ jobs:
     runs-on: ubuntu-latest
 
     # A new push to a PR cancels its older run. Set per job, not for the whole workflow, because
-    # deploy.yml calls this workflow and must never have its checks cancelled
+    # deploy.yml calls this workflow and must never have its checks cancelled. The job name is
+    # written out because github.job is empty here, which would put both jobs in one group
     concurrency:
-      group: ${{ github.workflow }}-${{ github.job }}-${{ github.head_ref || github.ref }}
+      group: ${{ github.workflow }}-checks-${{ github.head_ref || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
     steps:
@@ -46,7 +47,7 @@ jobs:
     # A new push to a PR cancels its older run. Set per job, not for the whole workflow, because
     # deploy.yml calls this workflow and must never have its checks cancelled
     concurrency:
-      group: ${{ github.workflow }}-${{ github.job }}-${{ github.head_ref || github.ref }}
+      group: ${{ github.workflow }}-e2e-${{ github.head_ref || github.ref }}
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
     # Same image as the local database (apps/api/compose.yaml). Each run creates its own database
