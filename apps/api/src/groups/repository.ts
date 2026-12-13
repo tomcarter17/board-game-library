@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, getTableColumns, isNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, inArray, isNull, sql } from "drizzle-orm";
 
 import type { DrizzleDb } from "../db/db";
 import { games } from "../games/models";
@@ -11,6 +11,7 @@ import type {
   GroupInviteRow,
   GroupMemberRow,
   InvitePreviewRow,
+  LeaveGroupResult,
   MemberGroupRow,
   TransferOwnershipResult,
 } from "./types";
@@ -33,6 +34,9 @@ export interface GroupRepository {
     ownerId: string,
     newOwnerId: string,
   ): Promise<TransferOwnershipResult>;
+  // Removes the user from the group and unshares their games from it. The games stay in their
+  // library. An owner can only leave as the group's last member, which deletes the group
+  leaveGroup(groupId: string, userId: string): Promise<LeaveGroupResult>;
 
   // Managing invites isn't scoped to a user: callers must first check the user owns the group
   createInvite(groupId: string, createdBy: string, tokenHash: string): Promise<GroupInviteRow>;
@@ -219,6 +223,58 @@ export class DrizzleGroupRepository implements GroupRepository {
     });
   }
 
+  // One transaction, so a member's games are unshared together with their leaving, and a group is
+  // only deleted if its owner really is its last member
+  async leaveGroup(groupId: string, userId: string) {
+    return await this.db.transaction(async (tx): Promise<LeaveGroupResult> => {
+      // Locks the member's row, so ownership can't be handed to them while they leave
+      const [membership] = await tx
+        .select({ role: groupMembers.role })
+        .from(groupMembers)
+        .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)))
+        .for("update");
+
+      if (!membership) {
+        return "not-member";
+      }
+
+      if (membership.role === "owner") {
+        // Locks the group, so nobody can join between counting its members and deleting it.
+        // acceptInvite takes a share lock on the group before adding a member
+        await tx.select({ id: groups.id }).from(groups).where(eq(groups.id, groupId)).for("update");
+
+        const memberCount = await tx.$count(groupMembers, eq(groupMembers.groupId, groupId));
+
+        if (memberCount > 1) {
+          return "owner-with-members";
+        }
+
+        // Cascades to its memberships, invites and shared games list. Never touches games, so
+        // everyone's games stay in their own library
+        await tx.delete(groups).where(eq(groups.id, groupId));
+
+        return "deleted-group";
+      }
+
+      await tx
+        .delete(groupGames)
+        .where(
+          and(
+            eq(groupGames.groupId, groupId),
+            inArray(
+              groupGames.gameId,
+              tx.select({ id: games.id }).from(games).where(eq(games.userId, userId)),
+            ),
+          ),
+        );
+      await tx
+        .delete(groupMembers)
+        .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)));
+
+      return "left";
+    });
+  }
+
   async createInvite(groupId: string, createdBy: string, tokenHash: string) {
     const [invite] = await this.db
       .insert(groupInvites)
@@ -278,6 +334,24 @@ export class DrizzleGroupRepository implements GroupRepository {
 
   async acceptInvite(userId: string, tokenHash: string) {
     return await this.db.transaction(async (tx) => {
+      const [target] = await tx
+        .select({ groupId: groupInvites.groupId })
+        .from(groupInvites)
+        .where(eq(groupInvites.tokenHash, tokenHash));
+
+      if (!target) {
+        return undefined;
+      }
+
+      // Share-locks the group before the invite, in the same order as leaveGroup locks them, so a
+      // sole owner can't delete the group while someone joins it. If they deleted it first, the
+      // invite is gone too and the check below fails
+      await tx
+        .select({ id: groups.id })
+        .from(groups)
+        .where(eq(groups.id, target.groupId))
+        .for("share");
+
       // Locks the invite, so two people can't both use it. Someone waiting on the lock re-checks
       // the conditions once it's released, and finds the invite used
       const [found] = await validInvites(tx, tokenHash)

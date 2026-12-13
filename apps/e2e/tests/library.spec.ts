@@ -1,9 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { createGame } from "./helpers";
+import { expect, test } from "./user-pool";
 
-import { createGame, signUpNewUser } from "./helpers";
-
-test("adds a game to the library, and it's still there after a reload", async ({ page }) => {
-  await signUpNewUser(page);
+test("adds a game to the library, and it's still there after a reload", async ({ signedInAs }) => {
+  const { page } = await signedInAs("libraryAdder");
 
   await createGame(page, "Wingspan");
   await expect(page.getByRole("link", { name: "Wingspan" })).toBeVisible();
@@ -12,14 +11,12 @@ test("adds a game to the library, and it's still there after a reload", async ({
   await expect(page.getByRole("link", { name: "Wingspan" })).toBeVisible();
 });
 
-test("a user only sees their own games", async ({ browser }) => {
-  const alice = await browser.newPage();
-  await signUpNewUser(alice);
+test("a user only sees their own games", async ({ signedInAs }) => {
+  const { page: alice } = await signedInAs("libraryAlice");
   await createGame(alice, "Azul");
   await expect(alice.getByRole("link", { name: "Azul" })).toBeVisible();
 
-  const bob = await browser.newPage();
-  await signUpNewUser(bob);
+  const { page: bob } = await signedInAs("libraryBob");
   await expect(bob.getByText("0 games")).toBeVisible();
   await expect(bob.getByText("Azul")).toBeHidden();
 });

@@ -29,4 +29,13 @@ See BGL-21.
 
 ## Writing tests
 
-Every test creates its own users with `newUser()` or `signUpNewUser()` from `tests/helpers.ts`, so tests can run in parallel and in any order. Don't rely on data from another test.
+Tests run in parallel and in any order, so each test has its own users. Don't rely on data from another test.
+
+Neon Auth rate-limits sign-ups, and signing everyone up in parallel led to 429s. So most users come from a pool instead:
+
+- A `setup` project (`tests/user-pool.setup.ts`) signs up every user in `POOL_USERS` (`tests/user-pool.ts`) one at a time before the tests start. It saves each user's signed-in browser state to `playwright/.auth/`.
+- Tests import `test` and `expect` from `tests/user-pool.ts` and call `signedInAs("someKey")`. This gives a page that's already signed in, on the user's games page.
+- Give every test its own keys. Add new keys to `POOL_USERS`, and never use the same key in two tests.
+- A retried test signs up fresh users instead, because the pool users still hold whatever the failed attempt left behind.
+
+Only tests about signing up itself should sign up for real, with `newUser()`, `signUp()` or `signUpNewUser()` from `tests/helpers.ts`. If a sign-up gets a 429 anyway, `signUp()` waits 10 seconds and tries again, up to 3 attempts.

@@ -109,6 +109,37 @@ export function useTransferOwnership(groupId: string) {
   });
 }
 
+// The signed-in user leaves the group, and their games are unshared from it. If they're its owner
+// and last member, the group is deleted. An owner with other members must transfer ownership first
+export async function leaveGroup(groupId: string) {
+  await parseResponse(group().membership.$delete({ param: { groupId } }));
+}
+
+// onLeft should navigate away from the group's page. Its data is only dropped after that: dropping
+// it while the page still shows it would refetch it and get a 404
+export function useLeaveGroup(groupId: string, onLeft: () => Promise<void>) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async () => {
+      await leaveGroup(groupId);
+      // Neither is shown on the group's page. Dropped rather than invalidated, because the pages
+      // that show them load them with staleTime "static", which would ignore invalidation
+      queryClient.removeQueries({ queryKey: QUERY_KEYS.GROUPS });
+      queryClient.removeQueries({ queryKey: QUERY_KEYS.GAME_SHARED_GROUPS });
+      await onLeft();
+      for (const key of [
+        QUERY_KEYS.GROUP_DETAIL,
+        QUERY_KEYS.GROUP_MEMBERS,
+        QUERY_KEYS.GROUP_GAMES,
+        QUERY_KEYS.GROUP_INVITES,
+      ]) {
+        queryClient.removeQueries({ queryKey: [...key, groupId] });
+      }
+    },
+  });
+}
+
 // Pending invites to a group, newest first. Only its owner can see them
 export async function getGroupInvites(groupId: string) {
   return await parseResponse(group().invites.$get({ param: { groupId } }));

@@ -1,4 +1,4 @@
-import { Heading, Stack, Text } from "@chakra-ui/react";
+import { HStack, Heading, Stack, Text } from "@chakra-ui/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
@@ -12,11 +12,13 @@ import {
   getGroupMembersQuery,
   getInviteUrl,
   useCreateInvite,
+  useLeaveGroup,
   useRevokeInvite,
   useTransferOwnership,
 } from "@/features/groups/api";
 import GroupLibrary from "@/features/groups/components/group-library";
 import InviteModal from "@/features/groups/components/invite-modal";
+import LeaveGroupModal from "@/features/groups/components/leave-group-modal";
 import MemberList from "@/features/groups/components/member-list";
 import PendingInviteList from "@/features/groups/components/pending-invite-list";
 import TransferOwnershipModal from "@/features/groups/components/transfer-ownership-modal";
@@ -50,6 +52,35 @@ function OwnerInviteModal({ groupId, groupName }: { groupId: string; groupName: 
       isOpen={isOpen}
       onChangeOpen={({ open }) => setIsOpen(open)}
       onCreateLink={onCreateLink}
+    />
+  );
+}
+
+function LeaveGroup({
+  groupId,
+  groupName,
+  isOwner,
+  isLastMember,
+}: {
+  groupId: string;
+  groupName: string;
+  isOwner: boolean;
+  isLastMember: boolean;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const navigate = Route.useNavigate();
+  const { mutateAsync: leaveGroup } = useLeaveGroup(groupId, () =>
+    navigate({ to: "/groups", replace: true }),
+  );
+
+  return (
+    <LeaveGroupModal
+      groupName={groupName}
+      isOwner={isOwner}
+      isLastMember={isLastMember}
+      isOpen={isOpen}
+      onChangeOpen={({ open }) => setIsOpen(open)}
+      onConfirm={leaveGroup}
     />
   );
 }
@@ -146,7 +177,17 @@ function GroupDetailPage() {
       breadcrumbs={breadcrumbs}
       title={group.name}
       description={pluralize(members.length, "member")}
-      actions={isOwner && <OwnerInviteModal groupId={groupId} groupName={group.name} />}
+      actions={
+        <HStack gap={3}>
+          <LeaveGroup
+            groupId={groupId}
+            groupName={group.name}
+            isOwner={isOwner}
+            isLastMember={members.length === 1}
+          />
+          {isOwner && <OwnerInviteModal groupId={groupId} groupName={group.name} />}
+        </HStack>
+      }
     >
       <Stack as="section" gap={4} aria-labelledby="group-library-heading">
         <Stack gap={1}>

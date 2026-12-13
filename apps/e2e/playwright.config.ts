@@ -22,6 +22,12 @@ function requireEnv(name: string): string {
 
 const database = new URL(requireEnv("E2E_DATABASE_URL"));
 
+const browserUse = {
+  ...devices["Desktop Chrome"],
+  // In CI, use the Google Chrome preinstalled on the GitHub runner, as the web app's unit tests do
+  ...(isCI ? { channel: "chrome" } : {}),
+};
+
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
@@ -40,12 +46,15 @@ export default defineConfig({
   },
   projects: [
     {
+      // Signs up the users tests share out between them (tests/user-pool.ts)
+      name: "setup",
+      testMatch: /\.setup\.ts$/,
+      use: browserUse,
+    },
+    {
       name: "chromium",
-      use: {
-        ...devices["Desktop Chrome"],
-        // In CI, use the Google Chrome preinstalled on the GitHub runner, as the web app's unit tests do
-        ...(isCI ? { channel: "chrome" } : {}),
-      },
+      dependencies: ["setup"],
+      use: browserUse,
     },
   ],
   webServer: [

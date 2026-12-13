@@ -25,6 +25,10 @@ export const newOwnerNotMember = {
   error: "The new owner must be another member of the group",
   code: "NEW_OWNER_NOT_MEMBER",
 } as const;
+export const ownerMustTransfer = {
+  error: "Make another member the owner before leaving the group",
+  code: "OWNER_MUST_TRANSFER",
+} as const;
 
 // Expects requireAuth to have run. Groups show members to each other by username, so every route
 // also requires the user to have chosen one
@@ -130,6 +134,21 @@ export function createGroupRoutes(
           return c.json(toGroupResponse(group));
         },
       )
+      // The signed-in user leaves the group. If they're its owner and last member, the group is
+      // deleted too. An owner with other members must transfer ownership first
+      .delete("/:groupId/membership", groupIdParam, async (c) => {
+        const result = await groupRepository.leaveGroup(c.req.valid("param").groupId, c.var.userId);
+
+        // Same 404 as GET /:groupId, so non-members can't tell the group exists
+        if (result === "not-member") {
+          return c.json(notFound, 404);
+        }
+        if (result === "owner-with-members") {
+          return c.json(ownerMustTransfer, 409);
+        }
+
+        return c.body(null, 204);
+      })
       .get("/:groupId/invites", groupIdParam, async (c) => {
         const { groupId } = c.req.valid("param");
         const access = await getOwnerAccess(c.var.userId, groupId);
