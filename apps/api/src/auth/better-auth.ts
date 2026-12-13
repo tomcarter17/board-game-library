@@ -2,8 +2,8 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
 import type { DrizzleDb } from "../db/db";
+import { PROXY_CLIENT_IP_HEADER } from "../proxy/headers";
 import { accounts, rateLimits, sessions, users, verifications } from "./models";
-import { AUTH_CLIENT_IP_HEADER } from "./proxy-headers";
 
 export interface AuthOptions {
   baseUrl: string;
@@ -21,7 +21,7 @@ export function createAuth(db: DrizzleDb, options: AuthOptions) {
     basePath: "/api/auth",
     secret: options.secret,
     // The Origin header comes from the browser, passed on by the proxy. Better Auth checks it on
-    // requests that change state, against the same origins CORS allows
+    // requests that change state, against ALLOWED_ORIGINS
     trustedOrigins: options.trustedOrigins,
     database: drizzleAdapter(db, {
       provider: "pg",
@@ -40,8 +40,8 @@ export function createAuth(db: DrizzleDb, options: AuthOptions) {
     // per 10 seconds per IP, which local end-to-end runs would hit
     rateLimit: { storage: "database", modelName: "rateLimits" },
     advanced: {
-      // Set by the web app, which the API only accepts requests from (AUTH_PROXY_SECRET)
-      ipAddress: { ipAddressHeaders: [AUTH_CLIENT_IP_HEADER] },
+      // Set by the web app, which the API only accepts requests from (PROXY_SECRET)
+      ipAddress: { ipAddressHeaders: [PROXY_CLIENT_IP_HEADER] },
       // UUIDs, like the IDs of users moved from Neon Auth. The columns are text, so the database
       // doesn't generate them
       database: { generateId: () => crypto.randomUUID() },

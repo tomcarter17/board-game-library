@@ -76,3 +76,6 @@ session lookup costs little. Keeping the JWTs would also mean keeping all the to
   accepting session tokens as Bearer tokens from it.
 - `AUTH_PROXY_SECRET` and its header (`x-auth-proxy-secret`) now guard every API route, not just
   auth. They keep their names to avoid changing the deployed secrets.
+  - **Update:** they've since been renamed `PROXY_SECRET` and `x-proxy-secret` (the client IP
+    header `x-proxy-client-ip`), and moved to `apps/api/src/proxy/`. `VITE_API_URL` is now
+    `API_URL`, since only server code reads it.

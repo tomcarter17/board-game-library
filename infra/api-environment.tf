@@ -20,7 +20,7 @@ locals {
     POSTGRES_SSL = "true"
     # The web app's custom domain and its preview deployments. Requests that change state must come
     # from one of these (CSRF protection). Browsers can't call the API directly (it requires
-    # AUTH_PROXY_SECRET), so a pattern is fine here
+    # PROXY_SECRET), so a pattern is fine here
     ALLOWED_ORIGINS = join(",", [
       "https://${local.web_domain}",
       local.web_preview_origin_pattern,

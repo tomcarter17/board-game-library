@@ -1,11 +1,7 @@
-import {
-  AUTH_CLIENT_IP_HEADER,
-  AUTH_PROXY_SECRET_HEADER,
-} from "@board-game-library/api/auth-proxy-headers";
+import { PROXY_CLIENT_IP_HEADER, PROXY_SECRET_HEADER } from "@board-game-library/api/proxy-headers";
 import { createServerOnlyFn } from "@tanstack/react-start";
 import { getRequest, getRequestIP } from "@tanstack/react-start/server";
 
-import { getApiUrl } from "./api-url";
 import { getServerEnv } from "./server-env";
 
 // The browser never calls the API directly. It calls this app's /api, which forwards here
@@ -42,10 +38,10 @@ export const toApiHeaders = createServerOnlyFn((source: Headers): Headers => {
     if (value) headers.set(name, value);
   }
 
-  headers.set(AUTH_PROXY_SECRET_HEADER, getServerEnv().AUTH_PROXY_SECRET);
+  headers.set(PROXY_SECRET_HEADER, getServerEnv().PROXY_SECRET);
   // On Vercel, X-Forwarded-For is set by Vercel's own proxy, so the browser can't fake it
   const ip = getRequestIP({ xForwardedFor: true });
-  if (ip) headers.set(AUTH_CLIENT_IP_HEADER, ip);
+  if (ip) headers.set(PROXY_CLIENT_IP_HEADER, ip);
 
   return headers;
 });
@@ -65,7 +61,7 @@ export const getServerApiHeaders = createServerOnlyFn((): Record<string, string>
 
 // Forwards a browser request for /api/<path> to the API
 export const proxyApiRequest = createServerOnlyFn(async (request: Request, path: string) => {
-  const base = `${getApiUrl()}/`;
+  const base = `${getServerEnv().API_URL}/`;
   const target = new URL(path + new URL(request.url).search, base);
 
   // A path with `..` in it could otherwise reach other routes on the API's host with the proxy secret

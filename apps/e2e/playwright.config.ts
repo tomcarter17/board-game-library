@@ -25,7 +25,7 @@ const database = new URL(requireEnv("E2E_DATABASE_URL"));
 const databaseSsl = database.searchParams.get("sslmode") !== "disable";
 
 // Fresh for each run: they only need to match between the API and the web app
-const authProxySecret = randomBytes(32).toString("base64");
+const proxySecret = randomBytes(32).toString("base64");
 
 const browserUse = {
   ...devices["Desktop Chrome"],
@@ -71,7 +71,7 @@ export default defineConfig({
         ALLOWED_ORIGINS: WEB_URL,
         AUTH_BASE_URL: WEB_URL,
         AUTH_SECRET: randomBytes(32).toString("base64"),
-        AUTH_PROXY_SECRET: authProxySecret,
+        PROXY_SECRET: proxySecret,
         POSTGRES_HOST: database.hostname,
         POSTGRES_PORT: database.port || "5432",
         POSTGRES_DB: database.pathname.slice(1),
@@ -90,8 +90,8 @@ export default defineConfig({
       timeout: 180_000,
       env: {
         PORT: String(WEB_PORT),
-        VITE_API_URL: API_URL,
-        AUTH_PROXY_SECRET: authProxySecret,
+        API_URL,
+        PROXY_SECRET: proxySecret,
       },
     },
   ],

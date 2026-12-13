@@ -1,5 +1,5 @@
 # Shortcuts for common tasks. Run `make` (or `make help`) to list them.
-# Extra arguments can be passed through with ARGS, e.g. `make tf-plan ARGS="-target=neon_project.main"`
+# Extra arguments can be passed through with ARGS, e.g. `make tf-plan ARGS="-target=neon_project.app"`
 
 .DEFAULT_GOAL := help
 
