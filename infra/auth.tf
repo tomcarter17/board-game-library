@@ -13,6 +13,6 @@ resource "vercel_project_environment_variable" "api_auth_secret" {
   # Write-only: set once on create. Rotating it signs everyone out: run
   # `terraform apply -replace=vercel_project_environment_variable.api_auth_secret`
   value_wo  = ephemeral.random_password.auth_secret.result
-  target    = local.api_env_targets
+  target    = ["production"]
   sensitive = true
 }

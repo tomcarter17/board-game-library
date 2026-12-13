@@ -8,7 +8,6 @@ import { accounts, rateLimits, sessions, users, verifications } from "./models";
 export interface AuthOptions {
   baseUrl: string;
   secret: string;
-  trustedOrigins: string[];
 }
 
 // Email and password sign-in, with sessions in a cookie on the web app's domain. The web app passes
@@ -16,13 +15,12 @@ export interface AuthOptions {
 export function createAuth(db: DrizzleDb, options: AuthOptions) {
   return betterAuth({
     appName: "Board game library",
+    // The web app's origin. It's also the only origin Better Auth trusts: on requests that change
+    // state it checks the browser's Origin header, which the proxy passes on, against it
     baseURL: options.baseUrl,
     // The same path the web app's proxy serves, so URLs Better Auth builds work through it
     basePath: "/api/auth",
     secret: options.secret,
-    // The Origin header comes from the browser, passed on by the proxy. Better Auth checks it on
-    // requests that change state, against ALLOWED_ORIGINS
-    trustedOrigins: options.trustedOrigins,
     database: drizzleAdapter(db, {
       provider: "pg",
       schema: { users, sessions, accounts, verifications, rateLimits },

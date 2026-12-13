@@ -11,7 +11,7 @@ resource "vercel_project_environment_variable" "api_proxy_secret" {
   project_id = vercel_project.api.id
   key        = "PROXY_SECRET"
   value      = random_password.proxy_secret.result
-  target     = local.api_env_targets
+  target     = ["production"]
   sensitive  = true
 }
 
@@ -19,6 +19,6 @@ resource "vercel_project_environment_variable" "web_proxy_secret" {
   project_id = vercel_project.web.id
   key        = "PROXY_SECRET"
   value      = random_password.proxy_secret.result
-  target     = local.web_env_targets
+  target     = ["production"]
   sensitive  = true
 }

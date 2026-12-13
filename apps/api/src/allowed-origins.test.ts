@@ -1,39 +1,18 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 
-import { createOriginMatcher, requireAllowedOrigin } from "./allowed-origins";
-
-const matches = createOriginMatcher(["https://games.example.com", "http://localhost:3000"]);
-
-describe("createOriginMatcher", () => {
-  it.each(["https://games.example.com", "http://localhost:3000"])("allows %s", (origin) => {
-    expect(matches(origin)).toBe(true);
-  });
-
-  it.each([
-    // Wrong scheme, extra subdomain, port or suffix
-    "http://games.example.com",
-    "https://evil.games.example.com",
-    "https://games.example.com:8443",
-    "https://games.example.com.evil.com",
-    "https://games-example.com",
-    "http://localhost:3001",
-    "",
-  ])("rejects %j", (origin) => {
-    expect(matches(origin)).toBe(false);
-  });
-});
+import { requireAllowedOrigin } from "./allowed-origins";
 
 describe("requireAllowedOrigin", () => {
   const app = new Hono()
-    .use(requireAllowedOrigin(createOriginMatcher(["https://games.example.com"])))
+    .use(requireAllowedOrigin("https://games.example.com"))
     .all("/games", (c) => c.text("ok"));
 
   const request = (method: string, origin?: string) =>
     app.request("/games", { method, headers: origin ? { Origin: origin } : {} });
 
   it.each(["POST", "PUT", "PATCH", "DELETE"])(
-    "lets through %s from an allowed origin",
+    "lets through %s from the web app's origin",
     async (method) => {
       expect((await request(method, "https://games.example.com")).status).toBe(200);
     },
@@ -44,6 +23,18 @@ describe("requireAllowedOrigin", () => {
 
     expect(response.status).toBe(403);
     expect(await response.json()).toEqual({ error: "Forbidden" });
+  });
+
+  it.each([
+    // Wrong scheme, extra subdomain, port or suffix
+    "http://games.example.com",
+    "https://evil.games.example.com",
+    "https://games.example.com:8443",
+    "https://games.example.com.evil.com",
+    "https://games-example.com",
+    "",
+  ])("rejects a state-changing request from %j", async (origin) => {
+    expect((await request("POST", origin)).status).toBe(403);
   });
 
   it("rejects a state-changing request without an Origin", async () => {

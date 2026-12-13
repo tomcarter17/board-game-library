@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { logger } from "hono/logger";
 
-import { createOriginMatcher, requireAllowedOrigin } from "./allowed-origins";
+import { requireAllowedOrigin } from "./allowed-origins";
 import { createAuth } from "./auth/better-auth";
 import { createSessionLookup, requireSession } from "./auth/middleware";
 import { db } from "./db/db";
@@ -21,9 +21,8 @@ const profileRepository = new DrizzleProfileRepository(db);
 const groupRepository = new DrizzleGroupRepository(db);
 
 const auth = createAuth(db, {
-  baseUrl: env.AUTH_BASE_URL,
+  baseUrl: env.WEB_ORIGIN,
   secret: env.AUTH_SECRET,
-  trustedOrigins: env.ALLOWED_ORIGINS,
 });
 
 const app = new Hono().basePath("/api");
@@ -42,7 +41,7 @@ app.on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw));
 
 // Typed without the /api prefix so clients use the same base URL as before (…/api)
 const routes = new Hono()
-  .use(requireAllowedOrigin(createOriginMatcher(env.ALLOWED_ORIGINS)))
+  .use(requireAllowedOrigin(env.WEB_ORIGIN))
   .use(requireSession(createSessionLookup(auth)))
   .route("/games", createGameRoutes(gameRepository))
   .route("/groups", createGroupRoutes(groupRepository, profileRepository))
