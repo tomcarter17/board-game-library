@@ -3,6 +3,7 @@ import { asc, count, eq, inArray } from "drizzle-orm";
 import { users } from "../auth/models";
 import type { DrizzleDb } from "../db/db";
 import { groupMembers, groups } from "../groups/models";
+import { deleteGroupRows } from "../groups/repository";
 import type { DeleteAccountResult } from "./types";
 
 export interface AccountRepository {
@@ -59,9 +60,8 @@ export class DrizzleAccountRepository implements AccountRepository {
           };
         }
 
-        // They're the only member of each. Cascades to the groups' memberships, invites and
-        // shared games lists, as when the last member leaves a group
-        await tx.delete(groups).where(inArray(groups.id, ownedIds));
+        // They're the only member of each, so delete them as when the last member leaves a group
+        await deleteGroupRows(tx, ownedIds);
       }
 
       // Cascades to their sessions and sign-in details (so they're signed out everywhere and

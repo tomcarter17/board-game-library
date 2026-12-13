@@ -1,6 +1,6 @@
 import { and, asc, desc, eq, getTableColumns, inArray, isNull, sql } from "drizzle-orm";
 
-import type { DrizzleDb } from "../db/db";
+import type { DrizzleDb, DrizzleTransaction } from "../db/db";
 import { games } from "../games/models";
 import { profiles } from "../profiles/models";
 import { groupGames, groupInvites, groupMembers, groups } from "./models";
@@ -58,13 +58,12 @@ export interface GroupRepository {
 
 // Accepts the database or a transaction
 type Executor = Pick<DrizzleDb, "select">;
-type Transaction = Parameters<Parameters<DrizzleDb["transaction"]>[0]>[0];
 
-// Cascades to the group's memberships, invites and shared games list. Never touches games, so
-// everyone's games stay in their own library. Callers must hold a lock on the group's row or its
-// owner's membership, so nothing changes underneath them
-async function deleteGroupRow(tx: Transaction, groupId: string) {
-  await tx.delete(groups).where(eq(groups.id, groupId));
+// Deletes groups, cascading to their memberships, invites and shared games lists. Never touches
+// games, so everyone's games stay in their own library. Callers must hold a lock on each group's row
+// or its owner's membership, so nothing changes underneath them
+export async function deleteGroupRows(tx: DrizzleTransaction, groupIds: string[]) {
+  await tx.delete(groups).where(inArray(groups.id, groupIds));
 }
 
 function validInvites(executor: Executor, tokenHash: string) {
@@ -261,7 +260,7 @@ export class DrizzleGroupRepository implements GroupRepository {
           return "owner-with-members";
         }
 
-        await deleteGroupRow(tx, groupId);
+        await deleteGroupRows(tx, [groupId]);
 
         return "deleted-group";
       }
@@ -308,7 +307,7 @@ export class DrizzleGroupRepository implements GroupRepository {
 
       // Deleting the group's row waits for anyone joining, who holds a share lock on it
       // (acceptInvite), and their invite is gone once it's deleted
-      await deleteGroupRow(tx, groupId);
+      await deleteGroupRows(tx, [groupId]);
 
       return "deleted";
     });
