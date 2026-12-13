@@ -34,8 +34,8 @@ The API checks the **Better Auth session** on every request (`requireSession` in
   `AUTH_PROXY_SECRET`, which the web app adds (`requireProxy`). The browser never calls the API
   directly, so the API has no CORS.
 - **CSRF:** requests that change state must carry an `Origin` from `ALLOWED_ORIGINS`
-  (`requireAllowedOrigin` in `apps/api/src/allowed-origins.ts`). The proxy passes on the browser's
-  `Origin`. SSR loaders send the web app's own origin when the browser didn't send one: loaders run
+  (`requireAllowedOrigin` in `apps/api/src/allowed-origins.ts`). Since previews were turned off,
+  that's just the web app's origin, `WEB_ORIGIN`. The proxy passes on the browser's `Origin`. SSR loaders send the web app's own origin when the browser didn't send one: loaders run
   on page navigations, which anyone can trigger, so **loaders must never change state**.
 - **Removed:** the `jwt` plugin, the `jwks` table (migration 0008), the `jose` dependency, the
   browser token cache and the `/token` calls. `AUTH_SECRET` still signs session cookies.

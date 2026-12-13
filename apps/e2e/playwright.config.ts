@@ -68,8 +68,7 @@ export default defineConfig({
       reuseExistingServer: false,
       env: {
         PORT: String(API_PORT),
-        ALLOWED_ORIGINS: WEB_URL,
-        AUTH_BASE_URL: WEB_URL,
+        WEB_ORIGIN: WEB_URL,
         AUTH_SECRET: randomBytes(32).toString("base64"),
         PROXY_SECRET: proxySecret,
         POSTGRES_HOST: database.hostname,

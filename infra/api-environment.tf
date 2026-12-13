@@ -1,7 +1,4 @@
 locals {
-  # Targets for the API's runtime config. There are no preview deployments (apps/api/vercel.json)
-  api_env_targets = ["production"]
-
   api_env = {
     # Serverless functions open many short-lived connections, so use Neon's pooled (pgbouncer) host
     POSTGRES_HOST = neon_project.app.database_host_pooler
@@ -10,10 +7,9 @@ locals {
     POSTGRES_USER = neon_role.app.name
     # Neon only accepts TLS connections
     POSTGRES_SSL = "true"
-    # The web app's custom domain. Requests that change state must come from it (CSRF protection)
-    ALLOWED_ORIGINS = "https://${local.web_domain}"
-    # Where browsers reach auth (through the web app's proxy)
-    AUTH_BASE_URL = "https://${local.web_domain}"
+    # The web app's custom domain. Browsers reach the API, auth included, through its proxy, and
+    # requests that change state must come from it (CSRF protection)
+    WEB_ORIGIN = "https://${local.web_domain}"
   }
 }
 
@@ -23,7 +19,7 @@ resource "vercel_project_environment_variable" "api" {
   project_id = vercel_project.api.id
   key        = each.key
   value      = each.value
-  target     = local.api_env_targets
+  target     = ["production"]
   sensitive  = false
 }
 
@@ -40,6 +36,6 @@ resource "vercel_project_environment_variable" "api_postgres_password" {
   # Write-only: Terraform can't detect drift or a rotated password. After rotating it in Neon,
   # run `terraform apply -replace=vercel_project_environment_variable.api_postgres_password`
   value_wo  = ephemeral.neon_role.app.password
-  target    = local.api_env_targets
+  target    = ["production"]
   sensitive = true
 }

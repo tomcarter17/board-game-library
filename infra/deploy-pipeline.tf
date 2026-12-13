@@ -1,10 +1,10 @@
 # Production deploys of the API and the web app run from GitHub Actions (.github/workflows/deploy.yml):
 # the API first, so database migrations are applied before new code goes live, then the web app.
-# Vercel's own Git deploys are turned off for every branch in apps/api/vercel.json and
-# apps/web/vercel.json, so there are no preview deployments.
+# The Vercel projects aren't connected to the GitHub repository, so Vercel never deploys on its own
+# and there are no preview deployments.
 
 locals {
-  github_repo_name = split("/", local.github_repo)[1]
+  github_repo_name = "board-game-library"
 
   # The provider has no default team set, so vercel_project.*.team_id is null. Team ID from
   # Vercel dashboard → Team Settings → General → "Team ID" (not a secret).

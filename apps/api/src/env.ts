@@ -3,16 +3,10 @@ import * as z from "zod";
 import { dbEnvSchema, parseEnv } from "./db/env";
 
 const envSchema = dbEnvSchema.extend({
-  // Comma-separated origins of the web app's pages. Requests that change state must come from one
-  // (allowed-origins.ts, and Better Auth's own check)
-  ALLOWED_ORIGINS: z
-    .string()
-    .default("http://localhost:3000")
-    .transform((value) => value.split(",").map((origin) => origin.trim()))
-    .pipe(z.array(z.string().regex(/^https?:\/\/[a-z0-9.:-]+$/, "Expected an origin")).min(1)),
-  // The web app's origin. Browsers reach /api/auth through the web app's proxy, so this is where
-  // auth lives as far as they're concerned
-  AUTH_BASE_URL: z.url().transform((url) => new URL(url).origin),
+  // The web app's origin. Browsers reach the API, auth included, through the web app's proxy, so
+  // this is where auth lives as far as they're concerned. Requests that change state must come
+  // from it (allowed-origins.ts, and Better Auth's own check)
+  WEB_ORIGIN: z.url().transform((url) => new URL(url).origin),
   // Signs session cookies. Changing it signs everyone out
   AUTH_SECRET: z.string().min(32),
   // Shared with the web app. Only requests carrying it are answered, so the client IP the web app
