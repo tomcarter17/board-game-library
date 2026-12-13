@@ -5,7 +5,8 @@ import { useColorScheme } from "react-native";
 import { AnimatedSplashOverlay } from "@/components/animated-icon";
 import AppTabs from "@/components/app-tabs";
 
-SplashScreen.preventAutoHideAsync();
+// Keep the splash screen up until AnimatedSplashOverlay hides it
+void SplashScreen.preventAutoHideAsync();
 
 export default function TabLayout() {
   const colorScheme = useColorScheme();

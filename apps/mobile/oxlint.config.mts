@@ -4,5 +4,8 @@ import baseConfig from "../../oxlint.config.ts";
 
 export default defineConfig({
   extends: [baseConfig],
-  plugins: ["react", "react-perf"],
+  plugins: ["react"],
+  rules: {
+    "react/rules-of-hooks": "error",
+  },
 });

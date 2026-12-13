@@ -1,3 +1,5 @@
+// Fails the build if this module is ever imported into the browser bundle
+import "@tanstack/react-start/server-only";
 import { PROXY_CLIENT_IP_HEADER, PROXY_SECRET_HEADER } from "@board-game-library/api/proxy-headers";
 import { createServerOnlyFn } from "@tanstack/react-start";
 import { getRequest, getRequestIP } from "@tanstack/react-start/server";
