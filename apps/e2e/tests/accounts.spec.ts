@@ -92,6 +92,7 @@ test("a user deletes their account, once they've handed over groups with other m
   await page.getByRole("button", { name: "Delete account" }).click();
   await dialog.getByRole("button", { name: "Delete account" }).click();
   await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible();
+  await expect(page.getByText("Your account has been deleted.")).toBeVisible();
   expect((await stolen.get("/api/games")).status()).toBe(401);
   await stolen.dispose();
 

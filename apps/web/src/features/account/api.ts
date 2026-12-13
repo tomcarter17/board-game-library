@@ -101,7 +101,11 @@ export function useDeleteAccount() {
       if (groupsToHandOver.length === 0) {
         await getAuthClient().signOut();
         queryClient.clear();
-        await router.navigate({ to: "/auth/sign-in" });
+        await router.navigate({
+          to: "/auth/sign-in",
+          search: { accountDeleted: true },
+          replace: true,
+        });
       }
 
       return groupsToHandOver;
