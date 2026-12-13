@@ -9,7 +9,7 @@ import type { CreateProfileResult, ProfileRow } from "../profiles/types";
 import { createInviteRoutes, inviteInvalid } from "./invite-routes";
 import { hashInviteToken } from "./invite-token";
 import type { GroupRepository } from "./repository";
-import { createGroupRoutes, newOwnerNotMember, ownerRequired } from "./routes";
+import { createGroupRoutes, newOwnerNotMember, ownerMustTransfer, ownerRequired } from "./routes";
 import { GROUP_NAME_MAX_LENGTH } from "./schemas";
 import type {
   CreateGroupInput,
@@ -112,11 +112,34 @@ class InMemoryGroupRepository implements GroupRepository {
     this.members.push({ groupId, userId, role: "member", joinedAt: new Date() });
   }
 
-  // Stands in for leaving a group or being removed (BGL-12, BGL-15) until there are routes for them
-  removeMember(groupId: string, userId: string) {
-    this.members = this.members.filter(
-      (member) => member.groupId !== groupId || member.userId !== userId,
+  async leaveGroup(groupId: string, userId: string) {
+    const membership = this.members.find(
+      (member) => member.groupId === groupId && member.userId === userId,
     );
+
+    if (!membership) return "not-member" as const;
+
+    if (membership.role === "owner") {
+      if (this.members.some((member) => member.groupId === groupId && member !== membership)) {
+        return "owner-with-members" as const;
+      }
+
+      // Stands in for the cascade from groups
+      this.groups = this.groups.filter((group) => group.id !== groupId);
+      this.members = this.members.filter((member) => member.groupId !== groupId);
+      this.invites = this.invites.filter((invite) => invite.groupId !== groupId);
+      this.shares = this.shares.filter((share) => share.groupId !== groupId);
+      return "deleted-group" as const;
+    }
+
+    const ownGameIds = new Set(
+      this.games.filter((game) => game.userId === userId).map((game) => game.id),
+    );
+    this.shares = this.shares.filter(
+      (share) => share.groupId !== groupId || !ownGameIds.has(share.gameId),
+    );
+    this.members = this.members.filter((member) => member !== membership);
+    return "left" as const;
   }
 
   async transferOwnership(groupId: string, ownerId: string, newOwnerId: string) {
@@ -270,6 +293,9 @@ const preview = (userId: string, token: string) =>
 
 const transferOwnership = (userId: string, groupId: string, newOwnerId: string) =>
   as(userId, `/groups/${groupId}/owner`, { method: "PUT", body: { userId: newOwnerId } });
+
+const leave = (userId: string, groupId: string) =>
+  as(userId, `/groups/${groupId}/membership`, { method: "DELETE" });
 
 const roles = (groupId: string) =>
   Object.fromEntries(
@@ -489,7 +515,8 @@ describe("group routes", () => {
       const group = await createGroup("alice", "Friday night");
       groupRepository.addMember(group.id, "bob");
       groupRepository.shareGame(group.id, "bob", "Catan");
-      groupRepository.removeMember(group.id, "bob");
+      // Leaving also unshares their games; drop only the membership to check the library's own filter
+      groupRepository.members = groupRepository.members.filter((member) => member.userId !== "bob");
 
       expect(await library("alice", group.id)).toEqual([]);
     });
@@ -616,6 +643,114 @@ describe("group routes", () => {
       const usedRow = groupRepository.invites.find((invite) => invite.id === used.id);
       expect(usedRow).toMatchObject({ usedBy: "bob", revokedAt: null });
       expect((await preview("erin", elsewhere.token)).status).toBe(200);
+    });
+  });
+
+  describe("leaving", () => {
+    it("lets a member leave, so they can no longer see the group", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.addMember(group.id, "bob");
+
+      const response = await leave("bob", group.id);
+
+      expect(response.status).toBe(204);
+      expect(roles(group.id)).toEqual({ alice: "owner" });
+      expect((await as("bob", `/groups/${group.id}`)).status).toBe(404);
+      expect((await as("bob", `/groups/${group.id}/games`)).status).toBe(404);
+      expect(await (await as("bob", "/groups")).json()).toEqual([]);
+    });
+
+    it("unshares the member's games from that group only, and keeps them in their library", async () => {
+      const group = await createGroup("alice", "Friday night");
+      const other = await createGroup("alice", "Work");
+      groupRepository.addMember(group.id, "bob");
+      groupRepository.addMember(other.id, "bob");
+      const catan = groupRepository.shareGame(group.id, "bob", "Catan");
+      groupRepository.shares.push({ groupId: other.id, gameId: catan.id, sharedAt: new Date() });
+      groupRepository.shareGame(group.id, "alice", "Azul");
+
+      await leave("bob", group.id);
+
+      expect(groupRepository.shares).toEqual([
+        expect.objectContaining({ groupId: other.id, gameId: catan.id }),
+        expect.objectContaining({ groupId: group.id }),
+      ]);
+      expect(groupRepository.games.map((game) => game.name)).toEqual(["Catan", "Azul"]);
+      const library = (await (await as("alice", `/groups/${group.id}/games`)).json()) as {
+        name: string;
+      }[];
+      expect(library.map((game) => game.name)).toEqual(["Azul"]);
+    });
+
+    it("doesn't let the owner leave while the group has other members", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.addMember(group.id, "bob");
+      groupRepository.shareGame(group.id, "alice", "Catan");
+
+      const response = await leave("alice", group.id);
+
+      expect(response.status).toBe(409);
+      expect(await response.json()).toEqual(ownerMustTransfer);
+      expect(roles(group.id)).toEqual({ alice: "owner", bob: "member" });
+      expect(groupRepository.shares).toHaveLength(1);
+    });
+
+    it("lets the owner leave once they've handed the group over", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.addMember(group.id, "bob");
+      await transferOwnership("alice", group.id, "bob");
+
+      expect((await leave("alice", group.id)).status).toBe(204);
+      expect(roles(group.id)).toEqual({ bob: "owner" });
+    });
+
+    it("deletes the group when its owner leaves as the last member, keeping their games", async () => {
+      const group = await createGroup("alice", "Friday night");
+      const other = await createGroup("alice", "Work");
+      groupRepository.shareGame(group.id, "alice", "Catan");
+      const invite = await createInvite("alice", group.id);
+
+      const response = await leave("alice", group.id);
+
+      expect(response.status).toBe(204);
+      expect(groupRepository.groups.map((row) => row.id)).toEqual([other.id]);
+      expect(roles(group.id)).toEqual({});
+      expect(groupRepository.shares).toEqual([]);
+      expect(groupRepository.games.map((game) => game.name)).toEqual(["Catan"]);
+      expect((await preview("bob", invite.token)).status).toBe(404);
+      expect((await as("alice", `/groups/${group.id}`)).status).toBe(404);
+    });
+
+    it("hides the group from users who aren't members", async () => {
+      const group = await createGroup("alice", "Friday night");
+
+      const response = await leave("bob", group.id);
+
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({ error: "Not Found" });
+      expect(roles(group.id)).toEqual({ alice: "owner" });
+    });
+
+    it("treats leaving twice like leaving a group you aren't in", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.addMember(group.id, "bob");
+      await leave("bob", group.id);
+
+      expect((await leave("bob", group.id)).status).toBe(404);
+    });
+
+    it("lets someone who left rejoin with a new invite", async () => {
+      const group = await createGroup("alice", "Friday night");
+      groupRepository.addMember(group.id, "bob");
+      await leave("bob", group.id);
+      const invite = await createInvite("alice", group.id);
+
+      expect((await accept("bob", invite.token)).status).toBe(200);
+      expect(roles(group.id)).toEqual({ alice: "owner", bob: "member" });
+    });
+
+    it("rejects a malformed group ID", async () => {
+      expect((await leave("alice", "not-a-uuid")).status).toBe(400);
     });
   });
 
@@ -853,7 +988,11 @@ describe("group routes", () => {
       it("stops an invite working once its creator is no longer in the group", async () => {
         const group = await createGroup("alice", "Friday night");
         const invite = await createInvite("alice", group.id);
-        groupRepository.removeMember(group.id, "alice");
+        // Can't happen through the routes, which only let an owner leave by deleting the group,
+        // but invites check their creator is still the owner regardless
+        groupRepository.members = groupRepository.members.filter(
+          (member) => member.userId !== "alice",
+        );
 
         expect((await preview("bob", invite.token)).status).toBe(404);
         expect((await accept("bob", invite.token)).status).toBe(404);
