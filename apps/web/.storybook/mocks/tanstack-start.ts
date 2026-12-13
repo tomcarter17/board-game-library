@@ -30,6 +30,7 @@ export function createServerFn(_options?: unknown) {
   return builder;
 }
 
+// Everything src/ imports from @tanstack/react-start/server
+export const appendResponseHeader = serverOnly("appendResponseHeader");
 export const getRequest = serverOnly("getRequest");
-export const getRequestHeader = serverOnly("getRequestHeader");
-export const setCookie = serverOnly("setCookie");
+export const getRequestIP = serverOnly("getRequestIP");
