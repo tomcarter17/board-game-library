@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { logger } from "hono/logger";
 
+import { DrizzleAccountRepository } from "./account/repository";
+import { createAccountRoutes } from "./account/routes";
 import { requireAllowedOrigin } from "./allowed-origins";
 import { createAuth } from "./auth/better-auth";
 import { createSessionLookup, requireSession } from "./auth/middleware";
@@ -16,6 +18,7 @@ import { DrizzleProfileRepository } from "./profiles/repository";
 import { createProfileRoutes } from "./profiles/routes";
 import { requireProxy } from "./proxy/require-proxy";
 
+const accountRepository = new DrizzleAccountRepository(db);
 const gameRepository = new DrizzleGameRepository(db);
 const profileRepository = new DrizzleProfileRepository(db);
 const groupRepository = new DrizzleGroupRepository(db);
@@ -43,6 +46,7 @@ app.on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw));
 const routes = new Hono()
   .use(requireAllowedOrigin(env.WEB_ORIGIN))
   .use(requireSession(createSessionLookup(auth)))
+  .route("/account", createAccountRoutes(accountRepository))
   .route("/games", createGameRoutes(gameRepository))
   .route("/groups", createGroupRoutes(groupRepository, profileRepository))
   .route("/invites", createInviteRoutes(groupRepository, profileRepository))

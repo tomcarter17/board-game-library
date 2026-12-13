@@ -1,14 +1,18 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import { DetailedError, type InferResponseType, parseResponse } from "hono/client";
 
 import { getApiClient } from "@/api/client";
 import { QUERY_KEYS } from "@/api/query-keys";
+import { getAuthClient } from "@/auth/client";
 
 type ProfileEndpoint = ReturnType<typeof getApiClient>["profile"];
+type AccountEndpoint = ReturnType<typeof getApiClient>["account"];
 
 export type Profile = InferResponseType<ProfileEndpoint["$get"], 200>;
 
 const profile = () => getApiClient().profile;
+const account = () => getApiClient().account;
 
 const hasStatus = (error: unknown, status: number) =>
   error instanceof DetailedError && error.statusCode === status;
@@ -64,5 +68,47 @@ export function useCreateProfile() {
     // Store the new profile, so the _authed layout's check passes without another request
     onSuccess: (created) => queryClient.setQueryData(QUERY_KEYS.PROFILE, created),
     onError: () => queryClient.invalidateQueries({ queryKey: QUERY_KEYS.PROFILE }),
+  });
+}
+
+// A group the user must hand over before they can delete their account
+export type GroupToHandOver = InferResponseType<AccountEndpoint["$delete"], 409>["groups"][number];
+
+// Permanently deletes the signed-in user's account. Resolves to the groups they must hand over first
+// if they own any that have other members, in which case nothing was deleted; otherwise to an empty
+// list
+export async function deleteAccount(): Promise<GroupToHandOver[]> {
+  const response = await account().$delete();
+
+  if (response.status === 409) {
+    return (await response.json()).groups;
+  }
+  await parseResponse(response);
+  return [];
+}
+
+// Deletes the account, then signs out to clear the session cookie (the session itself is already
+// gone), drops every cached query and goes to the sign-in page. Resolves to the groups to hand over
+// if the account couldn't be deleted yet
+export function useDeleteAccount() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+
+  return useMutation({
+    mutationFn: async () => {
+      const groupsToHandOver = await deleteAccount();
+
+      if (groupsToHandOver.length === 0) {
+        await getAuthClient().signOut();
+        queryClient.clear();
+        await router.navigate({
+          to: "/auth/sign-in",
+          search: { accountDeleted: true },
+          replace: true,
+        });
+      }
+
+      return groupsToHandOver;
+    },
   });
 }

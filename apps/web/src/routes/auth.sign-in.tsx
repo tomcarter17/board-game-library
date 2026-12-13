@@ -1,14 +1,14 @@
-import { Link } from "@chakra-ui/react";
+import { Alert, Link, Stack } from "@chakra-ui/react";
 import { createFileRoute, Link as RouterLink, redirect, useRouter } from "@tanstack/react-router";
 
 import { getAuthClient } from "@/auth/client";
-import { authSearchSchema, getSafeRedirect } from "@/auth/redirect";
+import { getSafeRedirect, signInSearchSchema } from "@/auth/redirect";
 import { getSession } from "@/auth/session";
 import AuthCard from "@/features/account/components/auth-card";
 import AuthForm, { type SignInValues } from "@/features/account/components/auth-form";
 
 export const Route = createFileRoute("/auth/sign-in")({
-  validateSearch: authSearchSchema,
+  validateSearch: signInSearchSchema,
   // Already signed in: skip straight to where they were going
   beforeLoad: async ({ search }) => {
     if (await getSession()) throw redirect({ href: getSafeRedirect(search.redirect) });
@@ -37,14 +37,23 @@ function SignInPage() {
         <>
           New here?{" "}
           <Link asChild colorPalette="brand" fontWeight="medium">
-            <RouterLink to="/auth/sign-up" search={search}>
+            {/* Only the redirect: the deleted-account notice is for this page */}
+            <RouterLink to="/auth/sign-up" search={{ redirect: search.redirect }}>
               Create an account
             </RouterLink>
           </Link>
         </>
       }
     >
-      <AuthForm mode="sign-in" onSubmit={onSubmit} />
+      <Stack gap={5}>
+        {search.accountDeleted && (
+          <Alert.Root status="success" rounded="lg">
+            <Alert.Indicator />
+            <Alert.Title>Your account has been deleted.</Alert.Title>
+          </Alert.Root>
+        )}
+        <AuthForm mode="sign-in" onSubmit={onSubmit} />
+      </Stack>
     </AuthCard>
   );
 }

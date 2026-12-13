@@ -1,34 +1,56 @@
-import { Card, EmptyState, VStack } from "@chakra-ui/react";
-import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
+import { Card, Heading, Stack, Text } from "@chakra-ui/react";
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 
 import PageContainer from "@/components/page-container";
+import { useDeleteAccount } from "@/features/account/api";
+import DeleteAccountModal from "@/features/account/components/delete-account-modal";
 
 export const Route = createFileRoute("/_authed/settings")({
   component: SettingsPage,
 });
+
+function DeleteAccount() {
+  const [isOpen, setIsOpen] = useState(false);
+  const { mutateAsync: deleteAccount } = useDeleteAccount();
+
+  return (
+    <DeleteAccountModal
+      isOpen={isOpen}
+      onChangeOpen={({ open }) => setIsOpen(open)}
+      onConfirm={deleteAccount}
+    />
+  );
+}
 
 function SettingsPage() {
   return (
     <PageContainer
       breadcrumbs={[{ title: "Settings" }]}
       title="Settings"
-      description="Manage your library preferences."
+      description="Manage your account."
     >
-      <Card.Root variant="outline" rounded="xl" shadow="xs">
-        <EmptyState.Root paddingY={16}>
-          <EmptyState.Content>
-            <EmptyState.Indicator color="brand.fg" fontSize="4xl">
-              <TuneRoundedIcon fontSize="inherit" />
-            </EmptyState.Indicator>
-            <VStack textAlign="center">
-              <EmptyState.Title>Nothing to configure yet</EmptyState.Title>
-              <EmptyState.Description>
-                Preferences for your library will appear here.
-              </EmptyState.Description>
-            </VStack>
-          </EmptyState.Content>
-        </EmptyState.Root>
+      <Card.Root
+        as="section"
+        variant="outline"
+        rounded="xl"
+        shadow="xs"
+        aria-labelledby="delete-account-heading"
+      >
+        <Card.Body>
+          <Stack gap={4}>
+            <Stack gap={1}>
+              <Heading as="h2" id="delete-account-heading" size="lg">
+                Delete account
+              </Heading>
+              <Text color="fg.muted" fontSize="sm">
+                Permanently delete your account, your games and your username. If you own a group
+                that has other members, make one of them the owner first.
+              </Text>
+            </Stack>
+            <DeleteAccount />
+          </Stack>
+        </Card.Body>
       </Card.Root>
     </PageContainer>
   );

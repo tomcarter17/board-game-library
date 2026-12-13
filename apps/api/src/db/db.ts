@@ -16,3 +16,6 @@ const pool = new Pool({
 export const db = drizzle({ client: pool, schema });
 
 export type DrizzleDb = typeof db;
+
+// The `tx` a db.transaction callback receives
+export type DrizzleTransaction = Parameters<Parameters<DrizzleDb["transaction"]>[0]>[0];
