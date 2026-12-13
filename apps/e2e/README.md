@@ -1,6 +1,6 @@
 # End-to-end tests
 
-Playwright tests that sign up real users and click through the web app, against the real API, database and Neon Auth.
+Playwright tests that sign up real users and click through the web app, against the real API and database.
 
 ```sh
 bun run e2e                                  # all tests; works here or from the repo root
@@ -10,7 +10,7 @@ bun run report                               # open the last HTML report (from a
 
 Each run:
 
-1. Creates a temporary Neon branch, `e2e-run-<id>`, from the `e2e-base` branch. It gets its own Neon Auth and expires after an hour in case cleanup never runs.
+1. Creates a temporary Neon branch, `e2e-run-<id>`, from the `e2e-base` branch. It expires after an hour in case cleanup never runs.
 2. Resets the app schema and runs every migration from scratch.
 3. Builds the web app and serves it on port 3100, with the API on port 8100. These aren't the dev servers' ports, so the tests never use a dev server pointed at production. It also means only one run at a time on a machine.
 4. Runs Playwright, then deletes the branch, even if tests fail or you press Ctrl+C.
@@ -21,8 +21,7 @@ Locally, `neonctl` uses your own Neon login. In CI it uses the `NEON_API_KEY` se
 
 Every run's branch is made from `e2e-base`, which the first run creates if it's missing. Keep it: deleting it only means the next run recreates it.
 
-- **It's schema-only.** A branch copied from production would carry production's users and Neon Auth signing keys, and tokens issued on it would be accepted by the production API. `e2e-base` has no users and keys of its own.
-- **It has Neon Auth turned on,** so each run's branch gets its own auth endpoint without another setup step.
+- **It's schema-only.** A branch copied from production would carry production's users. Each run signs up its own, and the API makes new signing keys for it.
 - **Runs can overlap.** Schema-only branches are root branches, and the Free plan allows 3 per project, production included. Runs' branches are children of `e2e-base`, so they don't count towards that limit.
 
 See BGL-21.

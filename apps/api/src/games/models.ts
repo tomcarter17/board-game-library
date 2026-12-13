@@ -1,5 +1,7 @@
 import { index, integer, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
+import { users } from "../auth/models";
+
 export const games = pgTable(
   "games",
   {
@@ -12,9 +14,10 @@ export const games = pgTable(
     updatedAt: timestamp("updated_at")
       .$onUpdate(() => /* @__PURE__ */ new Date())
       .notNull(),
-    // Neon Auth user ID of the game's owner (neon_auth.user.id). Not a foreign key, since that
-    // table is managed by Neon Auth
-    userId: text("user_id").notNull(),
+    // The game's owner
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
   },
   (table) => [index("games_user_id_idx").on(table.userId)],
 );

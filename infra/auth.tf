@@ -1,43 +1,64 @@
-# Neon Auth (managed Better Auth) on the project's default branch. Users and sessions live in the
-# `neon_auth` schema of the main database.
-resource "neon_auth" "app" {
-  project_id    = neon_project.app.id
-  branch_id     = neon_project.app.branch.id
-  database_name = neon_database.main.name
+# Auth runs in the API with Better Auth (apps/api/src/auth/better-auth.ts), with users, sessions and
+# signing keys in the app's own database. It used to be Neon Auth; see docs/adr/0002.
 
-  # Lets local dev servers (any localhost port) sign in against this branch
-  allow_localhost = true
-
-  email_and_password = {
-    enabled = true
-    # Must match `emailAndPassword.requireEmailVerification` in the web app's AuthProvider
-    require_email_verification = false
-  }
-
-  # Keep users and sessions if this resource is ever destroyed
-  delete_data_on_destroy = false
+# Neon Auth is no longer used, but stays switched on: Neon can't turn it back on for a branch once
+# it's been turned off, and its `neon_auth` schema still holds the users as they were when they
+# were copied over (migration 0007). Terraform stops managing it rather than destroying it.
+# Turn it off in the Neon console once there's no chance of going back
+removed {
+  from = neon_auth.app
 
   lifecycle {
-    # Neon can't re-enable Neon Auth on a branch once it's been disabled, so destroying or replacing
-    # this resource would rule out auth on the production branch for good
-    prevent_destroy = true
+    destroy = false
   }
 }
 
-# Origins Neon Auth will redirect back to after sign-in. Localhost is covered by allow_localhost.
-# Like the API's ALLOWED_ORIGINS, only the web app's custom domain is trusted, not *.vercel.app
-resource "neon_auth_trusted_domain" "web" {
-  project_id = neon_auth.app.project_id
-  branch_id  = neon_auth.app.branch_id
-  domain     = "https://${local.web_domain}"
+removed {
+  from = neon_auth_trusted_domain.web
+
+  lifecycle {
+    destroy = false
+  }
 }
 
-output "neon_auth_url" {
-  description = "Neon Auth base URL, for NEON_AUTH_BASE_URL in apps/web/.env"
-  value       = neon_auth.app.base_url
+# Encrypts the token signing keys in the database and signs session cookies. Generated
+# ephemerally, so it's never written to state
+ephemeral "random_password" "auth_secret" {
+  length  = 48
+  special = false
 }
 
-output "neon_auth_jwks_url" {
-  description = "Neon Auth signing keys, for NEON_AUTH_JWKS_URL in apps/api/.env"
-  value       = neon_auth.app.jwks_url
+resource "vercel_project_environment_variable" "api_auth_secret" {
+  project_id = vercel_project.api.id
+  key        = "AUTH_SECRET"
+  # Write-only: set once on create. Rotating it signs everyone out and makes the stored signing keys
+  # unusable, so delete the rows in the `jwks` table first (new keys are made on demand), then run
+  # `terraform apply -replace=vercel_project_environment_variable.api_auth_secret`
+  value_wo  = ephemeral.random_password.auth_secret.result
+  target    = local.api_env_targets
+  sensitive = true
+}
+
+# Shared by the web app's /api/auth proxy and the API, which answers auth requests only when it's
+# present. Kept in state (unlike the secrets above) because both projects need the same value, and
+# replacing either variable on its own would otherwise give them different ones
+resource "random_password" "auth_proxy_secret" {
+  length  = 48
+  special = false
+}
+
+resource "vercel_project_environment_variable" "api_auth_proxy_secret" {
+  project_id = vercel_project.api.id
+  key        = "AUTH_PROXY_SECRET"
+  value      = random_password.auth_proxy_secret.result
+  target     = local.api_env_targets
+  sensitive  = true
+}
+
+resource "vercel_project_environment_variable" "web_auth_proxy_secret" {
+  project_id = vercel_project.web.id
+  key        = "AUTH_PROXY_SECRET"
+  value      = random_password.auth_proxy_secret.result
+  target     = local.web_env_targets
+  sensitive  = true
 }

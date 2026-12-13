@@ -19,13 +19,15 @@ locals {
     # Neon only accepts TLS connections
     POSTGRES_SSL = "true"
     # The web app's custom domain and its preview deployments. CORS isn't what protects the API
-    # (every request needs a Neon Auth JWT), so a pattern is fine here
+    # (every request needs a JWT from /api/auth/token), so a pattern is fine here. Auth also only
+    # accepts state-changing requests from these origins
     ALLOWED_ORIGINS = join(",", [
       "https://${local.web_domain}",
       local.web_preview_origin_pattern,
     ])
-    # Signing keys the API verifies Neon Auth JWTs against
-    NEON_AUTH_JWKS_URL = neon_auth.app.jwks_url
+    # Where browsers reach auth (through the web app's proxy), and the issuer of the API's tokens.
+    # Preview deployments of the web app sign in against production too
+    AUTH_BASE_URL = "https://${local.web_domain}"
   }
 }
 

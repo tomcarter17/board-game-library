@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import type { AuthVariables } from "../auth";
+import type { AuthVariables } from "../auth/middleware";
 import type { ProfileRepository } from "./repository";
 import { requireProfile, usernameRequired } from "./require-profile";
 import { createProfileRoutes } from "./routes";

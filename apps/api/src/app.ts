@@ -4,7 +4,9 @@ import { HTTPException } from "hono/http-exception";
 import { logger } from "hono/logger";
 
 import { createOriginMatcher } from "./allowed-origins";
-import { createJwks, requireAuth } from "./auth";
+import { createAuth } from "./auth/better-auth";
+import { createSigningKeys, requireAuth } from "./auth/middleware";
+import { requireAuthProxy } from "./auth/require-auth-proxy";
 import { db } from "./db/db";
 import { env } from "./env";
 import { DrizzleGameRepository } from "./games/repository";
@@ -18,6 +20,12 @@ import { createProfileRoutes } from "./profiles/routes";
 const gameRepository = new DrizzleGameRepository(db);
 const profileRepository = new DrizzleProfileRepository(db);
 const groupRepository = new DrizzleGroupRepository(db);
+
+const auth = createAuth(db, {
+  baseUrl: env.AUTH_BASE_URL,
+  secret: env.AUTH_SECRET,
+  trustedOrigins: env.ALLOWED_ORIGINS,
+});
 
 const app = new Hono().basePath("/api");
 
@@ -35,11 +43,18 @@ app.use(
   }),
 );
 
-// After CORS, so preflight requests (which carry no token) are answered before this runs
-app.use("*", requireAuth(createJwks(env.NEON_AUTH_JWKS_URL)));
+// Sign-up, sign-in, sessions and tokens. Reached only through the web app's proxy
+app.on(["GET", "POST"], "/auth/*", requireAuthProxy(env.AUTH_PROXY_SECRET), (c) =>
+  auth.handler(c.req.raw),
+);
+
+const signingKeys = createSigningKeys(() => auth.api.getJwks());
+const tokenClaims = { issuer: env.AUTH_BASE_URL, audience: env.AUTH_BASE_URL };
 
 // Typed without the /api prefix so clients use the same base URL as before (…/api)
 const routes = new Hono()
+  // After CORS, so preflight requests (which carry no token) are answered before this runs
+  .use(requireAuth(signingKeys, tokenClaims))
   .route("/games", createGameRoutes(gameRepository))
   .route("/groups", createGroupRoutes(groupRepository, profileRepository))
   .route("/invites", createInviteRoutes(groupRepository, profileRepository))

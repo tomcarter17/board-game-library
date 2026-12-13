@@ -1,10 +1,8 @@
-// Creates and deletes the temporary Neon branch an E2E run uses: its own database and its own
-// Neon Auth, so tests never touch production data or production sign-in.
+// Creates and deletes the temporary Neon branch an E2E run uses, so tests never touch production
+// data. Users, sessions and signing keys are in that database too, so the run signs up its own.
 //
 // Each run's branch is a child of one long-lived base branch, `e2e-base`:
-// - The base is schema-only. A branch copied from production would carry production's users and
-//   Neon Auth signing keys, and tokens issued on it would be accepted by the production API.
-// - The base has Neon Auth turned on, so every child gets its own auth endpoint straight away.
+// - The base is schema-only. A branch copied from production would carry production's users.
 // - Neon allows 3 root branches per project on the Free plan, production included, and schema-only
 //   branches are root branches. Children of the base aren't, so runs can overlap.
 // The base is created the first time it's needed. See BGL-21
@@ -22,8 +20,6 @@ const DATABASE = "neondb";
 const ROLE = "neondb_owner";
 // Neon deletes a run's branch after this even if the run never gets to clean up, e.g. a cancelled job
 const BRANCH_LIFETIME_MS = 60 * 60 * 1000;
-const WAIT_TIMEOUT_MS = 2 * 60 * 1000;
-const WAIT_INTERVAL_MS = 2000;
 
 const API_DIR = new URL("../../api/", import.meta.url).pathname;
 
@@ -37,17 +33,11 @@ const branchSchema = z.object({
   created_at: z.string(),
 });
 const createdBranchSchema = z.object({ branch: branchSchema });
-const operationSchema = z.object({ branch_id: z.string().optional(), status: z.string() });
-const authSchema = z.object({ base_url: z.url(), jwks_url: z.url() });
-
-type Auth = z.infer<typeof authSchema>;
 
 export interface TestBranch {
   id: string;
   name: string;
   databaseUrl: string;
-  authBaseUrl: string;
-  authJwksUrl: string;
 }
 
 const projectId = () => process.env.NEON_PROJECT_ID ?? DEFAULT_PROJECT_ID;
@@ -64,46 +54,6 @@ async function neonctl(args: string[]): Promise<unknown> {
 
   const output = result.stdout.toString().trim();
   return output ? JSON.parse(output) : undefined;
-}
-
-async function waitFor<T>(description: string, check: () => Promise<T | undefined>): Promise<T> {
-  const deadline = Date.now() + WAIT_TIMEOUT_MS;
-
-  while (Date.now() < deadline) {
-    const result = await check();
-    if (result !== undefined) return result;
-    await Bun.sleep(WAIT_INTERVAL_MS);
-  }
-
-  throw new Error(`Timed out waiting for ${description}`);
-}
-
-// Changing a branch while Neon is still setting it up fails with "Resource is locked". neonctl then
-// retries, and the retry can trip over what the first attempt half-did, e.g. "role with that name
-// already exists" from `neon-auth enable`. So wait until the branch is idle first
-async function waitForBranchIdle(id: string) {
-  await waitFor(`branch ${id} to finish its operations`, async () => {
-    const operations = z.array(operationSchema).parse(await neonctl(["operations", "list"]));
-    const busy = operations.some(
-      (operation) =>
-        operation.branch_id === id &&
-        !["finished", "skipped", "cancelled", "failed"].includes(operation.status),
-    );
-    return busy ? undefined : true;
-  });
-}
-
-// The branch's Neon Auth URLs, or undefined while it has none
-async function getAuth(id: string): Promise<Auth | undefined> {
-  const result =
-    await $`neonctl neon-auth status --branch ${branchIdSchema.parse(id)} --project-id ${projectId()} --output json`
-      .quiet()
-      .nothrow();
-  const output = result.stdout.toString().trim();
-
-  // Prints a plain-text message instead of JSON when the branch has no Neon Auth
-  if (result.exitCode !== 0 || !output.startsWith("{")) return undefined;
-  return authSchema.parse(JSON.parse(output));
 }
 
 async function findBranch(name: string) {
@@ -138,23 +88,12 @@ async function ensureBaseBranch(): Promise<string> {
     }
   }
 
-  if (!(await getAuth(base.id))) {
-    await waitForBranchIdle(base.id);
-    // Defaults are what the tests need: email and password, no email verification, any localhost origin
-    try {
-      await neonctl(["neon-auth", "enable", "--branch", base.id, "--database-name", DATABASE]);
-    } catch (error) {
-      // Another run may have enabled it in the meantime
-      if (!(await getAuth(base.id))) throw error;
-    }
-  }
-
   return base.id;
 }
 
 // Each run's branch starts with the base's copy of production's tables but no Drizzle migration log,
 // so migrating it as it is tries to create every table again. Start from an empty app schema instead,
-// which also checks that every migration applies from scratch. Neon Auth's `neon_auth` schema stays
+// which also checks that every migration applies from scratch
 async function resetAppSchema(databaseUrl: string) {
   // verify-full is what pg does for Neon's sslmode=require anyway; saying so silences its warning
   const url = new URL(databaseUrl);
@@ -216,9 +155,6 @@ export async function createTestBranch(runId: string): Promise<TestBranch> {
   );
 
   try {
-    // Children of a branch with Neon Auth get their own, with their own URL and users
-    const auth = await waitFor(`Neon Auth on branch ${id}`, () => getAuth(id));
-
     const connection =
       await $`neonctl connection-string ${id} --project-id ${projectId()} --database-name ${DATABASE} --role-name ${ROLE}`.quiet();
     const databaseUrl = connection.stdout.toString().trim();
@@ -226,7 +162,7 @@ export async function createTestBranch(runId: string): Promise<TestBranch> {
     await resetAppSchema(databaseUrl);
     await migrate(databaseUrl);
 
-    return { id, name, databaseUrl, authBaseUrl: auth.base_url, authJwksUrl: auth.jwks_url };
+    return { id, name, databaseUrl };
   } catch (error) {
     await deleteTestBranch(id);
     throw error;

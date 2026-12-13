@@ -22,8 +22,6 @@ try {
     env: {
       ...process.env,
       E2E_DATABASE_URL: branch.databaseUrl,
-      E2E_NEON_AUTH_BASE_URL: branch.authBaseUrl,
-      E2E_NEON_AUTH_JWKS_URL: branch.authJwksUrl,
     },
     stdio: ["inherit", "inherit", "inherit"],
   });
