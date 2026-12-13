@@ -1,10 +1,8 @@
 name: Quality
 
+# Branches are checked through their PRs only, so each push isn't checked twice. Pushes to main
+# run this via deploy.yml, which deploys only if it passes
 on:
-  push:
-    # Pushes to main run this via deploy.yml, which deploys only if it passes
-    branches-ignore:
-      - main
   pull_request:
   workflow_call:
 
@@ -12,6 +10,13 @@ jobs:
   checks:
     name: Lint, format, typecheck and test
     runs-on: ubuntu-latest
+
+    # A new push to a PR cancels its older run. Set per job, not for the whole workflow, because
+    # deploy.yml calls this workflow and must never have its checks cancelled. The job name is
+    # written out because github.job is empty here, which would put both jobs in one group
+    concurrency:
+      group: ${{ github.workflow }}-checks-${{ github.head_ref || github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
     steps:
       - name: Checkout
@@ -38,6 +43,12 @@ jobs:
     name: End-to-end tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
+
+    # A new push to a PR cancels its older run. Set per job, not for the whole workflow, because
+    # deploy.yml calls this workflow and must never have its checks cancelled
+    concurrency:
+      group: ${{ github.workflow }}-e2e-${{ github.head_ref || github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
     # Same image as the local database (apps/api/compose.yaml). Each run creates its own database
     # on it (apps/e2e/scripts/test-database.ts)
