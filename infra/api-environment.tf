@@ -1,14 +1,6 @@
-data "vercel_team_config" "team" {
-  id = local.vercel_team_id
-}
-
 locals {
-  # Vercel names preview deployments <project>-<hash>-<team>.<suffix> and branch previews
-  # <project>-git-<branch>-<team>.<suffix>. `*` matches within one hostname label (apps/api/src/allowed-origins.ts)
-  web_preview_origin_pattern = "https://${vercel_project.web.name}-*-${data.vercel_team_config.team.slug}.${coalesce(data.vercel_team_config.team.preview_deployment_suffix, "vercel.app")}"
-
-  # Targets for the API's runtime config: every deployment talks to the Neon database
-  api_env_targets = ["production", "preview"]
+  # Targets for the API's runtime config. There are no preview deployments (apps/api/vercel.json)
+  api_env_targets = ["production"]
 
   api_env = {
     # Serverless functions open many short-lived connections, so use Neon's pooled (pgbouncer) host
@@ -18,15 +10,9 @@ locals {
     POSTGRES_USER = neon_role.app.name
     # Neon only accepts TLS connections
     POSTGRES_SSL = "true"
-    # The web app's custom domain and its preview deployments. Requests that change state must come
-    # from one of these (CSRF protection). Browsers can't call the API directly (it requires
-    # PROXY_SECRET), so a pattern is fine here
-    ALLOWED_ORIGINS = join(",", [
-      "https://${local.web_domain}",
-      local.web_preview_origin_pattern,
-    ])
-    # Where browsers reach auth (through the web app's proxy). Preview deployments of the web app
-    # sign in against production too
+    # The web app's custom domain. Requests that change state must come from it (CSRF protection)
+    ALLOWED_ORIGINS = "https://${local.web_domain}"
+    # Where browsers reach auth (through the web app's proxy)
     AUTH_BASE_URL = "https://${local.web_domain}"
   }
 }
