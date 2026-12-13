@@ -77,18 +77,6 @@ export const verifications = pgTable(
   (table) => [index("verifications_identifier_idx").on(table.identifier)],
 );
 
-// Keys that sign the JWTs the API accepts (the jwt plugin). Private keys are encrypted with
-// AUTH_SECRET, so changing that secret makes every key, and every issued token, unusable
-export const jwks = pgTable("jwks", {
-  id: text("id").primaryKey(),
-  publicKey: text("public_key").notNull(),
-  privateKey: text("private_key").notNull(),
-  alg: text("alg"),
-  crv: text("crv"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
-  expiresAt: timestamp("expires_at", { withTimezone: true }),
-});
-
 // Better Auth's rate limiter. Kept in the database because the API runs as serverless functions,
 // where an in-memory count would reset with every new instance
 export const rateLimits = pgTable("rate_limits", {

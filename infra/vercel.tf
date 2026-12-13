@@ -17,7 +17,8 @@ resource "vercel_project" "api" {
 
   enable_affected_projects_deployments = true
 
-  # Public: every request must carry a JWT, which the API verifies itself (src/auth/middleware.ts)
+  # Public: the API answers only requests carrying AUTH_PROXY_SECRET, which only the web app has
+  # (src/auth/require-proxy.ts)
   vercel_authentication = {
     deployment_type = "none"
   }

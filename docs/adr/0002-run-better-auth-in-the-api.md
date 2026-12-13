@@ -1,6 +1,8 @@
 # 2. Run Better Auth in the API instead of Neon Auth
 
-- **Status:** Accepted
+- **Status:** Accepted. The "API tokens" part is superseded by
+  [ADR 3](0003-authenticate-api-requests-with-the-session.md): the API now checks the session, and
+  the browser reaches the API only through the web app.
 - **Date:** 2026-12-13
 - **Supersedes:** the authentication part of [ADR 1](0001-use-neon-for-database-and-auth.md). Neon
   is still the database.

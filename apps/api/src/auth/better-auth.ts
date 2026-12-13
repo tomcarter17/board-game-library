@@ -1,9 +1,8 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { jwt } from "better-auth/plugins/jwt";
 
 import type { DrizzleDb } from "../db/db";
-import { accounts, jwks, rateLimits, sessions, users, verifications } from "./models";
+import { accounts, rateLimits, sessions, users, verifications } from "./models";
 import { AUTH_CLIENT_IP_HEADER } from "./proxy-headers";
 
 export interface AuthOptions {
@@ -12,9 +11,8 @@ export interface AuthOptions {
   trustedOrigins: string[];
 }
 
-// Email and password sign-in, with sessions in a cookie on the web app's domain. The API's own
-// routes don't check the session: the web app swaps it for a short-lived JWT (GET /api/auth/token)
-// and sends that as a Bearer token, which requireAuth checks (middleware.ts)
+// Email and password sign-in, with sessions in a cookie on the web app's domain. The web app passes
+// the cookie on with every request, and the API's own routes check it (requireSession, middleware.ts)
 export function createAuth(db: DrizzleDb, options: AuthOptions) {
   return betterAuth({
     appName: "Board game library",
@@ -27,7 +25,7 @@ export function createAuth(db: DrizzleDb, options: AuthOptions) {
     trustedOrigins: options.trustedOrigins,
     database: drizzleAdapter(db, {
       provider: "pg",
-      schema: { users, sessions, accounts, verifications, jwks, rateLimits },
+      schema: { users, sessions, accounts, verifications, rateLimits },
     }),
     user: { modelName: "users" },
     session: { modelName: "sessions" },
@@ -42,14 +40,12 @@ export function createAuth(db: DrizzleDb, options: AuthOptions) {
     // per 10 seconds per IP, which local end-to-end runs would hit
     rateLimit: { storage: "database", modelName: "rateLimits" },
     advanced: {
-      // Set by the web app's proxy, which the API only accepts requests from (AUTH_PROXY_SECRET)
+      // Set by the web app, which the API only accepts requests from (AUTH_PROXY_SECRET)
       ipAddress: { ipAddressHeaders: [AUTH_CLIENT_IP_HEADER] },
       // UUIDs, like the IDs of users moved from Neon Auth. The columns are text, so the database
       // doesn't generate them
       database: { generateId: () => crypto.randomUUID() },
     },
-    // Tokens are signed with EdDSA keys kept in the jwks table, and last 15 minutes
-    plugins: [jwt()],
     telemetry: { enabled: false },
   });
 }

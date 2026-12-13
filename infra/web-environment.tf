@@ -3,8 +3,8 @@ locals {
   web_env_targets = ["production", "preview"]
 }
 
-# Called from both the browser and SSR with a JWT from /api/auth/token. VITE_ variables are inlined into the
-# browser bundle at build time
+# Where the web app's server sends API requests: its own (SSR) and the browser's, which reach it through
+# the web app's /api proxy. Only server code reads it, so it isn't in the browser bundle
 resource "vercel_project_environment_variable" "web_api_url" {
   project_id = vercel_project.web.id
   key        = "VITE_API_URL"

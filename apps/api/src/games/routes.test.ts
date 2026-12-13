@@ -113,7 +113,7 @@ class InMemoryGameRepository implements GameRepository {
 let repository: InMemoryGameRepository;
 let app: Hono<{ Variables: AuthVariables }>;
 
-// Stands in for requireAuth (tested in auth.test.ts): the caller's user ID comes from a header
+// Stands in for requireAuth (tested in auth/middleware.test.ts): the caller's user ID comes from a header
 const as = (userId: string, path: string, init: { method?: string; body?: unknown } = {}) =>
   app.request(path, {
     method: init.method,

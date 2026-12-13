@@ -1,82 +1,49 @@
 import { createMiddleware } from "hono/factory";
-import {
-  createLocalJWKSet,
-  errors,
-  type JSONWebKeySet,
-  type JWTVerifyGetKey,
-  jwtVerify,
-} from "jose";
 
-// Don't reload the keys more often than this, so tokens naming made-up key IDs can't make every
-// request hit the database
-const RELOAD_COOLDOWN_MS = 30_000;
-
-// The public keys tokens are checked against. Loaded on first use and cached, then reloaded when a
-// token names a key the cache doesn't have, i.e. one created since (a new or rotated key)
-export function createSigningKeys(
-  loadKeys: () => Promise<JSONWebKeySet>,
-  now = Date.now,
-): JWTVerifyGetKey {
-  let keys: Promise<JWTVerifyGetKey> | undefined;
-  let loadedAt = 0;
-
-  const load = () => {
-    loadedAt = now();
-    keys = loadKeys().then(createLocalJWKSet);
-    // A failed load (e.g. the database is unreachable) is retried on the next request
-    keys.catch(() => (keys = undefined));
-    return keys;
-  };
-
-  return async (header, token) => {
-    const getKey = await (keys ?? load());
-
-    try {
-      return await getKey(header, token);
-    } catch (error) {
-      if (!(error instanceof errors.JWKSNoMatchingKey) || now() - loadedAt < RELOAD_COOLDOWN_MS) {
-        throw error;
-      }
-      return (await load())(header, token);
-    }
-  };
-}
+import type { Auth } from "./better-auth";
 
 export interface AuthVariables {
-  // The signed-in user's ID (the token's `sub`), the same as users.id
+  // The signed-in user's ID, the same as users.id
   userId: string;
 }
 
-export interface TokenClaims {
-  // Both are the web app's origin (AUTH_BASE_URL), which is what Better Auth's jwt plugin sets
-  issuer: string;
-  audience: string;
+export interface SessionLookup {
+  // null when the request has no valid session
+  userId: string | null;
+  // Better Auth renews the session cookie as it's used; these pass that on to the browser
+  setCookies: string[];
+}
+
+// Reads the session from the request's cookie, checking it against the sessions table, so signing
+// out or deleting a user takes effect on the very next request
+export function createSessionLookup(auth: Auth) {
+  return async (headers: Headers): Promise<SessionLookup> => {
+    const { headers: responseHeaders, response } = await auth.api.getSession({
+      headers,
+      returnHeaders: true,
+    });
+
+    return { userId: response?.user.id ?? null, setCookies: responseHeaders.getSetCookie() };
+  };
 }
 
 const unauthorized = { error: "Unauthorized" } as const;
 
-// Rejects requests without a valid JWT in `Authorization: Bearer <token>`. Tokens come from the
-// /api/auth/token endpoint (src/auth/better-auth.ts), and must be signed with one of its keys,
-// unexpired, and issued for this app
-export function requireAuth(getKey: JWTVerifyGetKey, claims: TokenClaims) {
+// Rejects requests without a valid session. The session cookie lives on the web app's domain, and
+// reaches the API because every request comes through the web app (requireProxy)
+export function requireSession(lookUpSession: (headers: Headers) => Promise<SessionLookup>) {
   return createMiddleware<{ Variables: AuthVariables }>(async (c, next) => {
-    const token = c.req.header("Authorization")?.match(/^Bearer (\S+)$/i)?.[1];
+    const { userId, setCookies } = await lookUpSession(c.req.raw.headers);
 
-    if (!token) {
+    for (const cookie of setCookies) {
+      c.header("Set-Cookie", cookie, { append: true });
+    }
+
+    if (!userId) {
       return c.json(unauthorized, 401);
     }
 
-    try {
-      const { payload } = await jwtVerify(token, getKey, claims);
-
-      if (!payload.sub) {
-        return c.json(unauthorized, 401);
-      }
-
-      c.set("userId", payload.sub);
-    } catch {
-      return c.json(unauthorized, 401);
-    }
+    c.set("userId", userId);
 
     await next();
   });

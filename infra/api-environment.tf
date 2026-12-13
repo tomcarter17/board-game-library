@@ -18,15 +18,15 @@ locals {
     POSTGRES_USER = neon_role.app.name
     # Neon only accepts TLS connections
     POSTGRES_SSL = "true"
-    # The web app's custom domain and its preview deployments. CORS isn't what protects the API
-    # (every request needs a JWT from /api/auth/token), so a pattern is fine here. Auth also only
-    # accepts state-changing requests from these origins
+    # The web app's custom domain and its preview deployments. Requests that change state must come
+    # from one of these (CSRF protection). Browsers can't call the API directly (it requires
+    # AUTH_PROXY_SECRET), so a pattern is fine here
     ALLOWED_ORIGINS = join(",", [
       "https://${local.web_domain}",
       local.web_preview_origin_pattern,
     ])
-    # Where browsers reach auth (through the web app's proxy), and the issuer of the API's tokens.
-    # Preview deployments of the web app sign in against production too
+    # Where browsers reach auth (through the web app's proxy). Preview deployments of the web app
+    # sign in against production too
     AUTH_BASE_URL = "https://${local.web_domain}"
   }
 }
