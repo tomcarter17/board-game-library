@@ -1,22 +1,29 @@
+# The DNS zone is owned by the shared-infrastructure repo, which exposes it as outputs
+data "terraform_remote_state" "shared" {
+  backend = "s3"
+  config = {
+    bucket = "all-projects-tf-state"
+    key    = "shared-infrastructure.tfstate"
+    region = "eu-west-2"
+  }
+}
+
 locals {
-  root_domain = "tom-carter.dev"
+  root_domain = data.terraform_remote_state.shared.outputs.root_domain
+  dns_zone_id = data.terraform_remote_state.shared.outputs.dns_zone_id
   web_domain  = "games.${local.root_domain}"
   api_domain  = "api.games.${local.root_domain}"
 }
 
-data "netlify_dns_zone" "root" {
-  name = local.root_domain
-}
-
 resource "netlify_dns_record" "web" {
-  zone_id  = data.netlify_dns_zone.root.id
+  zone_id  = local.dns_zone_id
   type     = "CNAME"
   hostname = local.web_domain
   value    = "bb987df8be6eb4f6.vercel-dns-017.com."
 }
 
 resource "netlify_dns_record" "api" {
-  zone_id  = data.netlify_dns_zone.root.id
+  zone_id  = local.dns_zone_id
   type     = "CNAME"
   hostname = local.api_domain
   value    = "0f48838dd8385598.vercel-dns-017.com."
