@@ -12,10 +12,12 @@ import {
   getGroupMembersQuery,
   getInviteUrl,
   useCreateInvite,
+  useDeleteGroup,
   useLeaveGroup,
   useRevokeInvite,
   useTransferOwnership,
 } from "@/features/groups/api";
+import DeleteGroupModal from "@/features/groups/components/delete-group-modal";
 import GroupLibrary from "@/features/groups/components/group-library";
 import InviteModal from "@/features/groups/components/invite-modal";
 import LeaveGroupModal from "@/features/groups/components/leave-group-modal";
@@ -81,6 +83,32 @@ function LeaveGroup({
       isOpen={isOpen}
       onChangeOpen={({ open }) => setIsOpen(open)}
       onConfirm={leaveGroup}
+    />
+  );
+}
+
+function OwnerDeleteModal({
+  groupId,
+  groupName,
+  memberCount,
+}: {
+  groupId: string;
+  groupName: string;
+  memberCount: number;
+}) {
+  const [isOpen, setIsOpen] = useState(false);
+  const navigate = Route.useNavigate();
+  const { mutateAsync: deleteGroup } = useDeleteGroup(groupId, () =>
+    navigate({ to: "/groups", replace: true }),
+  );
+
+  return (
+    <DeleteGroupModal
+      groupName={groupName}
+      memberCount={memberCount}
+      isOpen={isOpen}
+      onChangeOpen={({ open }) => setIsOpen(open)}
+      onConfirm={deleteGroup}
     />
   );
 }
@@ -185,6 +213,13 @@ function GroupDetailPage() {
             isOwner={isOwner}
             isLastMember={members.length === 1}
           />
+          {isOwner && (
+            <OwnerDeleteModal
+              groupId={groupId}
+              groupName={group.name}
+              memberCount={members.length}
+            />
+          )}
           {isOwner && <OwnerInviteModal groupId={groupId} groupName={group.name} />}
         </HStack>
       }

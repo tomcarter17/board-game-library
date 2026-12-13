@@ -7,6 +7,7 @@ import { groupGames, groupInvites, groupMembers, groups } from "./models";
 import type {
   AcceptInviteResult,
   CreateGroupInput,
+  DeleteGroupResult,
   GroupGameRow,
   GroupInviteRow,
   GroupMemberRow,
@@ -37,6 +38,9 @@ export interface GroupRepository {
   // Removes the user from the group and unshares their games from it. The games stay in their
   // library. An owner can only leave as the group's last member, which deletes the group
   leaveGroup(groupId: string, userId: string): Promise<LeaveGroupResult>;
+  // Deletes the group for every member: its memberships, invites and shared games list. Never
+  // touches games, so everyone's games stay in their own library. Only the owner can do this
+  deleteGroup(groupId: string, ownerId: string): Promise<DeleteGroupResult>;
 
   // Managing invites isn't scoped to a user: callers must first check the user owns the group
   createInvite(groupId: string, createdBy: string, tokenHash: string): Promise<GroupInviteRow>;
@@ -54,6 +58,14 @@ export interface GroupRepository {
 
 // Accepts the database or a transaction
 type Executor = Pick<DrizzleDb, "select">;
+type Transaction = Parameters<Parameters<DrizzleDb["transaction"]>[0]>[0];
+
+// Cascades to the group's memberships, invites and shared games list. Never touches games, so
+// everyone's games stay in their own library. Callers must hold a lock on the group's row or its
+// owner's membership, so nothing changes underneath them
+async function deleteGroupRow(tx: Transaction, groupId: string) {
+  await tx.delete(groups).where(eq(groups.id, groupId));
+}
 
 function validInvites(executor: Executor, tokenHash: string) {
   return executor
@@ -249,9 +261,7 @@ export class DrizzleGroupRepository implements GroupRepository {
           return "owner-with-members";
         }
 
-        // Cascades to its memberships, invites and shared games list. Never touches games, so
-        // everyone's games stay in their own library
-        await tx.delete(groups).where(eq(groups.id, groupId));
+        await deleteGroupRow(tx, groupId);
 
         return "deleted-group";
       }
@@ -272,6 +282,35 @@ export class DrizzleGroupRepository implements GroupRepository {
         .where(and(eq(groupMembers.groupId, groupId), eq(groupMembers.userId, userId)));
 
       return "left";
+    });
+  }
+
+  // One transaction, so ownership can't be handed over between checking it and deleting the group
+  async deleteGroup(groupId: string, ownerId: string) {
+    return await this.db.transaction(async (tx): Promise<DeleteGroupResult> => {
+      // Locks the owner's row, as transferOwnership does, so a transfer either finishes first, and
+      // this finds they're no longer the owner, or waits until the group is gone
+      const [owner] = await tx
+        .select({ userId: groupMembers.userId })
+        .from(groupMembers)
+        .where(
+          and(
+            eq(groupMembers.groupId, groupId),
+            eq(groupMembers.userId, ownerId),
+            eq(groupMembers.role, "owner"),
+          ),
+        )
+        .for("update");
+
+      if (!owner) {
+        return "not-owner";
+      }
+
+      // Deleting the group's row waits for anyone joining, who holds a share lock on it
+      // (acceptInvite), and their invite is gone once it's deleted
+      await deleteGroupRow(tx, groupId);
+
+      return "deleted";
     });
   }
 

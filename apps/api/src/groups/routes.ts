@@ -70,6 +70,26 @@ export function createGroupRoutes(
 
         return c.json(toGroupResponse(group));
       })
+      // Deletes the group for everyone, even if it has other members. Only the owner can do this.
+      // Members' games stay in their own libraries
+      .delete("/:groupId", groupIdParam, async (c) => {
+        const { groupId } = c.req.valid("param");
+        const access = await getOwnerAccess(c.var.userId, groupId);
+
+        if (access === "not-found") {
+          return c.json(notFound, 404);
+        }
+        if (access === "forbidden") {
+          return c.json(ownerRequired, 403);
+        }
+
+        // Another request transferred ownership between the check above and this one
+        if ((await groupRepository.deleteGroup(groupId, c.var.userId)) === "not-owner") {
+          return c.json(ownerRequired, 403);
+        }
+
+        return c.body(null, 204);
+      })
       .get("/:groupId/members", groupIdParam, async (c) => {
         const members = await groupRepository.getGroupMembers(
           c.var.userId,

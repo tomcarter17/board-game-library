@@ -149,3 +149,44 @@ test("a member leaves a group, and the owner deletes it by leaving last", async 
   await expect(owner.getByRole("heading", { name: "Groups", level: 1 })).toBeVisible();
   await expect(owner.getByRole("link", { name: groupName })).toBeHidden();
 });
+
+test("the owner deletes a group that has other members", async ({ signedInAs }) => {
+  const groupName = `Game night ${crypto.randomUUID().slice(0, 8)}`;
+  const { page: owner } = await signedInAs("deleteOwner");
+  const { page: member } = await signedInAs("deleteMember");
+  await createGroup(owner, groupName);
+  await member.goto(await createInviteLink(owner));
+  await member.getByRole("button", { name: "Join group" }).click();
+  await expect(member.getByRole("heading", { name: groupName, level: 1 })).toBeVisible();
+
+  // The member shares a game with the group
+  await member.goto("/");
+  await createGame(member, "Cascadia");
+  await member.getByRole("link", { name: "Cascadia" }).click();
+  const shareSwitch = member.getByRole("checkbox", { name: groupName });
+  await member.getByText(groupName).click();
+  await expect(shareSwitch).toBeChecked();
+  await expect(shareSwitch).toBeEnabled();
+
+  // Only the owner can delete the group
+  await member.goto("/groups");
+  await member.getByRole("link", { name: groupName }).click();
+  await expect(member.getByRole("button", { name: "Delete group" })).toBeHidden();
+
+  // The owner deletes it, after confirming, and is taken back to their groups
+  await owner.reload();
+  await owner.getByRole("button", { name: "Delete group" }).click();
+  const dialog = owner.getByRole("alertdialog", { name: "Delete group" });
+  await expect(dialog.getByText("The 1 other member will lose access")).toBeVisible();
+  await dialog.getByRole("button", { name: "Delete group" }).click();
+  await expect(owner.getByRole("heading", { name: "Groups", level: 1 })).toBeVisible();
+  await expect(owner.getByRole("link", { name: groupName })).toBeHidden();
+
+  // The member can no longer see it, and their game stays in their library, no longer shared
+  await member.goto("/groups");
+  await expect(member.getByRole("link", { name: groupName })).toBeHidden();
+  await member.goto("/");
+  await member.getByRole("link", { name: "Cascadia" }).click();
+  await expect(member.getByRole("heading", { name: "Cascadia", level: 1 })).toBeVisible();
+  await expect(member.getByRole("checkbox", { name: groupName })).toBeHidden();
+});

@@ -99,7 +99,7 @@ export default function LeaveGroupModal({
                 {mustTransfer ? (
                   <Text color="fg.muted">
                     You're the owner of {groupName}. Before you can leave, make another member the
-                    owner from the members list.
+                    owner from the members list. Or, to close the group down, delete it.
                   </Text>
                 ) : deletesGroup ? (
                   <>

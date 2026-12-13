@@ -47,3 +47,6 @@ export type TransferOwnershipResult = "transferred" | "not-owner" | "not-member"
 // What leaving did: the sole owner leaving deletes the group. Otherwise why nothing changed: the user
 // isn't a member, or they're the owner of a group that still has other members
 export type LeaveGroupResult = "left" | "deleted-group" | "not-member" | "owner-with-members";
+
+// Why a group wasn't deleted: the caller isn't its owner (any more)
+export type DeleteGroupResult = "deleted" | "not-owner";
