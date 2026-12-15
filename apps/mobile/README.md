@@ -37,6 +37,11 @@ Xcode with an iOS simulator or Android Studio with an emulator.
    bun run start          # press i for iOS, a for Android
    ```
 
+The root Makefile has shortcuts for these: `make mobile-ios`, `make mobile-android` and `make mobile`
+(each creates `.env.local` from the example if it's missing), plus `make mobile-clean` to regenerate
+the native projects after changing `app.json`, and `make mobile-doctor` to check package versions
+against the Expo SDK.
+
 ## Configuration
 
 | Variable              | What it is                            |

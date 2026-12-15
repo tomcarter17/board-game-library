@@ -4,6 +4,7 @@
 .DEFAULT_GOAL := help
 
 API_DIR := apps/api
+MOBILE_DIR := apps/mobile
 INFRA_DIR := infra
 COMPOSE := docker compose -f $(API_DIR)/compose.yaml
 # The GitHub provider reads GITHUB_TOKEN; fall back to the gh CLI's token when it isn't set
@@ -28,6 +29,34 @@ dev: db-up ## Start the local database and all apps in dev mode
 .PHONY: storybook
 storybook: ## Start Storybook for the web app
 	bun run --cwd apps/web storybook
+
+##@ Mobile (Expo app in apps/mobile; see its README)
+
+# The app reads its API URL from here. Created from the example the first time, without
+# overwriting a copy that's been edited
+$(MOBILE_DIR)/.env.local:
+	cp $(MOBILE_DIR)/.env.example $@
+	@echo "Created $@. Edit EXPO_PUBLIC_API_URL if the app can't reach the API on localhost"
+
+.PHONY: mobile
+mobile: $(MOBILE_DIR)/.env.local ## Start the Expo bundler for an installed development build
+	bun run --cwd $(MOBILE_DIR) start
+
+.PHONY: mobile-ios
+mobile-ios: $(MOBILE_DIR)/.env.local ## Build the iOS development build and open it in a simulator
+	cd $(MOBILE_DIR) && bunx expo run:ios $(ARGS)
+
+.PHONY: mobile-android
+mobile-android: $(MOBILE_DIR)/.env.local ## Build the Android development build and open it in an emulator
+	cd $(MOBILE_DIR) && bunx expo run:android $(ARGS)
+
+.PHONY: mobile-clean
+mobile-clean: ## Delete the generated native projects, so the next build picks up app.json changes
+	rm -rf $(MOBILE_DIR)/ios $(MOBILE_DIR)/android
+
+.PHONY: mobile-doctor
+mobile-doctor: ## Check the app's config and that its packages match the Expo SDK
+	cd $(MOBILE_DIR) && bunx expo-doctor
 
 ##@ Quality
 
