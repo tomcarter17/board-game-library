@@ -4,7 +4,7 @@
 
 **Routing:** file-based, in `src/app/`. `_layout.tsx` is a stack that switches between two groups with `Stack.Protected`:
 
-- `(tabs)/`: the signed-in app. Native tabs (`expo-router/unstable-native-tabs`) matching the web app's sidebar: Games (`(games)/`, at `/`), Groups (`groups/`) and Settings (`settings/`). Each tab is a folder with its own `Stack`, so put detail screens inside it (e.g. `(games)/games/[gameId].tsx`, `groups/[groupId].tsx`). Tab icons use SF Symbols on iOS (`sf`) and Material Symbols on Android (`md`).
+- `(tabs)/`: the signed-in app. Native tabs (`expo-router/native-tabs`) matching the web app's sidebar: Games (`(games)/`, at `/`), Groups (`groups/`) and Settings (`settings/`). Each tab is a folder with its own `Stack`, so put detail screens inside it (e.g. `(games)/games/[gameId].tsx`, `groups/[groupId].tsx`). Tab icons use SF Symbols on iOS (`sf`) and Material Symbols on Android (`md`).
 - `(auth)/`: screens for signed-out users (sign-in, sign-up, username).
 
 Sign-in doesn't exist yet, so `isSignedIn` in `_layout.tsx` is hard-coded to `true`.
