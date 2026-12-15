@@ -1,19 +1,26 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
-import { useColorScheme } from "react-native";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 
-import { AnimatedSplashOverlay } from "@/components/animated-icon";
-import AppTabs from "@/components/app-tabs";
+// Loaded here so a missing or invalid API URL fails at startup, not on the first request
+import "@/config";
+import { useColorScheme } from "@/hooks/use-color-scheme";
 
-// Keep the splash screen up until AnimatedSplashOverlay hides it
-void SplashScreen.preventAutoHideAsync();
+// Sign-in doesn't exist yet, so everyone sees the tabs. Replace with the real session once the
+// sign-in issue lands
+const isSignedIn = true;
 
-export default function TabLayout() {
+export default function RootLayout() {
   const colorScheme = useColorScheme();
+
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Protected guard={isSignedIn}>
+          <Stack.Screen name="(tabs)" />
+        </Stack.Protected>
+        <Stack.Protected guard={!isSignedIn}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+      </Stack>
     </ThemeProvider>
   );
 }

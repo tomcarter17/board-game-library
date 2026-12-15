@@ -1,14 +1,13 @@
 {
   "expo": {
-    "name": "board-game-library",
+    "name": "Board Game Library",
     "slug": "board-game-library",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mobile",
+    "scheme": "boardgamelibrary",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.tomcarter17s.board-game-library",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
@@ -33,7 +32,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#1f7d61",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
