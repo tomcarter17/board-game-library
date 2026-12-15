@@ -6,9 +6,16 @@ import { BggResponseError, parseGames, parseSearchResults } from "./parse";
 describe("parseSearchResults", () => {
   it("reads IDs, names and years, decoding entities", () => {
     expect(parseSearchResults(searchXml)).toEqual([
-      { bggId: 13, name: "CATAN", yearPublished: 1995 },
-      { bggId: 926, name: "Catan: Cities & Knights", yearPublished: 1998 },
-      { bggId: 999999, name: "Catan Fan Game", yearPublished: null },
+      {
+        bggId: 134277,
+        name: "The 7 Wonders of Catan (fan expansion for Catan)",
+        yearPublished: 2012,
+      },
+      { bggId: 5824, name: "Barna fra Catan", yearPublished: 2003 },
+      { bggId: 13, name: "Catan", yearPublished: 1995 },
+      { bggId: 17419, name: "Catan 3D Collector's Edition", yearPublished: 2005 },
+      { bggId: 278, name: "Catan Card Game", yearPublished: 1996 },
+      { bggId: 21817, name: "Catan Card Game: Artisans & Benefactors", yearPublished: 2006 },
     ]);
   });
 
@@ -25,18 +32,16 @@ describe("parseGames", () => {
   it("reads the details used to fill in a game, preferring the primary name", () => {
     expect(parseGames(thingXml)[0]).toEqual({
       bggId: 13,
-      name: "CATAN",
+      name: "Catan",
       yearPublished: 1995,
       minimumPlayers: 3,
       maximumPlayers: 4,
       playingTimeMinutes: 120,
       minimumAge: 10,
-      imageUrl: "https://cf.geekdo-images.com/catan.jpg",
-      thumbnailUrl: "https://cf.geekdo-images.com/catan_t.jpg",
     });
   });
 
-  it("treats BGG's zeros and missing images as unknown", () => {
+  it("treats BGG's zeros as unknown", () => {
     expect(parseGames(thingXml)[1]).toEqual({
       bggId: 12345,
       name: "Rock 'n' Roll Prototype",
@@ -45,8 +50,6 @@ describe("parseGames", () => {
       maximumPlayers: null,
       playingTimeMinutes: null,
       minimumAge: null,
-      imageUrl: null,
-      thumbnailUrl: null,
     });
   });
 });

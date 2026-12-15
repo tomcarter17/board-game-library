@@ -17,15 +17,12 @@ const catan: CatalogGame = {
   maximumPlayers: 4,
   playingTimeMinutes: 120,
   minimumAge: 10,
-  imageUrl: "https://example.com/catan.jpg",
-  thumbnailUrl: "https://example.com/catan_t.jpg",
 };
 
 const catanResult: CatalogSearchResult = {
   catalogId: "13",
   name: "CATAN",
   yearPublished: 1995,
-  thumbnailUrl: "https://example.com/catan_t.jpg",
 };
 
 const fakeCatalog: GameCatalog = {

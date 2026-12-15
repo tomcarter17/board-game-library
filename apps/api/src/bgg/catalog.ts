@@ -21,6 +21,35 @@ const toCatalogGame = ({ bggId, ...game }: BggGame): CatalogGame => ({
   ...game,
 });
 
+// For comparing names: case, accents and punctuation don't matter
+const normalize = (text: string) =>
+  text
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
+// BGG returns every match in alphabetical order, so a popular game can be far down the list (for
+// "ticket to ride", Ticket to Ride itself was 137th of 207). Put exact matches first, then names
+// that start with the query, then names with a word that does; otherwise keep BGG's order
+export function rankByName<T extends { name: string }>(results: T[], query: string): T[] {
+  const wanted = normalize(query);
+  const rank = ({ name }: T) => {
+    const normalized = normalize(name);
+
+    if (normalized === wanted) return 0;
+    if (normalized.startsWith(wanted)) return 1;
+    if (` ${normalized}`.includes(` ${wanted}`)) return 2;
+    return 3;
+  };
+
+  return results
+    .map((result, index) => ({ result, index, rank: rank(result) }))
+    .sort((a, b) => a.rank - b.rank || a.index - b.index)
+    .map(({ result }) => result);
+}
+
 async function translateErrors<T>(call: () => Promise<T>): Promise<T> {
   try {
     return await call();
@@ -38,21 +67,16 @@ export class BggGameCatalog implements GameCatalog {
   constructor(private readonly bgg: BggClient) {}
 
   searchGames(query: string): Promise<CatalogSearchResult[]> {
-    return translateErrors(async () => {
-      const results = (await this.bgg.search(query)).slice(0, MAX_SEARCH_RESULTS);
-
-      // BGG's search has no images, so fetch the results' details too (one request for up to 20
-      // games, and cached). Name searches don't say how good a match each result is
-      const games = await this.bgg.getGames(results.map((result) => result.bggId));
-      const thumbnails = new Map(games.map((game) => [game.bggId, game.thumbnailUrl]));
-
-      return results.map(({ bggId, name, yearPublished }) => ({
-        catalogId: toCatalogId(bggId),
-        name,
-        yearPublished,
-        thumbnailUrl: thumbnails.get(bggId) ?? null,
-      }));
-    });
+    // Name searches don't say how good a match each result is, so results carry no `match`
+    return translateErrors(async () =>
+      rankByName(await this.bgg.search(query), query)
+        .slice(0, MAX_SEARCH_RESULTS)
+        .map(({ bggId, name, yearPublished }) => ({
+          catalogId: toCatalogId(bggId),
+          name,
+          yearPublished,
+        })),
+    );
   }
 
   getGame(catalogId: string) {

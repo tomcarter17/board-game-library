@@ -1,7 +1,7 @@
 import { XMLParser } from "fast-xml-parser";
 
 // Shapes of BGG XML API2 responses (https://boardgamegeek.com/wiki/page/BGG_XML_API2).
-// Written from the documented format; check them against real responses once we have a token
+// Checked against real responses (see fixtures.ts)
 
 export interface BggSearchResult {
   bggId: number;
@@ -18,8 +18,6 @@ export interface BggGame {
   maximumPlayers: number | null;
   playingTimeMinutes: number | null;
   minimumAge: number | null;
-  imageUrl: string | null;
-  thumbnailUrl: string | null;
 }
 
 export class BggResponseError extends Error {
@@ -51,8 +49,6 @@ interface XmlItem {
   maxplayers?: XmlValue;
   playingtime?: XmlValue;
   minage?: XmlValue;
-  image?: string;
-  thumbnail?: string;
 }
 
 interface XmlDocument {
@@ -114,8 +110,6 @@ export function parseGames(xml: string): BggGame[] {
       maximumPlayers: positiveInt(item.maxplayers),
       playingTimeMinutes: positiveInt(item.playingtime),
       minimumAge: positiveInt(item.minage),
-      imageUrl: item.image || null,
-      thumbnailUrl: item.thumbnail || null,
     };
   });
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { BggApiClient, BggUnavailableError } from "./client";
-import { searchXml, thingXml } from "./fixtures";
+import { emptySearchXml, expansionSearchXml, searchXml, thingXml } from "./fixtures";
 
 const thingsXml = (ids: number[]) =>
   `<items>${ids.map((id) => `<item type="boardgame" id="${id}"><name type="primary" value="Game ${id}"/></item>`).join("")}</items>`;
@@ -40,7 +40,7 @@ const status =
 
 describe("BggApiClient", () => {
   it("sends the token as a bearer token", async () => {
-    const { client, fetch, url } = setup([ok(searchXml)]);
+    const { client, fetch, url } = setup([ok(searchXml), ok(emptySearchXml)]);
 
     await client.search("Catan");
 
@@ -49,16 +49,31 @@ describe("BggApiClient", () => {
     expect(fetch.mock.calls[0]?.[1]?.headers).toEqual({ Authorization: "Bearer secret" });
   });
 
+  it("leaves expansions out of searches", async () => {
+    const { client, url } = setup([ok(searchXml), ok(expansionSearchXml)]);
+
+    const results = await client.search("catan");
+
+    expect(url(0).searchParams.get("type")).toBe("boardgame");
+    expect(url(1).searchParams.get("type")).toBe("boardgameexpansion");
+    expect(results.map((result) => result.bggId)).toEqual([5824, 13, 17419, 278]);
+  });
+
   it("caches searches until they expire", async () => {
-    const { client, fetch, advance } = setup([ok(searchXml), ok(searchXml)]);
+    const { client, fetch, advance } = setup([
+      ok(searchXml),
+      ok(expansionSearchXml),
+      ok(searchXml),
+      ok(expansionSearchXml),
+    ]);
 
     await client.search("Catan");
     await client.search(" catan ");
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledTimes(2);
 
     advance(1000);
     await client.search("catan");
-    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch).toHaveBeenCalledTimes(4);
   });
 
   it("fetches only uncached games, at most 20 per request, and remembers missing ones", async () => {
@@ -88,7 +103,7 @@ describe("BggApiClient", () => {
 
     const games = await client.getGames([13]);
 
-    expect(games[0]?.name).toBe("CATAN");
+    expect(games[0]?.name).toBe("Catan");
     expect(sleep.mock.calls.map(([ms]) => ms)).toEqual([2000, 7000]);
   });
 

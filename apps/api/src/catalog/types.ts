@@ -10,8 +10,6 @@ interface CatalogGameSummary {
   catalogId: string;
   name: string;
   yearPublished: number | null;
-  // So results can be shown with a picture, without fetching each game's details
-  thumbnailUrl: string | null;
 }
 
 export interface CatalogSearchResult extends CatalogGameSummary {
@@ -24,7 +22,6 @@ export interface CatalogGame extends CatalogGameSummary {
   maximumPlayers: number | null;
   playingTimeMinutes: number | null;
   minimumAge: number | null;
-  imageUrl: string | null;
 }
 
 // The most results a search returns

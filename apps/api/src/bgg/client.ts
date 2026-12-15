@@ -1,8 +1,9 @@
 import { type BggGame, type BggSearchResult, parseGames, parseSearchResults } from "./parse";
 
 export interface BggClient {
+  // Base games only, in BGG's (alphabetical) order
   search(query: string): Promise<BggSearchResult[]>;
-  // Games BGG doesn't have are left out, so the result may be shorter than `bggIds`
+  // Games BGG doesn't have, and expansions, are left out, so the result may be shorter than `bggIds`
   getGames(bggIds: number[]): Promise<BggGame[]>;
 }
 
@@ -67,9 +68,13 @@ export class BggApiClient implements BggClient {
       return cached;
     }
 
-    // `boardgame` also matches expansions; check whether to filter them with a real response
-    const params = new URLSearchParams({ query: key, type: "boardgame" });
-    const results = parseSearchResults(await this.get(`/search?${params.toString()}`));
+    // Searching for `boardgame` also returns expansions, and results don't say which is which. So
+    // search expansions too and leave those out (sequentially, as BGG asks)
+    const games = await this.searchType(key, "boardgame");
+    const expansions = new Set(
+      (await this.searchType(key, "boardgameexpansion")).map((result) => result.bggId),
+    );
+    const results = games.filter((result) => !expansions.has(result.bggId));
 
     this.toCache(this.searches, key, results);
 
@@ -93,6 +98,11 @@ export class BggApiClient implements BggClient {
     }
 
     return ids.flatMap((id) => this.fromCache(this.games, id) ?? []);
+  }
+
+  private async searchType(query: string, type: string) {
+    const params = new URLSearchParams({ query, type });
+    return parseSearchResults(await this.get(`/search?${params.toString()}`));
   }
 
   private async get(path: string): Promise<string> {
