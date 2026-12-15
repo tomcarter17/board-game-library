@@ -23,5 +23,25 @@ export const Default: Story = {
     isOpen: true,
     onChangeOpen: noop,
     onConfirm: () => Promise.resolve(),
+    searchCatalog: async () => [
+      { catalogId: "13", name: "Catan", yearPublished: 1995 },
+      { catalogId: "278", name: "Catan Card Game", yearPublished: 1996 },
+    ],
+    getCatalogGame: async (catalogId) => ({
+      catalogId,
+      name: catalogId === "13" ? "Catan" : "Catan Card Game",
+      yearPublished: catalogId === "13" ? 1995 : 1996,
+      minimumPlayers: 2,
+      maximumPlayers: catalogId === "13" ? 4 : 2,
+      playingTimeMinutes: 90,
+      minimumAge: 10,
+    }),
+  },
+};
+
+export const SearchUnavailable: Story = {
+  args: {
+    ...Default.args,
+    searchCatalog: () => Promise.reject(new Error("The game catalog is unavailable")),
   },
 };

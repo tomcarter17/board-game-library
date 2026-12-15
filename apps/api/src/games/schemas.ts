@@ -16,15 +16,17 @@ const createGameFields = z.object({
 const playerRange = createGameFields.pick({ minimumPlayers: true, maximumPlayers: true });
 
 /** Request body for creating a game. Used by the API to validate and by the web form (via `@board-game-library/api/schemas`). */
-export const createGameSchema = createGameFields.refine(
-  (game) => game.maximumPlayers >= game.minimumPlayers,
-  {
+export const createGameSchema = createGameFields
+  .extend({
+    // Set when the game was picked from the game catalog. Only settable on creation
+    catalogId: z.string().min(1).max(64).optional(),
+  })
+  .refine((game) => game.maximumPlayers >= game.minimumPlayers, {
     message: "Can't be below the minimum",
     path: ["maximumPlayers"],
     // Check the range whenever both counts are valid, even if other fields (e.g. name) aren't
     when: ({ value }) => playerRange.safeParse(value).success,
-  },
-);
+  });
 
 /**
  * Request body for updating a game: any subset of the create fields, but at least one.

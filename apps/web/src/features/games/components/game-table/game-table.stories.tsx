@@ -20,6 +20,7 @@ type Story = StoryObj<typeof meta>;
 const games = [
   {
     id: "1",
+    catalogId: null,
     createdAt: new Date(2025, 1, 1).toISOString(),
     maximumPlayers: 4,
     minimumPlayers: 3,
@@ -29,6 +30,7 @@ const games = [
   },
   {
     id: "2",
+    catalogId: null,
     createdAt: new Date(2025, 1, 1).toISOString(),
     maximumPlayers: 4,
     minimumPlayers: 3,
@@ -38,6 +40,7 @@ const games = [
   },
   {
     id: "3",
+    catalogId: null,
     createdAt: new Date(2025, 1, 1).toISOString(),
     maximumPlayers: 4,
     minimumPlayers: 3,

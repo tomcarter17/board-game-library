@@ -7,6 +7,9 @@ import { createAccountRoutes } from "./account/routes";
 import { requireAllowedOrigin } from "./allowed-origins";
 import { createAuth } from "./auth/better-auth";
 import { createSessionLookup, requireSession } from "./auth/middleware";
+import { BggGameCatalog } from "./bgg/catalog";
+import { BggApiClient } from "./bgg/client";
+import { createCatalogRoutes } from "./catalog/routes";
 import { db } from "./db/db";
 import { env } from "./env";
 import { DrizzleGameRepository } from "./games/repository";
@@ -22,6 +25,10 @@ const accountRepository = new DrizzleAccountRepository(db);
 const gameRepository = new DrizzleGameRepository(db);
 const profileRepository = new DrizzleProfileRepository(db);
 const groupRepository = new DrizzleGroupRepository(db);
+// The game catalog is backed by BoardGameGeek, and is off until a BGG token is configured
+const gameCatalog = env.BGG_API_TOKEN
+  ? new BggGameCatalog(new BggApiClient({ token: env.BGG_API_TOKEN }))
+  : null;
 
 const auth = createAuth(db, {
   baseUrl: env.WEB_ORIGIN,
@@ -47,6 +54,7 @@ const routes = new Hono()
   .use(requireAllowedOrigin(env.WEB_ORIGIN))
   .use(requireSession(createSessionLookup(auth)))
   .route("/account", createAccountRoutes(accountRepository))
+  .route("/catalog", createCatalogRoutes(gameCatalog))
   .route("/games", createGameRoutes(gameRepository))
   .route("/groups", createGroupRoutes(groupRepository, profileRepository))
   .route("/invites", createInviteRoutes(groupRepository, profileRepository))

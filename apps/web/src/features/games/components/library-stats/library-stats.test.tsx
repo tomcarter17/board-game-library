@@ -7,6 +7,7 @@ import LibraryStats from "./library-stats";
 
 const game = (name: string, playCount: number): Game => ({
   id: crypto.randomUUID(),
+  catalogId: null,
   name,
   playCount,
   minimumPlayers: 1,

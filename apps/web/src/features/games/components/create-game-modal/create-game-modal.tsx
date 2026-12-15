@@ -5,20 +5,30 @@ import {
   Dialog,
   type DialogOpenChangeDetails,
   Field,
+  HStack,
   Input,
   Portal,
+  Separator,
   SimpleGrid,
   Stack,
+  Text,
 } from "@chakra-ui/react";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import { formOptions, useForm } from "@tanstack/react-form";
+import { useState } from "react";
 
+import type { CatalogGame } from "@/features/catalog/api";
+
+import CatalogSearch, { type CatalogSearchProps } from "./catalog-search";
 import PlayerCountField from "./player-count-field";
 
 interface CreateGameModalProps {
   isOpen: boolean;
   onChangeOpen: (isOpen: DialogOpenChangeDetails) => void;
   onConfirm: (game: CreateGameRequest) => Promise<void>;
+  // Look games up in the game catalog, to fill in the form
+  searchCatalog: CatalogSearchProps["searchGames"];
+  getCatalogGame: CatalogSearchProps["getGame"];
 }
 
 const formOpts = formOptions({
@@ -33,15 +43,33 @@ function firstError(errors: ({ message: string } | undefined)[]) {
   return errors[0]?.message;
 }
 
-export default function CreateGameModal({ isOpen, onChangeOpen, onConfirm }: CreateGameModalProps) {
+export default function CreateGameModal({
+  isOpen,
+  onChangeOpen,
+  onConfirm,
+  searchCatalog,
+  getCatalogGame,
+}: CreateGameModalProps) {
+  // The catalog game the form was filled in from. The user can still change the details after
+  const [catalogGame, setCatalogGame] = useState<CatalogGame>();
+
   const form = useForm({
     ...formOpts,
     validators: { onChange: createGameSchema },
     onSubmit: async ({ value }) => {
-      await onConfirm(value);
+      await onConfirm(catalogGame ? { ...value, catalogId: catalogGame.catalogId } : value);
       form.reset();
+      setCatalogGame(undefined);
     },
   });
+
+  const fillFromCatalog = (game: CatalogGame) => {
+    setCatalogGame(game);
+    form.setFieldValue("name", game.name);
+    // Keep the form's counts where the catalog doesn't know them
+    if (game.minimumPlayers) form.setFieldValue("minimumPlayers", game.minimumPlayers);
+    if (game.maximumPlayers) form.setFieldValue("maximumPlayers", game.maximumPlayers);
+  };
 
   return (
     <Dialog.Root open={isOpen} onOpenChange={onChangeOpen}>
@@ -71,6 +99,30 @@ export default function CreateGameModal({ isOpen, onChangeOpen, onConfirm }: Cre
               </Dialog.Header>
               <Dialog.Body>
                 <Stack gap={5}>
+                  {catalogGame ? (
+                    <HStack justify="space-between" borderWidth="1px" rounded="lg" padding={3}>
+                      <Stack gap={0}>
+                        <Text fontSize="xs" color="fg.muted">
+                          Filled in from
+                        </Text>
+                        <Text fontWeight="medium">
+                          {catalogGame.yearPublished
+                            ? `${catalogGame.name} (${catalogGame.yearPublished})`
+                            : catalogGame.name}
+                        </Text>
+                      </Stack>
+                      <Button variant="outline" size="sm" onClick={() => setCatalogGame(undefined)}>
+                        Search again
+                      </Button>
+                    </HStack>
+                  ) : (
+                    <CatalogSearch
+                      searchGames={searchCatalog}
+                      getGame={getCatalogGame}
+                      onSelect={fillFromCatalog}
+                    />
+                  )}
+                  <Separator />
                   <form.Field name="name">
                     {(field) => {
                       const error = field.state.meta.isTouched

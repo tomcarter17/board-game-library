@@ -45,6 +45,7 @@ class InMemoryGameRepository implements GameRepository {
     const now = new Date();
     const row: GameRow = {
       ...input,
+      catalogId: input.catalogId ?? null,
       id: crypto.randomUUID(),
       playCount: 0,
       createdAt: now,
@@ -149,6 +150,36 @@ describe("game routes", () => {
     expect(response.status).toBe(201);
     expect(repository.rows[0]?.userId).toBe("alice");
     expect(await response.json()).not.toHaveProperty("userId");
+  });
+
+  it("stores the catalog ID of a game picked from the catalog", async () => {
+    const response = await as("alice", "/games", {
+      method: "POST",
+      body: { name: "Catan", minimumPlayers: 3, maximumPlayers: 4, catalogId: "13" },
+    });
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({ name: "Catan", catalogId: "13" });
+  });
+
+  it("leaves the catalog ID empty for a game added by hand", async () => {
+    const response = await as("alice", "/games", {
+      method: "POST",
+      body: { name: "Homebrew", minimumPlayers: 2, maximumPlayers: 4 },
+    });
+
+    expect(await response.json()).toMatchObject({ catalogId: null });
+  });
+
+  it("doesn't change a game's catalog ID on update", async () => {
+    const game = await createGame("alice", "Catan");
+
+    await as("alice", `/games/${game.id}`, {
+      method: "PATCH",
+      body: { name: "Catan (2nd copy)", catalogId: "13" },
+    });
+
+    expect(repository.rows[0]?.catalogId).toBeNull();
   });
 
   it("lists only the signed-in user's games", async () => {

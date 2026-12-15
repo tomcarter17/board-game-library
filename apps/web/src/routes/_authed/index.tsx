@@ -5,6 +5,7 @@ import { type ReactNode, useState } from "react";
 
 import type { Breadcrumb } from "@/components/breadcrumbs";
 import PageContainer from "@/components/page-container";
+import { getCatalogGame, searchCatalogGames } from "@/features/catalog/api";
 import {
   type CreateGameRequest,
   type Game,
@@ -60,6 +61,8 @@ function GameListPage() {
       isOpen={createModalOpen}
       onChangeOpen={({ open }) => setCreateModalOpen(open)}
       onConfirm={onConfirm}
+      searchCatalog={searchCatalogGames}
+      getCatalogGame={getCatalogGame}
     />
   );
   const hasGames = games.length > 0;

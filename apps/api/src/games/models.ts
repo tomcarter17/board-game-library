@@ -6,6 +6,9 @@ export const games = pgTable(
   "games",
   {
     id: uuid("id").primaryKey().defaultRandom(),
+    // The game's ID in the game catalog (src/catalog), when it was added from there. Several
+    // users' copies of the same game share it
+    catalogId: text("catalog_id"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     maximumPlayers: integer("maximum_players").notNull(),
     minimumPlayers: integer("minimum_players").notNull(),
