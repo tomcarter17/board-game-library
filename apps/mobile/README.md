@@ -1,56 +1,58 @@
-# Welcome to your Expo app 👋
+# Mobile app (`apps/mobile`)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The Board Game Library app for iOS and Android, built with Expo and Expo Router.
 
-## Get started
+## Run it locally
 
-1. Install dependencies
+You need the API running (see the root README; `make dev` starts it on `http://localhost:8000`), and
+Xcode with an iOS simulator or Android Studio with an emulator.
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
+1. Install dependencies from the repo root:
 
    ```bash
-   npx expo start
+   bun install
    ```
 
-In the output, you'll find options to open the app in a
+2. Point the app at your API:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+   ```bash
+   cp .env.example .env.local
+   ```
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+   `EXPO_PUBLIC_API_URL` must include the `/api` prefix. `localhost` works from the iOS simulator.
+   The Android emulator reaches your machine at `10.0.2.2`, and a physical phone needs your
+   machine's LAN address. Restart Expo after changing it: the value is baked into the bundle.
 
-## Get a fresh project
+3. Build and install the development build, the first time and after native dependencies change:
 
-When you're ready, run:
+   ```bash
+   bunx expo run:ios      # or: bunx expo run:android
+   ```
+
+   This generates the `ios/` and `android/` folders, which aren't committed.
+
+4. After that, start the bundler and open the installed app:
+
+   ```bash
+   bun run start          # press i for iOS, a for Android
+   ```
+
+## Configuration
+
+| Variable              | What it is                            |
+| --------------------- | ------------------------------------- |
+| `EXPO_PUBLIC_API_URL` | Base URL of the API, including `/api` |
+
+It's read and validated in `src/config.ts`; the app fails at startup if it's missing. Locally it
+comes from `.env.local`. EAS builds take it from the EAS environment named by their profile in
+`eas.json` (`development`, `preview` or `production`), set with
+`eas env:create --environment <name> --name EXPO_PUBLIC_API_URL --value <url>`.
+
+`EXPO_PUBLIC_*` values end up in the app bundle, so never put secrets in them.
+
+## Checks
 
 ```bash
-npm run reset-project
+bun run lint
+bun run typecheck
 ```
-
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
