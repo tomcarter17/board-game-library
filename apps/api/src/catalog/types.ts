@@ -26,9 +26,14 @@ export interface CatalogGame extends CatalogGameSummary {
 
 // The most results a search returns
 export const MAX_SEARCH_RESULTS = 20;
+// The most possible matches a barcode lookup returns. Past the first few they're rarely right
+export const MAX_POSSIBLE_BARCODE_MATCHES = 5;
 
 export interface GameCatalog {
   searchGames(query: string): Promise<CatalogSearchResult[]>;
+  // Games whose box has this barcode (normalised by normalizeBarcode), each with a `match`: one
+  // confirmed match, or possible ones, most likely first. Empty when the barcode is unknown
+  lookUpBarcode(barcode: string): Promise<CatalogSearchResult[]>;
   // undefined when the catalog has no game with that ID
   getGame(catalogId: string): Promise<CatalogGame | undefined>;
 }

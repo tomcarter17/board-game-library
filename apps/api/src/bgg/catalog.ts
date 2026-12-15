@@ -3,8 +3,10 @@ import {
   type CatalogSearchResult,
   CatalogUnavailableError,
   type GameCatalog,
+  MAX_POSSIBLE_BARCODE_MATCHES,
   MAX_SEARCH_RESULTS,
 } from "../catalog/types";
+import { GameUpcUnavailableError } from "../gameupc/client";
 import { type BggClient, BggUnavailableError } from "./client";
 import type { BggGame } from "./parse";
 
@@ -58,13 +60,30 @@ async function translateErrors<T>(call: () => Promise<T>): Promise<T> {
       throw new CatalogUnavailableError("BoardGameGeek is unavailable", { cause: error });
     }
 
+    if (error instanceof GameUpcUnavailableError) {
+      throw new CatalogUnavailableError("GameUPC is unavailable", { cause: error });
+    }
+
     throw error;
   }
 }
 
-/** The game catalog, backed by BoardGameGeek. */
+/** The BGG games a barcode belongs to: one confirmed, or possible ones, most likely first. */
+export interface BggBarcodeMatches {
+  confirmed: boolean;
+  bggIds: number[];
+}
+
+export interface BggBarcodeLookup {
+  lookUp(barcode: string): Promise<BggBarcodeMatches>;
+}
+
+/** The game catalog, backed by BoardGameGeek. Barcodes are looked up with `barcodes`, if given. */
 export class BggGameCatalog implements GameCatalog {
-  constructor(private readonly bgg: BggClient) {}
+  constructor(
+    private readonly bgg: BggClient,
+    private readonly barcodes: BggBarcodeLookup | null = null,
+  ) {}
 
   searchGames(query: string): Promise<CatalogSearchResult[]> {
     // Name searches don't say how good a match each result is, so results carry no `match`
@@ -77,6 +96,40 @@ export class BggGameCatalog implements GameCatalog {
           yearPublished,
         })),
     );
+  }
+
+  lookUpBarcode(barcode: string): Promise<CatalogSearchResult[]> {
+    const { barcodes } = this;
+
+    if (!barcodes) {
+      return Promise.reject(new CatalogUnavailableError("Barcode lookup isn't configured"));
+    }
+
+    return translateErrors(async () => {
+      const { confirmed, bggIds } = await barcodes.lookUp(barcode);
+      const candidates = confirmed ? bggIds.slice(0, 1) : bggIds;
+
+      // BGG has the authoritative names and years, and leaves out expansions, as search does. One
+      // request covers GameUPC's (up to 15) suggestions, so expansions don't crowd out base games
+      const games = new Map(
+        (await this.bgg.getGames(candidates)).map((game) => [game.bggId, game]),
+      );
+
+      return candidates
+        .flatMap((bggId) => {
+          const game = games.get(bggId);
+
+          return game
+            ? {
+                catalogId: toCatalogId(bggId),
+                name: game.name,
+                yearPublished: game.yearPublished,
+                match: confirmed ? ("confirmed" as const) : ("possible" as const),
+              }
+            : [];
+        })
+        .slice(0, MAX_POSSIBLE_BARCODE_MATCHES);
+    });
   }
 
   getGame(catalogId: string) {
