@@ -40,13 +40,13 @@ resource "vercel_project_environment_variable" "api_postgres_password" {
   sensitive = true
 }
 
-# BGG search is optional: without a token the API runs with it turned off. Once the app registered at
-# https://boardgamegeek.com/applications is approved, change the default to true and run
-# `TF_VAR_bgg_api_token=... terraform apply`. Kept separate from the token because an ephemeral
-# value can't decide whether the resource exists, and committed so later applies don't remove it
+# BGG search is optional: without a token the API runs with it turned off. It's on, using the token of
+# the app registered at https://boardgamegeek.com/applications. Kept separate from the token because
+# an ephemeral value can't decide whether the resource exists, and committed so later applies don't
+# remove it
 variable "bgg_enabled" {
   type    = bool
-  default = false
+  default = true
 }
 
 variable "bgg_api_token" {
@@ -64,6 +64,6 @@ resource "vercel_project_environment_variable" "api_bgg_api_token" {
   # Write-only, so the token never lands in state. To change it, run
   # `TF_VAR_bgg_api_token=... terraform apply -replace='vercel_project_environment_variable.api_bgg_api_token[0]'`
   value_wo  = var.bgg_api_token
-  target    = local.api_env_targets
+  target    = ["production"]
   sensitive = true
 }
