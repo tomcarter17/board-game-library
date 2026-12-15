@@ -19,6 +19,7 @@ type Story = StoryObj<typeof meta>;
 const createdAt = new Date(2026, 11, 1).toISOString();
 const game = (id: string, name: string, playCount: number): Game => ({
   id,
+  catalogId: null,
   name,
   playCount,
   minimumPlayers: 2,

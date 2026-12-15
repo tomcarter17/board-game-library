@@ -3,6 +3,8 @@ import type { GameRow, SharedGroupRow } from "./types";
 /** A game as sent over HTTP (dates serialised as ISO strings). RPC clients infer this type. */
 export type GameResponse = {
   id: string;
+  // The game's ID in the game catalog, or null if it was added by hand
+  catalogId: string | null;
   name: string;
   minimumPlayers: number;
   maximumPlayers: number;
@@ -18,6 +20,7 @@ export type GameResponse = {
 export function toGameResponse(row: GameRow): GameResponse {
   return {
     id: row.id,
+    catalogId: row.catalogId,
     name: row.name,
     minimumPlayers: row.minimumPlayers,
     maximumPlayers: row.maximumPlayers,

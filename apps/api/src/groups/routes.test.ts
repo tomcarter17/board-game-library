@@ -38,6 +38,7 @@ class InMemoryGroupRepository implements GroupRepository {
     const now = new Date();
     const game: GameRow = {
       id: crypto.randomUUID(),
+      catalogId: null,
       name,
       minimumPlayers: 2,
       maximumPlayers: 4,
