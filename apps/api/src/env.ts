@@ -15,6 +15,11 @@ const envSchema = dbEnvSchema.extend({
   // Token of the app registered at https://boardgamegeek.com/applications. Without it, BGG search
   // is unavailable and games are added by hand
   BGG_API_TOKEN: z.string().min(1).optional(),
+  // Key for GameUPC, which maps barcodes to BGG games. Without it, barcode lookup is unavailable
+  GAMEUPC_API_KEY: z.string().min(1).optional(),
+  // GameUPC's production server. For development, use https://api.gameupc.com/test with the key
+  // test_test_test_test_test (its data is wiped from time to time)
+  GAMEUPC_API_URL: z.url().default("https://api.gameupc.com/v1"),
 });
 
 export const env = parseEnv(envSchema);

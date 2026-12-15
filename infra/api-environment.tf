@@ -67,3 +67,30 @@ resource "vercel_project_environment_variable" "api_bgg_api_token" {
   target    = ["production"]
   sensitive = true
 }
+
+# Barcode lookup is optional too: without a key the API runs with it turned off. Once GameUPC has
+# sent a production key, change the default to true and run `TF_VAR_gameupc_api_key=... terraform
+# apply` (with the BGG token too). The API uses GameUPC's production server by default
+variable "gameupc_enabled" {
+  type    = bool
+  default = false
+}
+
+variable "gameupc_api_key" {
+  type      = string
+  default   = null
+  ephemeral = true
+  sensitive = true
+}
+
+resource "vercel_project_environment_variable" "api_gameupc_api_key" {
+  count = var.gameupc_enabled ? 1 : 0
+
+  project_id = vercel_project.api.id
+  key        = "GAMEUPC_API_KEY"
+  # Write-only, so the key never lands in state. To change it, run
+  # `TF_VAR_gameupc_api_key=... terraform apply -replace='vercel_project_environment_variable.api_gameupc_api_key[0]'`
+  value_wo  = var.gameupc_api_key
+  target    = ["production"]
+  sensitive = true
+}

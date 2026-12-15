@@ -14,6 +14,7 @@ import { db } from "./db/db";
 import { env } from "./env";
 import { DrizzleGameRepository } from "./games/repository";
 import { createGameRoutes } from "./games/routes";
+import { GameUpcClient } from "./gameupc/client";
 import { createInviteRoutes } from "./groups/invite-routes";
 import { DrizzleGroupRepository } from "./groups/repository";
 import { createGroupRoutes } from "./groups/routes";
@@ -25,9 +26,15 @@ const accountRepository = new DrizzleAccountRepository(db);
 const gameRepository = new DrizzleGameRepository(db);
 const profileRepository = new DrizzleProfileRepository(db);
 const groupRepository = new DrizzleGroupRepository(db);
-// The game catalog is backed by BoardGameGeek, and is off until a BGG token is configured
+// The game catalog is backed by BoardGameGeek, and is off until a BGG token is configured. Barcode
+// lookup also needs a GameUPC key
 const gameCatalog = env.BGG_API_TOKEN
-  ? new BggGameCatalog(new BggApiClient({ token: env.BGG_API_TOKEN }))
+  ? new BggGameCatalog(
+      new BggApiClient({ token: env.BGG_API_TOKEN }),
+      env.GAMEUPC_API_KEY
+        ? new GameUpcClient({ baseUrl: env.GAMEUPC_API_URL, apiKey: env.GAMEUPC_API_KEY })
+        : null,
+    )
   : null;
 
 const auth = createAuth(db, {

@@ -1,3 +1,4 @@
+import { TtlCache } from "../cache";
 import { type BggGame, type BggSearchResult, parseGames, parseSearchResults } from "./parse";
 
 export interface BggClient {
@@ -29,11 +30,6 @@ export interface BggApiClientOptions {
   maxAttempts?: number;
 }
 
-interface CacheEntry<T> {
-  expiresAt: number;
-  value: T;
-}
-
 /**
  * Calls BGG's XML API2 from the server, so the token never reaches the app.
  *
@@ -44,25 +40,28 @@ export class BggApiClient implements BggClient {
   private readonly baseUrl: string;
   private readonly fetch: typeof fetch;
   private readonly sleep: (ms: number) => Promise<void>;
-  private readonly now: () => number;
-  private readonly cacheTtlMs: number;
   private readonly maxAttempts: number;
-  private readonly searches = new Map<string, CacheEntry<BggSearchResult[]>>();
+  private readonly searches: TtlCache<string, BggSearchResult[]>;
   // null records that BGG has no game with that ID, so we don't ask again
-  private readonly games = new Map<number, CacheEntry<BggGame | null>>();
+  private readonly games: TtlCache<number, BggGame | null>;
 
   constructor(private readonly options: BggApiClientOptions) {
     this.baseUrl = options.baseUrl ?? "https://boardgamegeek.com/xmlapi2";
     this.fetch = options.fetch ?? fetch;
     this.sleep = options.sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
-    this.now = options.now ?? Date.now;
-    this.cacheTtlMs = options.cacheTtlMs ?? DAY_MS;
+    const cacheOptions = {
+      ttlMs: options.cacheTtlMs ?? DAY_MS,
+      maxEntries: MAX_CACHE_ENTRIES,
+      now: options.now,
+    };
+    this.searches = new TtlCache(cacheOptions);
+    this.games = new TtlCache(cacheOptions);
     this.maxAttempts = options.maxAttempts ?? 4;
   }
 
   async search(query: string): Promise<BggSearchResult[]> {
     const key = query.trim().toLowerCase();
-    const cached = this.fromCache(this.searches, key);
+    const cached = this.searches.get(key);
 
     if (cached) {
       return cached;
@@ -76,14 +75,14 @@ export class BggApiClient implements BggClient {
     );
     const results = games.filter((result) => !expansions.has(result.bggId));
 
-    this.toCache(this.searches, key, results);
+    this.searches.set(key, results);
 
     return results;
   }
 
   async getGames(bggIds: number[]): Promise<BggGame[]> {
     const ids = [...new Set(bggIds)];
-    const missing = ids.filter((id) => this.fromCache(this.games, id) === undefined);
+    const missing = ids.filter((id) => this.games.get(id) === undefined);
 
     for (let start = 0; start < missing.length; start += MAX_IDS_PER_REQUEST) {
       const chunk = missing.slice(start, start + MAX_IDS_PER_REQUEST);
@@ -93,11 +92,11 @@ export class BggApiClient implements BggClient {
       );
 
       for (const id of chunk) {
-        this.toCache(this.games, id, found.get(id) ?? null);
+        this.games.set(id, found.get(id) ?? null);
       }
     }
 
-    return ids.flatMap((id) => this.fromCache(this.games, id) ?? []);
+    return ids.flatMap((id) => this.games.get(id) ?? []);
   }
 
   private async searchType(query: string, type: string) {
@@ -144,29 +143,5 @@ export class BggApiClient implements BggClient {
 
     // BGG suggests about 5 seconds between requests
     return response.status === 202 ? 2000 : 5000 * 2 ** (attempt - 1);
-  }
-
-  private fromCache<K, T>(cache: Map<K, CacheEntry<T>>, key: K): T | undefined {
-    const entry = cache.get(key);
-
-    if (!entry) {
-      return undefined;
-    }
-
-    if (entry.expiresAt <= this.now()) {
-      cache.delete(key);
-      return undefined;
-    }
-
-    return entry.value;
-  }
-
-  private toCache<K, T>(cache: Map<K, CacheEntry<T>>, key: K, value: T) {
-    // Maps keep insertion order, so this drops the oldest entry
-    if (cache.size >= MAX_CACHE_ENTRIES) {
-      cache.delete(cache.keys().next().value as K);
-    }
-
-    cache.set(key, { expiresAt: this.now() + this.cacheTtlMs, value });
   }
 }
