@@ -5,6 +5,11 @@
 
 API_DIR := apps/api
 MOBILE_DIR := apps/mobile
+# For `make mobile-e2e`: the platform to test and the bundler's address
+PLATFORM ?= ios
+METRO_URL ?= http://localhost:8081
+# adb is often not on PATH; fall back to Android Studio's default SDK location
+ADB ?= $(or $(shell command -v adb),$(HOME)/Library/Android/sdk/platform-tools/adb)
 INFRA_DIR := infra
 COMPOSE := docker compose -f $(API_DIR)/compose.yaml
 # The GitHub provider reads GITHUB_TOKEN; fall back to the gh CLI's token when it isn't set
@@ -49,6 +54,30 @@ mobile-ios: $(MOBILE_DIR)/.env.local ## Build the iOS development build and open
 .PHONY: mobile-android
 mobile-android: $(MOBILE_DIR)/.env.local ## Build the Android development build and open it in an emulator
 	cd $(MOBILE_DIR) && bunx expo run:android $(ARGS)
+
+# Gets the bundler ready for the end-to-end flows on BUNDLE_PLATFORMS
+BUNDLE_PLATFORMS ?= $(PLATFORM)
+.PHONY: mobile-bundler-ready
+mobile-bundler-ready:
+	@curl -sf $(METRO_URL)/status >/dev/null || { echo "The bundler isn't running: start it with make mobile"; exit 1; }
+	@# Let a running Android emulator reach the bundler at localhost
+	@case "$(BUNDLE_PLATFORMS)" in *android*) $(ADB) get-state >/dev/null 2>&1 && \
+		$(ADB) reverse tcp:8081 tcp:8081 >/dev/null;; esac; true
+	@# Build the bundles up front, so the app doesn't sit on Metro's loading screen during a flow
+	@for platform in $(BUNDLE_PLATFORMS); do \
+		curl -sf -o /dev/null "$(METRO_URL)/.expo/.virtual-metro-entry.bundle?platform=$$platform&dev=true"; done
+
+.PHONY: mobile-e2e
+mobile-e2e: mobile-bundler-ready ## Run the mobile end-to-end flows (PLATFORM=android for Android). Needs `make mobile`
+	cd $(MOBILE_DIR) && MAESTRO_CLI_NO_ANALYTICS=1 maestro --platform $(PLATFORM) test \
+		-e METRO_URL=$(METRO_URL) $(ARGS) .maestro
+
+.PHONY: mobile-e2e-studio
+mobile-e2e-studio: BUNDLE_PLATFORMS := ios android
+mobile-e2e-studio: mobile-bundler-ready ## Open the end-to-end flows in the Maestro Studio app. Needs `make mobile`
+	@open -Ra "Maestro Studio" 2>/dev/null || { echo "Maestro Studio isn't installed: download it from https://studio.maestro.dev/MaestroStudio.dmg"; exit 1; }
+	open -a "Maestro Studio"
+	@echo "In Maestro Studio, open $(CURDIR)/$(MOBILE_DIR)/.maestro as the workspace and pick a device at the top"
 
 .PHONY: mobile-clean
 mobile-clean: ## Delete the generated native projects, so the next build picks up app.json changes

@@ -1,0 +1,33 @@
+# Opens the development build and loads the JavaScript from Metro, skipping the dev launcher.
+# METRO_URL is the bundler's address: `make mobile-e2e` passes it, and it defaults to localhost
+# The app's ID differs by platform (from app.json). Worked out here rather than passed in, so the
+# flows also run from Maestro Studio without any setup
+appId: "${maestro.platform == 'android' ? 'com.tomcarter17s.boardgamelibrary' : 'com.tomcarter17s.board-game-library'}"
+tags:
+  - subflow
+---
+- launchApp:
+    clearState: true
+    # After clearState the dev menu opens over the app on first launch. iOS reads launch arguments
+    # as user defaults, so these switch that off
+    arguments:
+      EXDevMenuShowsAtLaunch: false
+      EXDevMenuIsOnboardingFinished: true
+# Wait for the dev launcher to finish starting: on Android it drops a link that arrives during a
+# cold start and stays on its home screen
+- extendedWaitUntil:
+    visible: "Development Build"
+    timeout: 30000
+    optional: true
+# The link `expo run` uses: load from Metro, without the dev menu opening at launch, its
+# onboarding or its floating button
+- openLink: "exp+board-game-library://?__expo_url=${encodeURIComponent(METRO_URL || 'http://localhost:8081')}&__expo_disable_auto_launch=1&__expo_disable_onboarding=1&__expo_disable_fab=1"
+# iOS asks before an app opens its own link from outside. Don't wait for the screen to settle
+# after the tap: Metro's animated "Bundling…" banner keeps it moving until the app loads
+- tapOn:
+    text: "Open"
+    optional: true
+    waitToSettleTimeoutMs: 500
+- extendedWaitUntil:
+    visible: "Games"
+    timeout: 60000
