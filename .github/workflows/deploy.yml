@@ -14,8 +14,6 @@ jobs:
   checks:
     name: Checks
     uses: ./.github/workflows/quality.yml
-    # For the Docker Hub token the end-to-end tests sign in with
-    secrets: inherit
 
   deploy-api:
     name: Deploy API
