@@ -55,6 +55,12 @@ jobs:
     services:
       postgres:
         image: postgres:18.1-alpine
+        # Docker Hub rate-limits anonymous pulls by IP, and runners share IPs, so sign in. The
+        # username is a repository variable and the token a secret (see infra/ci.tf). Until both
+        # are set, the runner pulls anonymously
+        credentials:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
         env:
           POSTGRES_USER: e2e
           POSTGRES_PASSWORD: e2e
