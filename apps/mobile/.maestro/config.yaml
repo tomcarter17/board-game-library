@@ -1,0 +1,5 @@
+# Maestro workspace config (see AGENTS.md). Runs every flow in this folder except the subflows
+flows:
+  - "*.yaml"
+excludeTags:
+  - subflow

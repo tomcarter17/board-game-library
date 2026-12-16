@@ -38,9 +38,9 @@ Xcode with an iOS simulator or Android Studio with an emulator.
    ```
 
 The root Makefile has shortcuts for these: `make mobile-ios`, `make mobile-android` and `make mobile`
-(each creates `.env.local` from the example if it's missing), plus `make mobile-clean` to regenerate
-the native projects after changing `app.json`, and `make mobile-doctor` to check package versions
-against the Expo SDK.
+(each creates `.env.local` from the example if it's missing), plus `make mobile-e2e` to run the
+end-to-end tests (see below), `make mobile-clean` to regenerate the native projects after changing
+`app.json`, and `make mobile-doctor` to check package versions against the Expo SDK.
 
 ## Configuration
 
@@ -60,4 +60,34 @@ comes from `.env.local`. EAS builds take it from the EAS environment named by th
 ```bash
 bun run lint
 bun run typecheck
+bun run test           # Component tests (Vitest), run once as iOS and once as Android
 ```
+
+## End-to-end tests
+
+The flows in `.maestro/` drive the real development build in a simulator or emulator with
+[Maestro](https://docs.maestro.dev). They need:
+
+- the Maestro CLI (`curl -fsSL "https://get.maestro.mobile.dev" | bash`) and Java 17 or newer
+- the development build installed on a booted iOS simulator or Android emulator (step 3 above)
+- the bundler running (`make mobile`)
+
+Then, from the repo root:
+
+```bash
+make mobile-e2e                   # iOS simulator
+make mobile-e2e PLATFORM=android  # Android emulator
+```
+
+For Android, the target forwards the emulator's port 8081 to your machine with `adb reverse`, so the
+app can reach the bundler at `localhost`. Pass extra Maestro options with `ARGS`, e.g.
+`ARGS="--debug-output=./maestro-debug"`. When a flow fails, Maestro saves screenshots and logs under
+`~/.maestro/tests/`.
+
+To write, run or debug flows in a UI, use the
+[Maestro Studio](https://studio.maestro.dev/MaestroStudio.dmg) desktop app (the CLI's
+`maestro studio` no longer includes it). With the bundler running, `make mobile-e2e-studio` gets it
+ready for both platforms and opens the app. Open `apps/mobile/.maestro` as the workspace (Maestro
+only finds flows at the top level of the workspace folder, so the repo root or `apps/mobile` won't
+work), then pick a simulator or emulator at the top. The flows need no environment or variables
+set up in Studio.

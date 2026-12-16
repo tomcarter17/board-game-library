@@ -15,11 +15,25 @@ Sign-in doesn't exist yet, so `isSignedIn` in `_layout.tsx` is hard-coded to `tr
 
 **Code layout:** `src/components/` for shared components, `src/hooks/` for hooks, `src/constants/` for constants. The `@/` import alias points at `src/`.
 
+## Testing
+
+**Component tests:** Vitest with `vitest-expo`, which runs the app's real React Native JavaScript and mocks only the native side, and React Native Testing Library. Each test file runs twice, once as iOS and once as Android, so platform-specific files (`.ios.tsx`, `.android.tsx`) and `Platform.OS` checks are covered on both. Put tests next to the code as `*.test.tsx`.
+
+- Import `render`, `screen` and `userEvent` from `src/utils/test-utils.tsx`, not from `@testing-library/react-native` directly: it wraps components in `SafeAreaProvider` with fixed insets. Query by accessible role and text.
+- To test routing, use `renderRouter("./src/app", { initialUrl })` from `vitest-expo/router`, which renders the real routes (see `src/navigation.test.tsx`).
+- Mocks every test needs go in `src/test-setup.mocks.tsx`. It stands in for the native tabs from `react-native-screens`, because the preset's mock predates them.
+
+**End-to-end flows:** Maestro, in `.maestro/`. Each top-level `*.yaml` file is a flow. Shared steps go in `.maestro/subflows/`, tagged `subflow` so they don't run on their own. Start each flow with `- runFlow: subflows/open-app.yaml`, which launches the development build from a clean state, loads it from the bundler past the dev launcher, and waits for the tab bar. The app's ID differs between iOS and Android, so copy the `appId:` line from `tabs.yaml`, which picks it from `maestro.platform`. Flows don't depend on variables passed in (`METRO_URL` defaults to localhost), so they also run from Maestro Studio without setup. Find elements by their visible text, which is the same on both platforms.
+
 ## Common Commands
 
 ```bash
 bunx expo run:ios        # Build and install the development build (also run:android)
 bun run start            # Start the bundler for an installed development build
+bun run test             # Component tests, as iOS and Android
+bun run test:watch       # Component tests in watch mode
 bun run lint
 bun run typecheck
+make mobile-e2e          # From the repo root: Maestro flows on iOS (PLATFORM=android for Android)
+make mobile-e2e-studio   # From the repo root: open the flows in the Maestro Studio app
 ```

@@ -9,6 +9,8 @@
     "lint": "oxlint .",
     "lint:fix": "oxlint --fix .",
     "start": "expo start",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "typecheck": "tsc -p .",
     "web": "expo start --web"
   },
@@ -40,9 +42,17 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@babel/core": "7.29.19",
+    "@babel/runtime": "7.29.19",
     "@board-game-library/tsconfig": "workspace:*",
+    "@testing-library/react-native": "14.1.1",
     "@types/react": "19.3.3",
-    "typescript": "catalog:"
+    "test-renderer": "1.3.0",
+    "typescript": "catalog:",
+    "vite": "8.4.2",
+    "vitest": "catalog:",
+    "vitest-expo": "58.1.0",
+    "vitest-native": "0.15.1"
   },
   "expo": {
     "install": {

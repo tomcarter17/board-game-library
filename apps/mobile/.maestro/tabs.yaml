@@ -1,0 +1,16 @@
+# The app opens on the Games tab, and the tab bar switches between Games, Groups and Settings
+# The app's ID differs by platform (from app.json). Worked out here rather than passed in, so the
+# flows also run from Maestro Studio without any setup
+appId: "${maestro.platform == 'android' ? 'com.tomcarter17s.boardgamelibrary' : 'com.tomcarter17s.board-game-library'}"
+---
+- runFlow: subflows/open-app.yaml
+- assertVisible: "Your games will appear here."
+
+- tapOn: "Groups"
+- assertVisible: "Your groups will appear here."
+
+- tapOn: "Settings"
+- assertVisible: "Your account settings will appear here."
+
+- tapOn: "Games"
+- assertVisible: "Your games will appear here."
