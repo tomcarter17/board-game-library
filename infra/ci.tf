@@ -1,6 +1,7 @@
 # CI (.github/workflows/quality.yml) signs in to Docker Hub to pull the end-to-end tests' Postgres
-# image, because Docker Hub rate-limits anonymous pulls and GitHub's runners share IPs. Until both
-# the username and the token are set, CI pulls anonymously.
+# image, because Docker Hub rate-limits anonymous pulls and GitHub's runners share IPs. Both the
+# username and the token must be set: the runner rejects an empty username rather than pulling
+# anonymously, so the end-to-end job fails until they are.
 #
 # To set it up:
 #   1. Create a Docker Hub personal access token with "Public Repo Read-only" access, and set it
@@ -11,8 +12,8 @@
 
 variable "dockerhub_username" {
   type        = string
-  description = "Docker Hub account CI pulls images as, or null to pull anonymously"
-  default     = "tomcarter17"
+  description = "Docker Hub account CI pulls images as"
+  default     = "tomcarter107"
 }
 
 resource "github_actions_variable" "dockerhub_username" {
