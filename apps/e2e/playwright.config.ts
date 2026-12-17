@@ -69,6 +69,8 @@ export default defineConfig({
       env: {
         PORT: String(API_PORT),
         WEB_ORIGIN: WEB_URL,
+        // The mobile app's origin, which tests/mobile-client.spec.ts sends as the app does
+        APP_ORIGINS: "boardgamelibrary://",
         AUTH_SECRET: randomBytes(32).toString("base64"),
         PROXY_SECRET: proxySecret,
         POSTGRES_HOST: database.hostname,

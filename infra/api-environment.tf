@@ -7,9 +7,12 @@ locals {
     POSTGRES_USER = neon_role.app.name
     # Neon only accepts TLS connections
     POSTGRES_SSL = "true"
-    # The web app's custom domain. Browsers reach the API, auth included, through its proxy, and
-    # requests that change state must come from it (CSRF protection)
+    # The web app's custom domain. Every client reaches the API, auth included, through its proxy,
+    # and requests that change state must come from it or APP_ORIGINS (CSRF protection)
     WEB_ORIGIN = "https://${local.web_domain}"
+    # The mobile app's URL scheme (apps/mobile/app.json). It sends this as Origin through the web
+    # app's proxy, and the API trusts it alongside WEB_ORIGIN (docs/adr/0005)
+    APP_ORIGINS = "boardgamelibrary://"
   }
 }
 

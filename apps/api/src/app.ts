@@ -39,6 +39,7 @@ const gameCatalog = env.BGG_API_TOKEN
 
 const auth = createAuth(db, {
   baseUrl: env.WEB_ORIGIN,
+  appOrigins: env.APP_ORIGINS,
   secret: env.AUTH_SECRET,
 });
 
@@ -49,8 +50,9 @@ app.use(logger());
 // Public, so tools such as the end-to-end tests can tell the API is up
 app.get("/health", (c) => c.json({ status: "ok" }));
 
-// Browsers reach the API only through the web app (its /api proxy, or server-side rendering), so
-// there's no CORS: every request the API answers comes from the web app's server
+// Every client reaches the API through the web app: browsers and native apps through its /api
+// proxy, and server-side rendering directly. So there's no CORS: every request the API answers
+// comes from the web app's server (docs/adr/0003, 0005)
 app.use(requireProxy(env.PROXY_SECRET));
 
 // Sign-up, sign-in and sessions
@@ -58,7 +60,7 @@ app.on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw));
 
 // Typed without the /api prefix so clients use the same base URL as before (…/api)
 const routes = new Hono()
-  .use(requireAllowedOrigin(env.WEB_ORIGIN))
+  .use(requireAllowedOrigin([env.WEB_ORIGIN, ...env.APP_ORIGINS]))
   .use(requireSession(createSessionLookup(auth)))
   .route("/account", createAccountRoutes(accountRepository))
   .route("/catalog", createCatalogRoutes(gameCatalog))

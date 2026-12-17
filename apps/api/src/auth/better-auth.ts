@@ -7,17 +7,21 @@ import { accounts, rateLimits, sessions, users, verifications } from "./models";
 
 export interface AuthOptions {
   baseUrl: string;
+  // Native apps' origins, e.g. `boardgamelibrary://`, trusted alongside baseUrl
+  appOrigins: readonly string[];
   secret: string;
 }
 
 // Email and password sign-in, with sessions in a cookie on the web app's domain. The web app passes
-// the cookie on with every request, and the API's own routes check it (requireSession, middleware.ts)
+// the cookie on with every request, and the API's own routes check it (requireSession, middleware.ts).
+// Native apps keep the cookie in secure storage and send it themselves (docs/adr/0005)
 export function createAuth(db: DrizzleDb, options: AuthOptions) {
   return betterAuth({
     appName: "Board game library",
-    // The web app's origin. It's also the only origin Better Auth trusts: on requests that change
-    // state it checks the browser's Origin header, which the proxy passes on, against it
+    // The web app's origin, which Better Auth always trusts. On requests that change state it
+    // checks the client's Origin header, which the proxy passes on, against it and trustedOrigins
     baseURL: options.baseUrl,
+    trustedOrigins: [...options.appOrigins],
     // The same path the web app's proxy serves, so URLs Better Auth builds work through it
     basePath: "/api/auth",
     secret: options.secret,
@@ -38,6 +42,9 @@ export function createAuth(db: DrizzleDb, options: AuthOptions) {
     // per 10 seconds per IP, which local end-to-end runs would hit
     rateLimit: { storage: "database", modelName: "rateLimits" },
     advanced: {
+      // Better Auth skips its Origin check when it thinks it's running under test. Always check, so
+      // tests exercise the same CSRF protection as production
+      disableOriginCheck: false,
       // Set by the web app, which the API only accepts requests from (PROXY_SECRET)
       ipAddress: { ipAddressHeaders: [PROXY_CLIENT_IP_HEADER] },
       // UUIDs, like the IDs of users moved from Neon Auth. The columns are text, so the database
