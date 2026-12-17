@@ -4,8 +4,9 @@ The Board Game Library app for iOS and Android, built with Expo and Expo Router.
 
 ## Run it locally
 
-You need the API running (see the root README; `make dev` starts it on `http://localhost:8000`), and
-Xcode with an iOS simulator or Android Studio with an emulator.
+You need the web app and the API running (see the root README; `make dev` starts both, with the web
+app on `http://localhost:3000`), and Xcode with an iOS simulator or Android Studio with an emulator.
+The app reaches the API through the web app's `/api` proxy, as the browser does.
 
 1. Install dependencies from the repo root:
 
@@ -19,9 +20,10 @@ Xcode with an iOS simulator or Android Studio with an emulator.
    cp .env.example .env.local
    ```
 
-   `EXPO_PUBLIC_API_URL` must include the `/api` prefix. `localhost` works from the iOS simulator.
-   The Android emulator reaches your machine at `10.0.2.2`, and a physical phone needs your
-   machine's LAN address. Restart Expo after changing it: the value is baked into the bundle.
+   `EXPO_PUBLIC_API_URL` is the web app's URL with the `/api` prefix, not the API's own URL: the API
+   only answers requests that come through the web app's proxy. `localhost` works from the iOS
+   simulator. The Android emulator reaches your machine at `10.0.2.2`, and a physical phone needs
+   your machine's LAN address. Restart Expo after changing it: the value is baked into the bundle.
 
 3. Build and install the development build, the first time and after native dependencies change:
 
@@ -44,9 +46,9 @@ end-to-end tests (see below), `make mobile-clean` to regenerate the native proje
 
 ## Configuration
 
-| Variable              | What it is                            |
-| --------------------- | ------------------------------------- |
-| `EXPO_PUBLIC_API_URL` | Base URL of the API, including `/api` |
+| Variable              | What it is                          |
+| --------------------- | ----------------------------------- |
+| `EXPO_PUBLIC_API_URL` | The web app's URL, including `/api` |
 
 It's read and validated in `src/config.ts`; the app fails at startup if it's missing. Locally it
 comes from `.env.local`. EAS builds take it from the EAS environment named by their profile in

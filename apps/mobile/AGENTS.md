@@ -11,6 +11,8 @@ Sign-in doesn't exist yet, so `isSignedIn` in `_layout.tsx` is hard-coded to `tr
 
 **Config:** read environment variables only in `src/config.ts`, validated with zod. Expo inlines `EXPO_PUBLIC_*` variables at build time, and only when read by full name (`process.env.EXPO_PUBLIC_API_URL`). They end up in the app bundle, so no secrets.
 
+**API and auth:** the app reaches the API through the web app's `/api` proxy, as the browser does (docs/adr/0005), so `EXPO_PUBLIC_API_URL` is the web app's URL. `src/auth/client.ts` has the Better Auth client (`authClient`), with Better Auth's Expo plugin, which keeps the session cookie in secure storage. Every request must send `Origin: boardgamelibrary://` (`APP_ORIGIN`), or the API rejects requests that change state; `authClient` adds it itself. For the API's own routes, send `getApiHeaders()` (the cookie and the origin) and pass `credentials: "omit"`, so the platform's own cookie store never sends a stale session. In tests, mock `expo-secure-store` with an in-memory store (see `src/auth/client.test.ts`): the test environment's native stub stores nothing.
+
 **UI:** temporary until the component library and design tokens issues land. `src/constants/theme.ts` has light and dark colours (`tint` is the brand green), `useTheme()` returns the current set, and `ThemedText`/`ThemedView` apply them. `PlaceholderScreen` stands in for screens not built yet.
 
 **Code layout:** `src/components/` for shared components, `src/hooks/` for hooks, `src/constants/` for constants. The `@/` import alias points at `src/`.
