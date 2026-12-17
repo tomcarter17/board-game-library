@@ -1,12 +1,25 @@
 import * as z from "zod";
 
+import { appOriginSchema } from "./allowed-origins";
 import { dbEnvSchema, parseEnv } from "./db/env";
 
 const envSchema = dbEnvSchema.extend({
-  // The web app's origin. Browsers reach the API, auth included, through the web app's proxy, so
-  // this is where auth lives as far as they're concerned. Requests that change state must come
-  // from it (allowed-origins.ts, and Better Auth's own check)
+  // The web app's origin. Every client reaches the API, auth included, through the web app's proxy,
+  // so this is where auth lives as far as they're concerned. Requests that change state must come
+  // from it or from APP_ORIGINS (allowed-origins.ts, and Better Auth's own check)
   WEB_ORIGIN: z.url().transform((url) => new URL(url).origin),
+  // Comma-separated origins of native apps allowed to change state, e.g. `boardgamelibrary://` for
+  // the mobile app (docs/adr/0005). Empty, the default, lets in only the web app
+  APP_ORIGINS: z
+    .string()
+    .default("")
+    .transform((value) =>
+      value
+        .split(",")
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+    )
+    .pipe(z.array(appOriginSchema)),
   // Signs session cookies. Changing it signs everyone out
   AUTH_SECRET: z.string().min(32),
   // Shared with the web app. Only requests carrying it are answered, so the client IP the web app

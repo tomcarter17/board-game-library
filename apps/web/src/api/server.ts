@@ -8,10 +8,12 @@ import { getServerEnv } from "./server-env";
 
 // The browser never calls the API directly. It calls this app's /api, which forwards here
 // (src/routes/api/$.ts), so the session cookie stays on this app's domain and reaches the API with
-// every request. During SSR, this app calls the API itself, passing on the visitor's cookie
+// every request. The mobile app calls the same /api, sending the cookie and its own origin as
+// headers (docs/adr/0005). During SSR, this app calls the API itself, passing on the visitor's
+// cookie
 
-// Passed on from the browser. Cookie carries the session; Origin is checked by the API on requests
-// that change state
+// Passed on from the client. Cookie carries the session; Origin is checked by the API on requests
+// that change state. The mobile app sets both itself
 const FORWARDED_REQUEST_HEADERS = [
   "accept",
   "accept-language",
