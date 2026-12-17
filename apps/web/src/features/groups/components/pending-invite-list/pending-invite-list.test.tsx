@@ -1,6 +1,6 @@
+import type { GroupInvite } from "@board-game-library/data";
 import { expect, it, vi } from "vitest";
 
-import type { GroupInvite } from "@/features/groups/api";
 import { render } from "@/utils/test-utils";
 
 import PendingInviteList from "./pending-invite-list";

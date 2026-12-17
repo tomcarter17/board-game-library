@@ -1,0 +1,28 @@
+{
+  "name": "@board-game-library/data",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "test": "vitest run",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@board-game-library/api": "workspace:*",
+    "hono": "catalog:"
+  },
+  "devDependencies": {
+    "@babel/runtime": "7.29.19",
+    "@board-game-library/tsconfig": "workspace:*",
+    "@tanstack/react-query": "5.108.7",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.108.7"
+  }
+}

@@ -1,6 +1,6 @@
+import type { GroupMember } from "@board-game-library/data";
 import { expect, it, vi } from "vitest";
 
-import type { GroupMember } from "@/features/groups/api";
 import { render } from "@/utils/test-utils";
 
 import MemberList from "./member-list";

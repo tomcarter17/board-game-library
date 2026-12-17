@@ -1,6 +1,6 @@
+import type { Game } from "@board-game-library/data";
 import { expect, it } from "vitest";
 
-import type { Game } from "@/features/games/api";
 import { render } from "@/utils/test-utils";
 
 import LibraryStats from "./library-stats";

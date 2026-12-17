@@ -1,6 +1,5 @@
+import type { Game } from "@board-game-library/data";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-
-import type { Game } from "@/features/games/api";
 
 import LibraryStats from "./library-stats";
 

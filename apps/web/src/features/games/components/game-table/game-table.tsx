@@ -1,3 +1,4 @@
+import { type Game, formatPlayers, pluralize } from "@board-game-library/data";
 import { Badge, EmptyState, Flex, HStack, Link, Text, VStack } from "@chakra-ui/react";
 import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
@@ -6,9 +7,6 @@ import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-tab
 import type { ReactNode } from "react";
 
 import Table from "@/components/table";
-import type { Game } from "@/features/games/api";
-import { formatPlayers } from "@/features/games/format";
-import { pluralize } from "@/utils/format";
 
 import RowActions from "./row-actions";
 

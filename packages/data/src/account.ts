@@ -1,10 +1,8 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "@tanstack/react-router";
 import { DetailedError, type InferResponseType, parseResponse } from "hono/client";
 
-import { getApiClient } from "@/api/client";
-import { QUERY_KEYS } from "@/api/query-keys";
-import { getAuthClient } from "@/auth/client";
+import { getApiClient } from "./client";
+import { QUERY_KEYS } from "./query-keys";
 
 type ProfileEndpoint = ReturnType<typeof getApiClient>["profile"];
 type AccountEndpoint = ReturnType<typeof getApiClient>["account"];
@@ -87,25 +85,26 @@ export async function deleteAccount(): Promise<GroupToHandOver[]> {
   return [];
 }
 
-// Deletes the account, then signs out to clear the session cookie (the session itself is already
-// gone), drops every cached query and goes to the sign-in page. Resolves to the groups to hand over
-// if the account couldn't be deleted yet
-export function useDeleteAccount() {
+export interface DeleteAccountOptions {
+  // Clears the session cookie. The session itself is already gone
+  signOut: () => Promise<unknown>;
+  // Runs last, once the cache is empty. It should take the user to the sign-in screen
+  onDeleted: () => Promise<void>;
+}
+
+// Deletes the account, then signs out, drops every cached query and runs onDeleted. Resolves to the
+// groups to hand over if the account couldn't be deleted yet
+export function useDeleteAccount({ signOut, onDeleted }: DeleteAccountOptions) {
   const queryClient = useQueryClient();
-  const router = useRouter();
 
   return useMutation({
     mutationFn: async () => {
       const groupsToHandOver = await deleteAccount();
 
       if (groupsToHandOver.length === 0) {
-        await getAuthClient().signOut();
+        await signOut();
         queryClient.clear();
-        await router.navigate({
-          to: "/auth/sign-in",
-          search: { accountDeleted: true },
-          replace: true,
-        });
+        await onDeleted();
       }
 
       return groupsToHandOver;

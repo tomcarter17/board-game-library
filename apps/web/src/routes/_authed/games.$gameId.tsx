@@ -1,3 +1,11 @@
+import {
+  getGameDetailQuery,
+  getSharedGroupsQuery,
+  useShareGame,
+  useUnshareGame,
+  formatPlayers,
+  getGroupListQuery,
+} from "@board-game-library/data";
 import { Heading, SimpleGrid, Stack, Text } from "@chakra-ui/react";
 import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
@@ -7,15 +15,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import PageContainer from "@/components/page-container";
 import StatCard from "@/components/stat-card";
-import {
-  getGameDetailQuery,
-  getSharedGroupsQuery,
-  useShareGame,
-  useUnshareGame,
-} from "@/features/games/api";
 import ShareGameGroups from "@/features/games/components/share-game-groups";
-import { formatPlayers } from "@/features/games/format";
-import { getGroupListQuery } from "@/features/groups/api";
 
 export const Route = createFileRoute("/_authed/games/$gameId")({
   component: GameDetailPage,

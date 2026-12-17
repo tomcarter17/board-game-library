@@ -6,8 +6,8 @@ import {
   parseResponse,
 } from "hono/client";
 
-import { getApiClient } from "@/api/client";
-import { QUERY_KEYS } from "@/api/query-keys";
+import { getApiClient } from "./client";
+import { QUERY_KEYS } from "./query-keys";
 
 type GroupsEndpoint = ReturnType<typeof getApiClient>["groups"];
 type GroupEndpoint = GroupsEndpoint[":groupId"];
@@ -200,9 +200,10 @@ export const getGroupInvitesQuery = (groupId: string) =>
     queryFn: () => getGroupInvites(groupId),
   });
 
-// The link someone follows to join. The token is only returned once, when the invite is created
-export function getInviteUrl(token: string) {
-  return new URL(`/join/${token}`, window.location.origin).href;
+// The link someone follows to join, on the web app at webOrigin (e.g. https://games.example.com).
+// The token is only returned once, when the invite is created
+export function getInviteUrl(token: string, webOrigin: string) {
+  return new URL(`/join/${token}`, webOrigin).href;
 }
 
 export async function createInvite(groupId: string) {

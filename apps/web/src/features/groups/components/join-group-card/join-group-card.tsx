@@ -1,10 +1,8 @@
+import { type InvitePreview, pluralize } from "@board-game-library/data";
 import { Alert, Button, Card, Center, Flex, Heading, Stack, Text } from "@chakra-ui/react";
 import LinkOffRoundedIcon from "@mui/icons-material/LinkOffRounded";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
-
-import type { InvitePreview } from "@/features/groups/api";
-import { pluralize } from "@/utils/format";
 
 interface JoinGroupCardProps {
   // Null when the invite can't be used

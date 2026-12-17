@@ -1,10 +1,10 @@
+import { getProfileQuery } from "@board-game-library/data";
 import { Box, Flex } from "@chakra-ui/react";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
 import { getSession } from "@/auth/session";
 import { useSignOut } from "@/auth/use-sign-out";
 import Sidebar from "@/components/sidebar";
-import { getProfileQuery } from "@/features/account/api";
 
 // Layout for every page that needs a signed-in user. Its beforeLoad runs before any child loader,
 // so signed-out visitors are redirected before the API is called

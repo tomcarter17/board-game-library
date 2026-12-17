@@ -1,6 +1,6 @@
+import type { GroupGame } from "@board-game-library/data";
 import { expect, it } from "vitest";
 
-import type { GroupGame } from "@/features/groups/api";
 import { renderWithRouter } from "@/utils/test-utils";
 
 import GroupLibrary from "./group-library";

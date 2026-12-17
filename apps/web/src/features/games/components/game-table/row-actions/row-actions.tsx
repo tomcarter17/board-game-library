@@ -1,7 +1,6 @@
+import { useDeleteGame } from "@board-game-library/data";
 import { Flex } from "@chakra-ui/react";
 import { useState } from "react";
-
-import { useDeleteGame } from "@/features/games/api";
 
 import DeleteGameModal from "../delete-game-modal";
 

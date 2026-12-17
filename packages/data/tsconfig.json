@@ -1,0 +1,13 @@
+{
+  "extends": "@board-game-library/tsconfig/base.json",
+  "compilerOptions": {
+    // No DOM: the package runs in the browser, on the server and in React Native
+    "lib": ["ES2022"],
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "types": []
+  },
+  "include": ["src", "*.ts"]
+}

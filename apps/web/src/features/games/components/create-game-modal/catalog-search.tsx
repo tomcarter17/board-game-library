@@ -1,9 +1,7 @@
+import { QUERY_KEYS, type CatalogGame, type CatalogSearchResult } from "@board-game-library/data";
 import { Button, Field, HStack, Input, Link, Spinner, Stack, Text } from "@chakra-ui/react";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-
-import { QUERY_KEYS } from "@/api/query-keys";
-import type { CatalogGame, CatalogSearchResult } from "@/features/catalog/api";
 
 // The API rejects shorter searches
 const MIN_SEARCH_LENGTH = 2;
