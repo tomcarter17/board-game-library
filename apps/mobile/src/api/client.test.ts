@@ -1,8 +1,10 @@
 import { getGameList, setApiClient } from "@board-game-library/data";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+// The same signature as src/auth/client.test.ts: `typeof fetch` has more overloads in CI, which a
+// mock of it can't be assigned back to
 const { fetchMock } = vi.hoisted(() => {
-  const fetchMock = vi.fn<typeof fetch>();
+  const fetchMock = vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>();
   globalThis.fetch = fetchMock;
   return { fetchMock };
 });
