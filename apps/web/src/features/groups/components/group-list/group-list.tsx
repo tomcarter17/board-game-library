@@ -1,3 +1,4 @@
+import type { Group } from "@board-game-library/data";
 import {
   Badge,
   Card,
@@ -12,8 +13,6 @@ import {
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import { Link as RouterLink } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-
-import type { Group } from "@/features/groups/api";
 
 interface GroupListProps {
   emptyAction?: ReactNode;

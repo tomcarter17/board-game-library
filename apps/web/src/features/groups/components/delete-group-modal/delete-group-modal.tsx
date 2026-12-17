@@ -1,3 +1,4 @@
+import { pluralize } from "@board-game-library/data";
 import {
   Alert,
   Button,
@@ -11,8 +12,6 @@ import {
 } from "@chakra-ui/react";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import { useState } from "react";
-
-import { pluralize } from "@/utils/format";
 
 interface DeleteGroupModalProps {
   groupName: string;

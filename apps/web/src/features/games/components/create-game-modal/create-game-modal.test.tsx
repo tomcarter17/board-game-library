@@ -1,9 +1,9 @@
+import type { CatalogGame } from "@board-game-library/data";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import noop from "lodash.noop";
 import type { ComponentProps } from "react";
 import { expect, it, vi } from "vitest";
 
-import type { CatalogGame } from "@/features/catalog/api";
 import { render } from "@/utils/test-utils";
 
 import CreateGameModal from "./create-game-modal";

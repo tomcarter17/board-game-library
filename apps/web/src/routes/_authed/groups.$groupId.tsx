@@ -1,9 +1,3 @@
-import { HStack, Heading, Stack, Text } from "@chakra-ui/react";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-
-import PageContainer from "@/components/page-container";
 import {
   type GroupMember,
   getGroupDetailQuery,
@@ -17,7 +11,14 @@ import {
   useRenameGroup,
   useRevokeInvite,
   useTransferOwnership,
-} from "@/features/groups/api";
+  pluralize,
+} from "@board-game-library/data";
+import { HStack, Heading, Stack, Text } from "@chakra-ui/react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+
+import PageContainer from "@/components/page-container";
 import DeleteGroupModal from "@/features/groups/components/delete-group-modal";
 import GroupLibrary from "@/features/groups/components/group-library";
 import InviteModal from "@/features/groups/components/invite-modal";
@@ -26,7 +27,6 @@ import MemberList from "@/features/groups/components/member-list";
 import PendingInviteList from "@/features/groups/components/pending-invite-list";
 import RenameGroupModal from "@/features/groups/components/rename-group-modal";
 import TransferOwnershipModal from "@/features/groups/components/transfer-ownership-modal";
-import { pluralize } from "@/utils/format";
 
 export const Route = createFileRoute("/_authed/groups/$groupId")({
   component: GroupDetailPage,
@@ -48,7 +48,8 @@ function OwnerInviteModal({ groupId, groupName }: { groupId: string; groupName: 
   const [isOpen, setIsOpen] = useState(false);
   const { mutateAsync: createInvite } = useCreateInvite(groupId);
 
-  const onCreateLink = async () => getInviteUrl((await createInvite()).token);
+  const onCreateLink = async () =>
+    getInviteUrl((await createInvite()).token, window.location.origin);
 
   return (
     <InviteModal

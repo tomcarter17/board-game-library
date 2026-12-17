@@ -1,6 +1,8 @@
-import { pluralize } from "@/utils/format";
+import type { Game } from "./games";
 
-import type { Game } from "./api";
+export function pluralize(count: number, singular: string, plural = `${singular}s`) {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
 
 export function formatPlayers({
   minimumPlayers,

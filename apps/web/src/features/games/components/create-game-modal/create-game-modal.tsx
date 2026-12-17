@@ -1,4 +1,5 @@
 import { type CreateGameRequest, createGameSchema } from "@board-game-library/api/schemas";
+import type { CatalogGame } from "@board-game-library/data";
 import {
   Button,
   CloseButton,
@@ -16,8 +17,6 @@ import {
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import { formOptions, useForm } from "@tanstack/react-form";
 import { useState } from "react";
-
-import type { CatalogGame } from "@/features/catalog/api";
 
 import CatalogSearch, { type CatalogSearchProps } from "./catalog-search";
 import PlayerCountField from "./player-count-field";

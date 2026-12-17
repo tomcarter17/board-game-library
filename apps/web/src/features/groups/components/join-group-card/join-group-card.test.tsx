@@ -1,6 +1,6 @@
+import type { InvitePreview } from "@board-game-library/data";
 import { expect, it, vi } from "vitest";
 
-import type { InvitePreview } from "@/features/groups/api";
 import { renderWithRouter } from "@/utils/test-utils";
 
 import JoinGroupCard, { INVITE_GONE_MESSAGE } from "./join-group-card";

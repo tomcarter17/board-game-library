@@ -1,3 +1,4 @@
+import { formatPlayers, type GroupGame } from "@board-game-library/data";
 import {
   Card,
   EmptyState,
@@ -11,9 +12,6 @@ import {
 } from "@chakra-ui/react";
 import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
 import { Link as RouterLink } from "@tanstack/react-router";
-
-import { formatPlayers } from "@/features/games/format";
-import type { GroupGame } from "@/features/groups/api";
 
 interface GroupLibraryProps {
   // Marks the signed-in user's own games, which link to their pages. Usernames are unique,

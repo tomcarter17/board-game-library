@@ -1,6 +1,5 @@
+import type { GroupMember } from "@board-game-library/data";
 import { Avatar, Badge, Button, Card, HStack, Stack, StackSeparator, Text } from "@chakra-ui/react";
-
-import type { GroupMember } from "@/features/groups/api";
 
 interface MemberListProps {
   // Marks the signed-in user's own row. Usernames are unique, ignoring case

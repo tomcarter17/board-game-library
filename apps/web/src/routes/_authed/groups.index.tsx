@@ -1,9 +1,13 @@
+import {
+  type CreateGroupRequest,
+  getGroupListQuery,
+  useCreateGroup,
+} from "@board-game-library/data";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
 import PageContainer from "@/components/page-container";
-import { type CreateGroupRequest, getGroupListQuery, useCreateGroup } from "@/features/groups/api";
 import CreateGroupModal from "@/features/groups/components/create-group-modal";
 import GroupList from "@/features/groups/components/group-list";
 

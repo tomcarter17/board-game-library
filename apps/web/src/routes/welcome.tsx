@@ -1,13 +1,13 @@
-import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
-
-import { authSearchSchema, getSafeRedirect } from "@/auth/redirect";
-import { getSession } from "@/auth/session";
 import {
   getProfileQuery,
   isUsernameAvailable,
   UsernameTakenError,
   useCreateProfile,
-} from "@/features/account/api";
+} from "@board-game-library/data";
+import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
+
+import { authSearchSchema, getSafeRedirect } from "@/auth/redirect";
+import { getSession } from "@/auth/session";
 import AuthCard from "@/features/account/components/auth-card";
 import UsernameForm, { TAKEN_MESSAGE } from "@/features/account/components/username-form";
 

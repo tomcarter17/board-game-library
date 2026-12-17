@@ -1,20 +1,13 @@
+import { type Game, getLibraryStats, pluralize } from "@board-game-library/data";
 import { SimpleGrid } from "@chakra-ui/react";
 import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
 import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
 import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 
 import StatCard from "@/components/stat-card";
-import type { Game } from "@/features/games/api";
-import { pluralize } from "@/utils/format";
 
 export default function LibraryStats({ games }: { games: Game[] }) {
-  const totalPlays = games.reduce((sum, game) => sum + game.playCount, 0);
-
-  // Games with no plays never count as the most played
-  const mostPlayed = games.reduce<Game | undefined>(
-    (best, game) => (game.playCount > (best?.playCount ?? 0) ? game : best),
-    undefined,
-  );
+  const { totalPlays, mostPlayed } = getLibraryStats(games);
 
   return (
     <SimpleGrid columns={{ base: 1, sm: 3 }} gap={4}>

@@ -1,6 +1,6 @@
 import { type InferResponseType, parseResponse } from "hono/client";
 
-import { getApiClient } from "@/api/client";
+import { getApiClient } from "./client";
 
 type CatalogGamesEndpoint = ReturnType<typeof getApiClient>["catalog"]["games"];
 

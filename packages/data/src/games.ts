@@ -1,8 +1,8 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { type InferRequestType, type InferResponseType, parseResponse } from "hono/client";
 
-import { getApiClient } from "@/api/client";
-import { QUERY_KEYS } from "@/api/query-keys";
+import { getApiClient } from "./client";
+import { QUERY_KEYS } from "./query-keys";
 
 type GamesEndpoint = ReturnType<typeof getApiClient>["games"];
 type GameEndpoint = GamesEndpoint[":gameId"];

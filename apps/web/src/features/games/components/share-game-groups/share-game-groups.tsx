@@ -1,8 +1,7 @@
+import type { Group } from "@board-game-library/data";
 import { Alert, Card, Link, Stack, StackSeparator, Switch, Text } from "@chakra-ui/react";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { useState } from "react";
-
-import type { Group } from "@/features/groups/api";
 
 interface ShareGameGroupsProps {
   // Every group the signed-in user belongs to

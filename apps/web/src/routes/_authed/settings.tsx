@@ -1,9 +1,10 @@
+import { useDeleteAccount } from "@board-game-library/data";
 import { Card, Heading, Stack, Text } from "@chakra-ui/react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { getAuthClient } from "@/auth/client";
 import PageContainer from "@/components/page-container";
-import { useDeleteAccount } from "@/features/account/api";
 import DeleteAccountModal from "@/features/account/components/delete-account-modal";
 
 export const Route = createFileRoute("/_authed/settings")({
@@ -12,7 +13,12 @@ export const Route = createFileRoute("/_authed/settings")({
 
 function DeleteAccount() {
   const [isOpen, setIsOpen] = useState(false);
-  const { mutateAsync: deleteAccount } = useDeleteAccount();
+  const router = useRouter();
+  const { mutateAsync: deleteAccount } = useDeleteAccount({
+    signOut: () => getAuthClient().signOut(),
+    onDeleted: () =>
+      router.navigate({ to: "/auth/sign-in", search: { accountDeleted: true }, replace: true }),
+  });
 
   return (
     <DeleteAccountModal

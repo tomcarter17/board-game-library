@@ -1,8 +1,7 @@
+import type { GroupInvite } from "@board-game-library/data";
 import { Alert, Button, Card, HStack, Stack, StackSeparator, Text } from "@chakra-ui/react";
 import LinkRoundedIcon from "@mui/icons-material/LinkRounded";
 import { useState } from "react";
-
-import type { GroupInvite } from "@/features/groups/api";
 
 interface PendingInviteListProps {
   invites: GroupInvite[];
