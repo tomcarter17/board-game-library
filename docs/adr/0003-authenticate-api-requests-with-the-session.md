@@ -78,6 +78,9 @@ session lookup costs little. Keeping the JWTs would also mean keeping all the to
 - A native app (`apps/mobile`) can't go through the web app's cookies. When it gets auth, it will
   need a way in that doesn't use the proxy secret, e.g. Better Auth's `bearer` plugin, with the API
   accepting session tokens as Bearer tokens from it.
+  - **Update:** [ADR 5](0005-let-native-apps-reach-the-api-through-the-web-apps-proxy.md) sends the
+    mobile app through the web app's proxy too. It keeps the session cookie itself and sends it as
+    a header, so the API still answers only the web app.
 - `AUTH_PROXY_SECRET` and its header (`x-auth-proxy-secret`) now guard every API route, not just
   auth. They keep their names to avoid changing the deployed secrets.
   - **Update:** they've since been renamed `PROXY_SECRET` and `x-proxy-secret` (the client IP
