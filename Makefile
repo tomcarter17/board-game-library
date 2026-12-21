@@ -12,8 +12,10 @@ METRO_URL ?= http://localhost:8081
 ADB ?= $(or $(shell command -v adb),$(HOME)/Library/Android/sdk/platform-tools/adb)
 INFRA_DIR := infra
 COMPOSE := docker compose -f $(API_DIR)/compose.yaml
-# The GitHub provider reads GITHUB_TOKEN; fall back to the gh CLI's token when it isn't set
-TF := GITHUB_TOKEN="$${GITHUB_TOKEN:-$$(gh auth token)}" terraform -chdir=$(INFRA_DIR)
+# The GitHub provider reads GITHUB_TOKEN; fall back to the gh CLI's token when it isn't set.
+# When a .env of 1Password secret references exists, `op run` resolves them for the command.
+OP_RUN := $(if $(wildcard .env),op run --env-file=.env --)
+TF := GITHUB_TOKEN="$${GITHUB_TOKEN:-$$(gh auth token)}" $(OP_RUN) terraform -chdir=$(INFRA_DIR)
 
 .PHONY: help
 help: ## List the available commands
