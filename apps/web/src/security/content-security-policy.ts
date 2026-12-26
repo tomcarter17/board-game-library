@@ -7,11 +7,10 @@ export function getContentSecurityPolicy(nonce: string, { isDev = false } = {}):
   const directives = {
     "default-src": ["'self'"],
     "script-src": ["'self'", `'nonce-${nonce}'`],
-    // Google serves the Inter font, until the app hosts it itself (BGL-30).
     // Emotion (Chakra UI) and react-native-web add <style> elements and style attributes as the app
     // runs. A nonce here would make browsers ignore 'unsafe-inline'
-    "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-    "font-src": ["'self'", "https://fonts.gstatic.com"],
+    "style-src": ["'self'", "'unsafe-inline'"],
+    "font-src": ["'self'"],
     "img-src": ["'self'", "data:"],
     // The dev server's hot reloading and devtools use other local ports
     "connect-src": ["'self'", ...(isDev ? ["ws:", "http://localhost:*"] : [])],

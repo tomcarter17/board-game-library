@@ -20,6 +20,7 @@
     "@chakra-ui/react": "3.38.0",
     "@emotion/react": "11.14.0",
     "@emotion/styled": "11.14.1",
+    "@fontsource-variable/inter": "6.0.0",
     "@mui/icons-material": "9.6.0",
     "@tanstack/react-devtools": "0.10.15",
     "@tanstack/react-form": "1.33.6",
