@@ -1,14 +1,23 @@
 import { NativeTabs } from "expo-router/native-tabs";
-
-import { useTheme } from "@/hooks/use-theme";
+import { useCSSVariable } from "uniwind";
 
 // Matches the web app's sidebar. Each tab holds its own stack, so detail screens (such as
 // games/[gameId]) open inside the tab
 export default function TabsLayout() {
-  const theme = useTheme();
+  // The shared theme's colours. Android fills in its own for any that aren't set
+  const [background, selected, selectedBackground] = useCSSVariable([
+    "--color-card",
+    "--color-brand-fg",
+    "--color-brand-subtle",
+  ]).map(String);
 
   return (
-    <NativeTabs tintColor={theme.tint}>
+    <NativeTabs
+      backgroundColor={background}
+      tintColor={selected}
+      indicatorColor={selectedBackground}
+      rippleColor={selectedBackground}
+    >
       <NativeTabs.Trigger name="(games)">
         <NativeTabs.Trigger.Label>Games</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="puzzlepiece.extension" md="extension" />

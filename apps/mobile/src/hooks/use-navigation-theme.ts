@@ -1,7 +1,7 @@
 import { DarkTheme, DefaultTheme } from "expo-router";
 import { useCSSVariable, useUniwind } from "uniwind";
 
-/** The shared theme's colours (packages/ui/src/theme.css), for the headers and tab bar. */
+/** The shared theme's colours (packages/ui/src/theme.css), for the headers and the screens' backgrounds. */
 export function useNavigationTheme() {
   const { theme } = useUniwind();
   const base = theme === "dark" ? DarkTheme : DefaultTheme;
