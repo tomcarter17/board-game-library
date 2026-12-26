@@ -25,8 +25,8 @@
 }
 
 /* What each colour is for. The names are shadcn/ui's, which React Native Reusables' components use, plus
-   `subtle` (the page behind cards) and a tinted background and text colour each for brand, blue and
-   orange. Uniwind needs every variable in both modes */
+   `subtle` (the page behind cards) and a tinted background and text colour each for brand, blue, orange
+   and destructive. Uniwind needs every variable in both modes */
 @layer theme {
   :root {
     @variant light {
@@ -46,6 +46,8 @@
       --color-accent: #f4f4f5;
       --color-accent-foreground: #09090b;
       --color-destructive: #dc2626;
+      --color-destructive-subtle: #fee2e2;
+      --color-destructive-fg: #991919;
       --color-border: #e4e4e7;
       --color-input: #e4e4e7;
       --color-ring: #2d9b78;
@@ -74,6 +76,8 @@
       --color-accent: #18181b;
       --color-accent-foreground: #fafafa;
       --color-destructive: #dc2626;
+      --color-destructive-subtle: #300c0c;
+      --color-destructive-fg: #fca5a5;
       --color-border: #27272a;
       --color-input: #27272a;
       --color-ring: #2d9b78;

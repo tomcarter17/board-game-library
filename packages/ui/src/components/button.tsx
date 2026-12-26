@@ -1,5 +1,6 @@
 import { cva, type VariantProps } from "class-variance-authority";
-import { Platform, Pressable } from "react-native";
+import type { ReactNode } from "react";
+import { ActivityIndicator, Platform, Pressable } from "react-native";
 
 import { cn } from "../lib/utils";
 import { TextClassContext } from "./text";
@@ -89,18 +90,44 @@ const buttonTextVariants = cva(
   },
 );
 
-type ButtonProps = React.ComponentProps<typeof Pressable> &
+type ButtonProps = Omit<React.ComponentProps<typeof Pressable>, "children"> &
   React.RefAttributes<typeof Pressable> &
-  VariantProps<typeof buttonVariants>;
+  VariantProps<typeof buttonVariants> & {
+    children?: ReactNode;
+    // Shows a spinner next to the label, and ignores presses until it's done
+    loading?: boolean;
+  };
 
-function Button({ className, variant, size, ...props }: ButtonProps) {
+function Button({
+  className,
+  variant,
+  size,
+  disabled,
+  loading = false,
+  children,
+  ...props
+}: ButtonProps) {
+  const isDisabled = disabled || loading;
+  const isFilled = !variant || variant === "default" || variant === "destructive";
+
   return (
     <TextClassContext.Provider value={buttonTextVariants({ variant, size })}>
       <Pressable
-        className={cn(props.disabled && "opacity-50", buttonVariants({ variant, size }), className)}
+        className={cn(isDisabled && "opacity-50", buttonVariants({ variant, size }), className)}
         role="button"
+        disabled={isDisabled}
+        aria-busy={loading}
         {...props}
-      />
+      >
+        {loading && (
+          <ActivityIndicator
+            aria-hidden
+            size="small"
+            colorClassName={isFilled ? "accent-primary-foreground" : "accent-foreground"}
+          />
+        )}
+        {children}
+      </Pressable>
     </TextClassContext.Provider>
   );
 }

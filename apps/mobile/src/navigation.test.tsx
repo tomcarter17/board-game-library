@@ -1,34 +1,16 @@
-import type { Game } from "@board-game-library/data";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { renderRouter, screen } from "vitest-expo/router";
 
-const azul: Game = {
-  id: "1",
-  catalogId: null,
-  name: "Azul",
-  playCount: 3,
-  minimumPlayers: 2,
-  maximumPlayers: 4,
-  createdAt: "2026-12-01T00:00:00.000Z",
-  updatedAt: "2026-12-01T00:00:00.000Z",
-};
+import { ada, fakeApi } from "@/utils/fake-api";
 
-// The games tab loads the user's games as soon as it opens
 beforeEach(() => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () => Response.json([azul])),
-  );
-});
-
-afterEach(() => {
-  vi.unstubAllGlobals();
+  fakeApi.isSignedIn = true;
 });
 
 const tabs = [
   { path: "/", message: "Collection" },
   { path: "/groups", message: "Your groups will appear here." },
-  { path: "/settings", message: "Your account settings will appear here." },
+  { path: "/settings", message: ada.email },
 ];
 
 // Renders the real routes in src/app, so these catch a tab or route that's been moved or broken

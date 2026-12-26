@@ -1,14 +1,9 @@
 import { getGameListQuery } from "@board-game-library/data";
 import { Button, GameLibrary, Text } from "@board-game-library/ui";
 import { useQuery } from "@tanstack/react-query";
-import { SymbolView } from "expo-symbols";
 import { ActivityIndicator, ScrollView, View } from "react-native";
-import { withUniwind } from "uniwind";
 
-// Lets the theme's colours be set with a class, as text-* does for text
-const Icon = withUniwind(SymbolView, {
-  tintColor: { fromClassName: "colorClassName", styleProperty: "accentColor" },
-});
+import { Icon } from "@/components/icon";
 
 const icons = {
   games: (

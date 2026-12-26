@@ -1,7 +1,9 @@
 import { Stack } from "expo-router";
 
-// Screens for signed-out users: sign-in, sign-up and choosing a username. Empty until those
-// issues land
+// Signed-out users start at sign-in
+export const unstable_settings = { anchor: "sign-in" };
+
+// Screens for signed-out users
 export default function AuthLayout() {
-  return <Stack />;
+  return <Stack screenOptions={{ headerShown: false }} />;
 }

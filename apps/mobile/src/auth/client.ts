@@ -42,6 +42,11 @@ export const authClient = createAuthClient({
   ],
 });
 
+// Asks the API whether the session is still valid, and updates everything that uses useSession()
+export function refreshSession() {
+  authClient.$store.notify("$sessionSignal");
+}
+
 // Headers for calls to the API's own routes (not Better Auth's): the stored session cookie, and
 // the app's origin for requests that change state. Never send cookies from the platform's own
 // cookie store as well (pass `credentials: "omit"`), or a signed-out session could still be sent

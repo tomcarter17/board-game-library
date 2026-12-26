@@ -1,0 +1,18 @@
+# Waits for the games screen after signing up or in
+# The app's ID differs by platform (from app.json). Worked out here rather than passed in, so the
+# flows also run from Maestro Studio without any setup
+appId: "${maestro.platform == 'android' ? 'com.tomcarter17s.boardgamelibrary' : 'com.tomcarter17s.board-game-library'}"
+tags:
+  - subflow
+---
+# iOS offers to save the password, over the app
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn:
+          text: "Not Now"
+          optional: true
+- extendedWaitUntil:
+    visible: "Collection|No games yet"
+    timeout: 20000

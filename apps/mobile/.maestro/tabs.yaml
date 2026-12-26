@@ -4,16 +4,13 @@
 appId: "${maestro.platform == 'android' ? 'com.tomcarter17s.boardgamelibrary' : 'com.tomcarter17s.board-game-library'}"
 ---
 - runFlow: subflows/open-app.yaml
-- extendedWaitUntil:
-    # With games, or with the API unreachable or signed out: sign-in doesn't exist yet
-    visible: "Collection|Your games couldn’t be loaded."
-    timeout: 20000
+- runFlow: subflows/sign-up.yaml
 
 - tapOn: "Groups"
 - assertVisible: "Your groups will appear here."
 
 - tapOn: "Settings"
-- assertVisible: "Your account settings will appear here."
+- assertVisible: "Sign out"
 
 - tapOn: "Games"
-- assertVisible: "Collection|Your games couldn’t be loaded."
+- assertVisible: "Collection|No games yet"

@@ -4,7 +4,7 @@
 
 **Theme:** `src/theme.css` is the only place colours are defined, as Tailwind CSS variables with a light and a dark value. Every variable needs both. Use the classes they create (`bg-card`, `text-muted-foreground`, `border-border`), not raw colours. Each app's `src/styles.css` imports it by relative path, because Uniwind can't compile it by package name. For a colour in JavaScript, use Uniwind's `useCSSVariable("--color-primary")`.
 
-**Components:** written for React Native (`View`, `Text`, `Pressable` with `className`), never DOM elements. Uniwind styles them on every platform, and react-native-web renders them on the web, on the server too. `src/components/` has generic ones, based on React Native Reusables' Uniwind versions (`packages/registry/src/uniwind/components/ui` in its repo). `src/games/` has the game list's content. Wrap all text in this package's `Text`, and put web-only classes in `Platform.select({ web: "…" })`.
+**Components:** written for React Native (`View`, `Text`, `Pressable` with `className`), never DOM elements. Uniwind styles them on every platform, and react-native-web renders them on the web, on the server too. `src/components/` has generic ones, based on React Native Reusables' Uniwind versions (`packages/registry/src/uniwind/components/ui` in its repo). `src/games/` has the game list's content. Use `TextField` for inputs, with its label and error. Wrap all other text in this package's `Text`, and put web-only classes in `Platform.select({ web: "…" })`.
 
 **What differs per app is passed in:** icons, links and actions (see `GameLibrary`). Don't import a router or an icon library here. Data types and formatting come from `@board-game-library/data`.
 

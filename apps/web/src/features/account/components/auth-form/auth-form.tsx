@@ -1,28 +1,18 @@
+import {
+  AUTH_ERRORS,
+  signInSchema,
+  type SignInValues,
+  signUpSchema,
+  type SignUpValues,
+} from "@board-game-library/data";
 import { Alert, Button, Field, Input, Stack } from "@chakra-ui/react";
 import { useForm } from "@tanstack/react-form";
 import { useState } from "react";
 import * as z from "zod";
 
-const nameSchema = z.string().trim().min(1, "Enter your name");
-const emailSchema = z.email("Enter a valid email address");
-
-const signInSchema = z.object({
-  email: emailSchema,
-  password: z.string().min(1, "Enter your password"),
-});
-
-const signUpSchema = z.object({
-  name: nameSchema,
-  email: emailSchema,
-  // Better Auth's default minimum
-  password: z.string().min(8, "Use at least 8 characters"),
-});
-
 // The form always holds a name value; on sign-in it's unused, so any string passes
 const signInFormSchema = signInSchema.extend({ name: z.string() });
 
-export type SignInValues = z.infer<typeof signInSchema>;
-export type SignUpValues = z.infer<typeof signUpSchema>;
 type AuthValues = SignUpValues;
 
 // Resolves to an error message to show above the form, or undefined on success
@@ -72,7 +62,7 @@ export default function AuthForm(props: AuthFormProps) {
             : await props.onSubmit({ email: value.email, password: value.password });
         setSubmitError(error);
       } catch {
-        setSubmitError("Something went wrong. Please try again.");
+        setSubmitError(AUTH_ERRORS.UNEXPECTED);
       }
     },
   });

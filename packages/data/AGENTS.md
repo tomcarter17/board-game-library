@@ -1,6 +1,6 @@
 # Shared data layer (`packages/data`)
 
-`@board-game-library/data` is the data layer the web app (`apps/web`) and the mobile app (`apps/mobile`) share: API calls, React Query options and mutation hooks, cache invalidation, response and request types, typed errors (e.g. `UsernameTakenError`, `InvalidInviteError`) and formatting (`pluralize`, `formatPlayers`, `getLibraryStats`). Apps import everything from the package root.
+`@board-game-library/data` is the data layer the web app (`apps/web`) and the mobile app (`apps/mobile`) share: API calls, React Query options and mutation hooks, cache invalidation, response and request types, typed errors (e.g. `UsernameTakenError`, `InvalidInviteError`), the sign-in and sign-up forms' rules and messages and formatting (`pluralize`, `formatPlayers`, `getLibraryStats`). Apps import everything from the package root.
 
 **No platform code:** nothing here may depend on the DOM, React Native, a UI library or a router. The tsconfig has no DOM types, so `window` doesn't type-check. Take what differs per app as an argument: a callback for navigation (`useLeaveGroup(groupId, onLeft)`), an origin for links (`getInviteUrl(token, webOrigin)`).
 

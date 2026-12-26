@@ -1,0 +1,28 @@
+# Creates an account from the sign-in screen, which also signs in. Every run needs a new email address.
+# Later steps can use it as ${output.email}, and the password as ${output.password}
+# The app's ID differs by platform (from app.json). Worked out here rather than passed in, so the
+# flows also run from Maestro Studio without any setup
+appId: "${maestro.platform == 'android' ? 'com.tomcarter17s.boardgamelibrary' : 'com.tomcarter17s.board-game-library'}"
+tags:
+  - subflow
+---
+- evalScript: ${output.email = 'maestro-' + Date.now() + '@example.com'}
+- evalScript: ${output.password = 'maestro-password'}
+- tapOn: "Create an account"
+- tapOn: "Name"
+- inputText: "Maestro"
+- tapOn: "Email"
+- inputText: ${output.email}
+- tapOn: "Password"
+# iOS covers the keyboard with an offer to make up a password. Maestro can't see it, so tap its close
+# button by position
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - waitForAnimationToEnd
+      - tapOn:
+          point: "91%,58%"
+- inputText: ${output.password}
+- pressKey: Enter
+- runFlow: signed-in.yaml

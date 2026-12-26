@@ -1,0 +1,115 @@
+import { act, cleanup, userEvent } from "@testing-library/react-native";
+import { router } from "expo-router";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { renderRouter, screen } from "vitest-expo/router";
+
+// Loaded before renderRouter loads the routes, so the tests and the app share one copy of each.
+// Otherwise the tests would check a session and a cache the app doesn't use
+import { queryClient } from "@/api/query-client";
+import { authClient } from "@/auth/client";
+import { ada, fakeApi, PASSWORD, resetFakeApi } from "@/utils/fake-api";
+
+const openApp = () => renderRouter("./src/app", { initialUrl: "/" });
+
+async function signIn(password = PASSWORD) {
+  await userEvent.type(await screen.findByLabelText("Email"), ada.email);
+  await userEvent.type(screen.getByLabelText("Password"), password);
+  await userEvent.press(screen.getByRole("button", { name: "Sign in" }));
+}
+
+async function signOut() {
+  await openSettings();
+  await userEvent.press(await screen.findByRole("button", { name: "Sign out" }));
+}
+
+async function openSettings() {
+  await act(async () => router.navigate("/settings"));
+}
+
+// The real routes, with a fake API
+describe("signing in and out", () => {
+  beforeEach(resetFakeApi);
+
+  // The saved session outlives a test, as it does an app restart
+  afterEach(async () => {
+    fakeApi.isOffline = false;
+    await authClient.signOut();
+  });
+
+  it("starts at sign-in, and shows the user's games once they sign in", async () => {
+    await openApp();
+    expect(await screen.findByText("Welcome back")).toBeOnTheScreen();
+
+    await signIn();
+
+    expect(await screen.findByText("Collection")).toBeOnTheScreen();
+    expect(screen.queryByText("Welcome back")).not.toBeOnTheScreen();
+  });
+
+  it("keeps the form and shows the API's message when the password is wrong", async () => {
+    await openApp();
+    await signIn("wrong-password");
+
+    expect(await screen.findByText("Invalid email or password")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Email")).toHaveDisplayValue(ada.email);
+  });
+
+  it("creates an account and signs in with it", async () => {
+    await openApp();
+    await userEvent.press(await screen.findByText("Create an account"));
+
+    await userEvent.type(await screen.findByLabelText("Name"), ada.name);
+    await userEvent.type(screen.getByLabelText("Email"), ada.email);
+    await userEvent.type(screen.getByLabelText("Password"), PASSWORD);
+    await userEvent.press(screen.getByRole("button", { name: "Create account" }));
+
+    expect(await screen.findByText("Collection")).toBeOnTheScreen();
+  });
+
+  it("signs out from Settings and leaves nothing of the user's data", async () => {
+    await openApp();
+    await signIn();
+    await screen.findByText("Collection");
+    expect(queryClient.getQueryCache().getAll()).not.toEqual([]);
+
+    await signOut();
+
+    expect(await screen.findByText("Welcome back")).toBeOnTheScreen();
+    expect(screen.queryByText(ada.email)).not.toBeOnTheScreen();
+    expect(queryClient.getQueryCache().getAll()).toEqual([]);
+  });
+
+  it("signs out on this device when there's no connection", async () => {
+    await openApp();
+    await signIn();
+    await screen.findByText("Collection");
+    fakeApi.isOffline = true;
+
+    await signOut();
+
+    expect(await screen.findByText("Welcome back")).toBeOnTheScreen();
+  });
+
+  it("returns to sign-in when the API says the session has ended", async () => {
+    await openApp();
+    await signIn();
+    await screen.findByText("Collection");
+    fakeApi.isSignedIn = false;
+
+    await act(async () => queryClient.refetchQueries());
+
+    expect(await screen.findByText("Welcome back")).toBeOnTheScreen();
+  });
+
+  it("is still signed in when the app is opened again", async () => {
+    await openApp();
+    await signIn();
+    await screen.findByText("Collection");
+    await cleanup();
+
+    await openApp();
+
+    expect(await screen.findByText("Collection")).toBeOnTheScreen();
+    expect(screen.queryByText("Welcome back")).not.toBeOnTheScreen();
+  });
+});

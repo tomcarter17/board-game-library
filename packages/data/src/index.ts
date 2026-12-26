@@ -2,8 +2,10 @@
 // response types, typed errors and formatting. Nothing here may depend on the DOM, React Native or a
 // UI or routing library. Apps call setApiClient() first
 export * from "./account";
+export * from "./auth";
 export * from "./catalog";
 export * from "./client";
+export { isSignedOutError } from "./errors";
 export * from "./format";
 export * from "./games";
 export * from "./groups";

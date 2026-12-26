@@ -8,6 +8,9 @@ You need the web app and the API running (see the root README; `make dev` starts
 app on `http://localhost:3000`), and Xcode with an iOS simulator or Android Studio with an emulator.
 The app reaches the API through the web app's `/api` proxy, as the browser does.
 
+The API must also trust the app's origin, or signing in fails with "Invalid origin": check that
+`apps/api/.env` has `APP_ORIGINS=boardgamelibrary://`, as `.env.example` does.
+
 1. Install dependencies from the repo root:
 
    ```bash
@@ -77,6 +80,8 @@ The flows in `.maestro/` drive the real development build in a simulator or emul
 - the Maestro CLI (`curl -fsSL "https://get.maestro.mobile.dev" | bash`) and Java 17 or newer
 - the development build installed on a booted iOS simulator or Android emulator (step 3 above)
 - the bundler running (`make mobile`)
+- the web app and the API running (`make dev`), with the app's origin in `apps/api/.env`:
+  `APP_ORIGINS=boardgamelibrary://`. Each flow creates an account in your local database
 
 Then, from the repo root:
 
