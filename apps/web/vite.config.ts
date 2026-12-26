@@ -4,6 +4,7 @@ import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 
+import { SECURITY_HEADERS } from "./src/security/headers.ts";
 import { sharedUi } from "./vite/shared-ui.ts";
 
 export default defineConfig({
@@ -12,7 +13,13 @@ export default defineConfig({
   },
   // nitro() turns the TanStack Start build into deployable output. It auto-selects the vercel preset on
   // Vercel's builders; the GitHub Actions deploy sets NITRO_PRESET=vercel (.github/workflows/deploy.yml)
-  plugins: [devtools(), tanstackStart(), nitro(), viteReact(), sharedUi()],
+  plugins: [
+    devtools(),
+    tanstackStart(),
+    nitro({ routeRules: { "/**": { headers: SECURITY_HEADERS } } }),
+    viteReact(),
+    sharedUi(),
+  ],
   resolve: {
     tsconfigPaths: true,
   },

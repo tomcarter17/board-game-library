@@ -4,7 +4,7 @@ import baseConfig from "../../oxlint.config.ts";
 
 export default defineConfig({
   extends: [baseConfig],
-  ignorePatterns: ["./src/routeTree.gen.ts"],
+  ignorePatterns: ["src/routeTree.gen.ts"],
   plugins: ["jsx-a11y", "react"],
   rules: {
     "react/rules-of-hooks": "error",

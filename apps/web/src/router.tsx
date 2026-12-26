@@ -5,6 +5,7 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 
 import { getApiClient } from "./api/client";
 import { routeTree } from "./routeTree.gen";
+import { getCspNonce } from "./security/content-security-policy";
 
 export function getRouter() {
   // The shared data layer calls the API with this app's client: per request on the server, and
@@ -17,6 +18,7 @@ export function getRouter() {
     context: { queryClient },
     scrollRestoration: true,
     defaultPreload: "intent",
+    ssr: { nonce: getCspNonce() },
   });
 
   setupRouterSsrQueryIntegration({
