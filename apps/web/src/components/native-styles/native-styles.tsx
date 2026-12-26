@@ -1,3 +1,4 @@
+import { useRouter } from "@tanstack/react-router";
 import { StyleSheet } from "react-native";
 
 // react-native-web adds its base styles (e.g. a View's display: flex) to the page from JavaScript. This
@@ -22,5 +23,8 @@ export function NativeStyles() {
 const themeScript = `document.documentElement.classList.add(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")`;
 
 export function ThemeScript() {
-  return <script dangerouslySetInnerHTML={{ __html: themeScript }} />;
+  // Without it, the Content Security Policy blocks the script
+  const nonce = useRouter().options.ssr?.nonce;
+
+  return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />;
 }
