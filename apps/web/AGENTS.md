@@ -22,7 +22,7 @@ Shared library:
 Chakra UI v3 (Emotion under the hood):
 
 - Theme in `src/theme.ts`: a custom `brand` palette (felt green) with semantic tokens, so `colorPalette="brand"` works on any component. Use semantic tokens (`bg`, `bg.subtle`, `fg`, `fg.muted`, `border`, `brand.fg`, …) rather than raw colours.
-- Font: Inter, loaded from Google Fonts in `__root.tsx`.
+- Font: Inter, hosted by the app (`@fontsource-variable/inter`, imported in `src/styles.css`). One variable font file has every weight, and `__root.tsx` preloads it. Its CSS name is `Inter Variable`, set in `src/theme.ts` and `packages/ui/src/theme.css`.
 - MUI icons size from their parent via `fontSize="inherit"`. Icon-only buttons need an `aria-label`.
 - Layout is responsive: the sidebar becomes a top bar below the `md` breakpoint.
 - Avoid nesting interactive elements (e.g. a `Button` inside `Dialog.Trigger`); use `asChild` instead, or SSR hydration fails.

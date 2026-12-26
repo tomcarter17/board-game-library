@@ -104,6 +104,27 @@ test("the Content Security Policy blocks an injected script", async ({ page }) =
   await expect(page).not.toHaveTitle("injected");
 });
 
+// Other sites would see visitors' IP addresses. It also means Inter comes from this site
+test("pages load nothing from other sites, and use the Inter font", async ({ page, baseURL }) => {
+  const requests: string[] = [];
+  page.on("request", (request) => requests.push(request.url()));
+
+  await page.goto("/auth/sign-in");
+  await page.waitForLoadState("networkidle");
+
+  expect(requests.filter((url) => new URL(url).origin !== baseURL)).toEqual([]);
+  // One file has every weight. Two would mean the preloaded one isn't the one the page uses
+  expect(requests.filter((url) => url.endsWith(".woff2"))).toHaveLength(1);
+
+  const fonts = await page.evaluate<string[]>(
+    `[...document.fonts].filter((font) => font.status === "loaded").map((font) => font.family + " " + font.weight)`,
+  );
+  expect(fonts.map((font) => font.replaceAll('"', ""))).toEqual(["Inter Variable 100 900"]);
+  for (const element of [page.getByRole("heading"), page.getByRole("button")]) {
+    await expect(element).toHaveCSS("font-family", /^"?Inter Variable/);
+  }
+});
+
 // TanStack Start only checks this by itself while the app has no src/start.ts
 test("server functions refuse calls from other sites", async ({ page, request }) => {
   await page.goto("/auth/sign-in");

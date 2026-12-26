@@ -9,5 +9,8 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/preflight.css" layer(preflight);
 @import "tailwindcss/utilities.css" layer(utilities);
+/* The app hosts its own font, so visitors' IP addresses don't go to a font service. Browsers only
+   download the alphabets a page uses */
+@import "@fontsource-variable/inter";
 @import "uniwind";
 @import "../../../packages/ui/src/theme.css";

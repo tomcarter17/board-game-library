@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import { ChakraProvider } from "@chakra-ui/react";
+import interFont from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { formDevtoolsPlugin } from "@tanstack/react-form-devtools";
 import type { QueryClient } from "@tanstack/react-query";
@@ -24,12 +25,8 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
-      },
+      // Every weight is in this one file. Loading it early means text rarely shows in another font first
+      { rel: "preload", href: interFont, as: "font", type: "font/woff2", crossOrigin: "anonymous" },
     ],
   }),
   component: RootDocument,

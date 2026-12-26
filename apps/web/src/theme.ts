@@ -1,6 +1,7 @@
 import { createSystem, defaultConfig, defineConfig } from "@chakra-ui/react";
 
-const fontStack = "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
+const fontStack =
+  "'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif";
 
 const config = defineConfig({
   globalCss: {
