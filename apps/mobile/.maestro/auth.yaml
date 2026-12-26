@@ -1,0 +1,33 @@
+# A new user signs up, stays signed in when the app restarts, signs out, and signs back in
+# The app's ID differs by platform (from app.json). Worked out here rather than passed in, so the
+# flows also run from Maestro Studio without any setup
+appId: "${maestro.platform == 'android' ? 'com.tomcarter17s.boardgamelibrary' : 'com.tomcarter17s.board-game-library'}"
+---
+- runFlow: subflows/open-app.yaml
+- runFlow: subflows/sign-up.yaml
+
+- stopApp
+- launchApp
+# The development build loads the app it had open last, so there's no link to open
+- extendedWaitUntil:
+    visible: "Collection|No games yet"
+    timeout: 60000
+
+- tapOn: "Settings"
+- assertVisible: ${output.email}
+- tapOn: "Sign out"
+- assertVisible: "Welcome back"
+- assertNotVisible: ${output.email}
+
+- tapOn: "Email"
+- inputText: ${output.email}
+- tapOn: "Password"
+- inputText: "wrong-password"
+- pressKey: Enter
+- assertVisible: "Invalid email or password"
+
+- tapOn: "Password"
+- eraseText
+- inputText: ${output.password}
+- pressKey: Enter
+- runFlow: subflows/signed-in.yaml

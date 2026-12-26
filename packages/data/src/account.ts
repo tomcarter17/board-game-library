@@ -2,6 +2,7 @@ import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query
 import { DetailedError, type InferResponseType, parseResponse } from "hono/client";
 
 import { getApiClient } from "./client";
+import { hasStatus } from "./errors";
 import { QUERY_KEYS } from "./query-keys";
 
 type ProfileEndpoint = ReturnType<typeof getApiClient>["profile"];
@@ -11,9 +12,6 @@ export type Profile = InferResponseType<ProfileEndpoint["$get"], 200>;
 
 const profile = () => getApiClient().profile;
 const account = () => getApiClient().account;
-
-const hasStatus = (error: unknown, status: number) =>
-  error instanceof DetailedError && error.statusCode === status;
 
 // The signed-in user's profile, or null if they haven't chosen a username yet (the API's 404)
 export async function getProfile(): Promise<Profile | null> {

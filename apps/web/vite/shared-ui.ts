@@ -18,6 +18,16 @@ const compileRnPrimitives: PluginOption = {
   },
 };
 
+// Uniwind reads __DEV__, which React Native's bundler defines and Vite doesn't. Dependencies are
+// bundled separately in development, so they need it too
+const defineDev: PluginOption = {
+  name: "define-dev",
+  config: (_, { mode }) => {
+    const define = { __DEV__: JSON.stringify(mode !== "production") };
+    return { define, optimizeDeps: { rolldownOptions: { transform: { define } } } };
+  },
+};
+
 /**
  * Everything Vite needs to render @board-game-library/ui, for the app, its tests and Storybook.
  *
@@ -26,6 +36,7 @@ const compileRnPrimitives: PluginOption = {
  */
 export const sharedUi = (): PluginOption[] => [
   compileRnPrimitives,
+  defineDev,
   tailwindcss(),
   uniwind({ cssEntryFile: "./src/styles.css", dtsFile: "./src/uniwind-types.d.ts" }),
 ];

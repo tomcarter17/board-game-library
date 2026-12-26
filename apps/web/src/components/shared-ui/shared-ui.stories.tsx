@@ -1,4 +1,4 @@
-import { Badge, Button, GameLibrary, Text } from "@board-game-library/ui";
+import { Alert, Badge, Button, GameLibrary, Text, TextField } from "@board-game-library/ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 // The components both apps share (packages/ui), rendered in the browser by react-native-web
@@ -22,6 +22,33 @@ export const Buttons: Story = {
       ))}
     </div>
   ),
+};
+
+export const LoadingButtons: Story = {
+  render: () => (
+    <div className="flex flex-wrap gap-3">
+      <Button loading>
+        <Text>Saving</Text>
+      </Button>
+      <Button loading variant="outline">
+        <Text>Signing out</Text>
+      </Button>
+    </div>
+  ),
+};
+
+export const TextFields: Story = {
+  render: () => (
+    <div className="flex max-w-sm flex-col gap-5">
+      <TextField label="Name" placeholder="Ada" />
+      <TextField label="Username" helpText="Other players see this." />
+      <TextField label="Email" defaultValue="ada@" error="Enter a valid email address" />
+    </div>
+  ),
+};
+
+export const Alerts: Story = {
+  render: () => <Alert>Invalid email or password</Alert>,
 };
 
 export const Badges: Story = {

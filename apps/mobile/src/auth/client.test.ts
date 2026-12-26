@@ -9,26 +9,6 @@ const fetchMock = vi.hoisted(() => {
   return mock;
 });
 
-// The device's secure storage, where Better Auth keeps the session cookie. The test environment's
-// native stub stores nothing, so keep values in memory instead
-vi.mock("expo-secure-store", () => {
-  const values = new Map<string, string>();
-
-  return {
-    getItemAsync: async (key: string) => values.get(key) ?? null,
-    getItem: (key: string) => values.get(key) ?? null,
-    setItemAsync: async (key: string, value: string) => {
-      values.set(key, value);
-    },
-    setItem: (key: string, value: string) => {
-      values.set(key, value);
-    },
-    deleteItemAsync: async (key: string) => {
-      values.delete(key);
-    },
-  };
-});
-
 const SESSION_COOKIE = "better-auth.session_token=signed-token";
 
 const user = {

@@ -1,3 +1,4 @@
+import { AUTH_ERRORS, type SignUpValues } from "@board-game-library/data";
 import { Link } from "@chakra-ui/react";
 import { createFileRoute, Link as RouterLink, redirect, useRouter } from "@tanstack/react-router";
 
@@ -5,7 +6,7 @@ import { getAuthClient } from "@/auth/client";
 import { authSearchSchema, getSafeRedirect } from "@/auth/redirect";
 import { getSession } from "@/auth/session";
 import AuthCard from "@/features/account/components/auth-card";
-import AuthForm, { type SignUpValues } from "@/features/account/components/auth-form";
+import AuthForm from "@/features/account/components/auth-form";
 
 export const Route = createFileRoute("/auth/sign-up")({
   validateSearch: authSearchSchema,
@@ -24,7 +25,7 @@ function SignUpPage() {
   // Email verification is off (apps/api/src/auth/better-auth.ts), so sign-up also signs the user in
   const onSubmit = async (values: SignUpValues) => {
     const { error } = await getAuthClient().signUp.email(values);
-    if (error) return error.message ?? "Couldn't create your account. Please try again.";
+    if (error) return error.message ?? AUTH_ERRORS.SIGN_UP;
 
     await router.navigate({ href: getSafeRedirect(search.redirect), replace: true });
     return undefined;
