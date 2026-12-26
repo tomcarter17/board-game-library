@@ -143,6 +143,7 @@
         "@vitest/coverage-v8": "catalog:",
         "@vitest/ui": "catalog:",
         "lodash.noop": "3.0.1",
+        "react-native": "0.88.2",
         "storybook": "11.0.5",
         "tailwindcss": "catalog:",
         "typescript": "catalog:",
@@ -166,15 +167,6 @@
       },
       "peerDependencies": {
         "@tanstack/react-query": "^5.108.7",
-      },
-    },
-    "packages/design-tokens": {
-      "name": "@board-game-library/design-tokens",
-      "devDependencies": {
-        "@board-game-library/tsconfig": "workspace:*",
-        "@types/bun": "catalog:",
-        "typescript": "catalog:",
-        "vitest": "catalog:",
       },
     },
     "packages/tsconfig": {
@@ -409,8 +401,6 @@
     "@board-game-library/api": ["@board-game-library/api@workspace:apps/api"],
 
     "@board-game-library/data": ["@board-game-library/data@workspace:packages/data"],
-
-    "@board-game-library/design-tokens": ["@board-game-library/design-tokens@workspace:packages/design-tokens"],
 
     "@board-game-library/e2e": ["@board-game-library/e2e@workspace:apps/e2e"],
 
