@@ -11,3 +11,4 @@ export * from "./games";
 export * from "./groups";
 export * from "./library-stats";
 export * from "./query-keys";
+export * from "./username";

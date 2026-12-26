@@ -9,6 +9,7 @@ import "@/config";
 import { apiClient } from "@/api/client";
 import { queryClient } from "@/api/query-client";
 import { authClient } from "@/auth/client";
+import { useHasUsername } from "@/auth/use-has-username";
 import { useNavigationTheme } from "@/hooks/use-navigation-theme";
 
 import "@/styles.css";
@@ -16,19 +17,21 @@ import "@/styles.css";
 // The shared data layer calls the API with this app's client, which adds the session
 setApiClient(() => apiClient);
 
-// Keep the splash screen up until we know whether the user is signed in
+// Keep the splash screen up until we know which screens to show
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const navigationTheme = useNavigationTheme();
   const { data: session, isPending } = authClient.useSession();
   const userId = session?.user.id;
+  const { hasUsername, isError } = useHasUsername(userId);
 
   // The first check only. isPending is true again each time a signed-out user's session is checked,
   // such as while signing in, and hiding the form then would lose what they typed. A returning user's
   // saved session arrives before the API answers, so they don't wait for it, even offline
   const [isReady, setIsReady] = useState(false);
-  if (!isReady && (session || !isPending)) setIsReady(true);
+  const isChecked = userId ? hasUsername !== undefined || isError : !isPending;
+  if (!isReady && isChecked) setIsReady(true);
 
   useEffect(() => {
     if (isReady) SplashScreen.hide();
@@ -46,8 +49,12 @@ export default function RootLayout() {
       <ThemeProvider value={navigationTheme}>
         <StatusBar style="auto" />
         <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Protected guard={!!userId}>
+          <Stack.Protected guard={!!userId && !!hasUsername}>
             <Stack.Screen name="(tabs)" />
+          </Stack.Protected>
+          {/* Also covers the wait to find out whether they have one, just after signing in */}
+          <Stack.Protected guard={!!userId && !hasUsername}>
+            <Stack.Screen name="welcome" />
           </Stack.Protected>
           <Stack.Protected guard={!userId}>
             <Stack.Screen name="(auth)" />

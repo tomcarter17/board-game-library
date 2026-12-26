@@ -9,12 +9,11 @@ import { Icon } from "./icon";
 interface AuthScreenProps {
   title: string;
   description: string;
-  // The way to the other screen: sign-up from sign-in, and back
-  footer: { text: string; link: string; href: Href };
+  footer: ReactNode;
   children: ReactNode;
 }
 
-// Centred card shared by the sign-in and sign-up screens, like the web app's
+// Centred card shared by the sign-in, sign-up and username screens, like the web app's
 export function AuthScreen({ title, description, footer, children }: AuthScreenProps) {
   const insets = useSafeAreaInsets();
 
@@ -45,17 +44,30 @@ export function AuthScreen({ title, description, footer, children }: AuthScreenP
             </View>
           </CardHeader>
           <CardContent>{children}</CardContent>
-          <View className="flex-row flex-wrap items-center justify-center px-6">
-            <Text variant="muted">{footer.text}</Text>
-            {/* Replaces this screen, so going back and forth doesn't pile up screens */}
-            <Link href={footer.href} replace asChild>
-              <Button variant="link" size="lg" className="px-2">
-                <Text className="text-brand-fg">{footer.link}</Text>
-              </Button>
-            </Link>
-          </View>
+          <View className="flex-row flex-wrap items-center justify-center px-6">{footer}</View>
         </Card>
       </ScrollView>
     </KeyboardAvoidingView>
+  );
+}
+
+interface AuthScreenLinkProps {
+  text: string;
+  link: string;
+  href: Href;
+}
+
+// Footer with the way to the other screen: sign-up from sign-in, and back
+export function AuthScreenLink({ text, link, href }: AuthScreenLinkProps) {
+  return (
+    <>
+      <Text variant="muted">{text}</Text>
+      {/* Replaces this screen, so going back and forth doesn't pile up screens */}
+      <Link href={href} replace asChild>
+        <Button variant="link" size="lg" className="px-2">
+          <Text className="text-brand-fg">{link}</Text>
+        </Button>
+      </Link>
+    </>
   );
 }

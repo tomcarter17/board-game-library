@@ -1,6 +1,7 @@
 import {
   getProfileQuery,
   isUsernameAvailable,
+  USERNAME_MESSAGES,
   UsernameTakenError,
   useCreateProfile,
 } from "@board-game-library/data";
@@ -9,7 +10,7 @@ import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { authSearchSchema, getSafeRedirect } from "@/auth/redirect";
 import { getSession } from "@/auth/session";
 import AuthCard from "@/features/account/components/auth-card";
-import UsernameForm, { TAKEN_MESSAGE } from "@/features/account/components/username-form";
+import UsernameForm from "@/features/account/components/username-form";
 
 // Where signed-in users without a username are sent (by the _authed layout) to choose one.
 // Outside _authed, since that layout is what redirects here
@@ -38,7 +39,7 @@ function WelcomePage() {
     try {
       await createProfile(username);
     } catch (error) {
-      if (error instanceof UsernameTakenError) return TAKEN_MESSAGE;
+      if (error instanceof UsernameTakenError) return USERNAME_MESSAGES.TAKEN;
       throw error;
     }
 

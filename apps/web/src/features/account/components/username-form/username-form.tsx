@@ -1,16 +1,12 @@
 import {
+  AVAILABILITY_DEBOUNCE_MS,
   USERNAME_MAX_LENGTH,
-  USERNAME_MIN_LENGTH,
+  USERNAME_MESSAGES,
   usernameSchema,
-} from "@board-game-library/api/profile-schemas";
+} from "@board-game-library/data";
 import { Alert, Button, Field, Input, Stack } from "@chakra-ui/react";
 import { useForm } from "@tanstack/react-form";
 import { useState } from "react";
-
-// Wait for a pause in typing before asking the API whether a username is free
-export const AVAILABILITY_DEBOUNCE_MS = 400;
-
-export const TAKEN_MESSAGE = "That username is taken";
 
 interface UsernameFormProps {
   checkAvailability: (username: string) => Promise<boolean>;
@@ -35,7 +31,7 @@ export default function UsernameForm({ checkAvailability, onSubmit }: UsernameFo
       try {
         setSubmitError(await onSubmit(value.username));
       } catch {
-        setSubmitError("Something went wrong. Please try again.");
+        setSubmitError(USERNAME_MESSAGES.UNEXPECTED);
       }
     },
   });
@@ -63,7 +59,7 @@ export default function UsernameForm({ checkAvailability, onSubmit }: UsernameFo
             onChangeAsyncDebounceMs: AVAILABILITY_DEBOUNCE_MS,
             // Only runs once the sync check passes, so the API only sees well-formed usernames
             onChangeAsync: async ({ value }) =>
-              (await checkAvailability(value)) ? undefined : TAKEN_MESSAGE,
+              (await checkAvailability(value)) ? undefined : USERNAME_MESSAGES.TAKEN,
           }}
         >
           {(field) => {
@@ -91,10 +87,10 @@ export default function UsernameForm({ checkAvailability, onSubmit }: UsernameFo
                 ) : (
                   <Field.HelperText color={isAvailable ? "green.fg" : undefined}>
                     {isValidating
-                      ? "Checking…"
+                      ? USERNAME_MESSAGES.CHECKING
                       : isAvailable
-                        ? "Username available"
-                        : `${USERNAME_MIN_LENGTH} to ${USERNAME_MAX_LENGTH} letters, numbers, _ or -. You can't change it later.`}
+                        ? USERNAME_MESSAGES.AVAILABLE
+                        : USERNAME_MESSAGES.RULES}
                   </Field.HelperText>
                 )}
               </Field.Root>

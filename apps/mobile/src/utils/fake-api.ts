@@ -34,11 +34,21 @@ export const fakeApi = {
   // Whether the API considers the session valid
   isSignedIn: false,
   isOffline: false,
+  // The user's username, or null if they haven't chosen one
+  username: "ada" as string | null,
+  // Other people's usernames
+  takenUsernames: ["sam"],
   games: [azul],
 };
 
 export function resetFakeApi() {
-  Object.assign(fakeApi, { isSignedIn: false, isOffline: false, games: [azul] });
+  Object.assign(fakeApi, {
+    isSignedIn: false,
+    isOffline: false,
+    username: "ada",
+    takenUsernames: ["sam"],
+    games: [azul],
+  });
 }
 
 const session = () => ({
@@ -62,14 +72,17 @@ function signIn() {
   );
 }
 
-async function respond(url: string, body: () => Promise<unknown>) {
+const profile = () => ({ username: fakeApi.username, createdAt: now });
+
+async function respond(method: string, url: string, body: () => Promise<unknown>) {
   if (fakeApi.isOffline) throw new TypeError("Network request failed");
 
-  const { pathname } = new URL(url);
+  const { pathname, searchParams } = new URL(url);
   switch (pathname.replace("/api", "")) {
     case "/auth/get-session":
       return Response.json(fakeApi.isSignedIn ? session() : null);
     case "/auth/sign-up/email":
+      fakeApi.username = null;
       return signIn();
     case "/auth/sign-in/email":
       return ((await body()) as { password?: string }).password === PASSWORD
@@ -78,6 +91,24 @@ async function respond(url: string, body: () => Promise<unknown>) {
     case "/auth/sign-out":
       fakeApi.isSignedIn = false;
       return Response.json({ success: true });
+    case "/profile": {
+      if (!fakeApi.isSignedIn) return Response.json({ error: "Unauthorized" }, { status: 401 });
+      if (method === "POST") {
+        const { username } = (await body()) as { username: string };
+        if (fakeApi.takenUsernames.includes(username)) {
+          return Response.json({ error: "Username taken" }, { status: 409 });
+        }
+        fakeApi.username = username;
+        return Response.json(profile(), { status: 201 });
+      }
+      return fakeApi.username
+        ? Response.json(profile())
+        : Response.json({ error: "Not Found" }, { status: 404 });
+    }
+    case "/profile/username-availability":
+      return Response.json({
+        available: !fakeApi.takenUsernames.includes(searchParams.get("username") ?? ""),
+      });
     case "/games":
       return fakeApi.isSignedIn
         ? Response.json(fakeApi.games)
@@ -89,7 +120,7 @@ async function respond(url: string, body: () => Promise<unknown>) {
 
 const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
   const request = new Request(input, init);
-  return respond(request.url, () => request.json());
+  return respond(request.method, request.url, () => request.json());
 });
 
 globalThis.fetch = fetchMock as typeof fetch;

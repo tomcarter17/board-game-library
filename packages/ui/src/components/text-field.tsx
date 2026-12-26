@@ -9,12 +9,21 @@ type TextFieldProps = Omit<React.ComponentProps<typeof TextInput>, "aria-label">
   // What's wrong with the value. Shown instead of the help text
   error?: string;
   helpText?: string;
+  // What's right with the value, such as a free username. Shown instead of the help text
+  success?: string;
 };
 
 /** A text input with its label, and help text or an error below it. */
-export function TextField({ className, label, error, helpText, ...props }: TextFieldProps) {
+export function TextField({
+  className,
+  label,
+  error,
+  success,
+  helpText,
+  ...props
+}: TextFieldProps) {
   const messageId = useId();
-  const message = error ?? helpText;
+  const message = error ?? success ?? helpText;
 
   // Tells screen readers about the message when the input is focused. Each platform has its own way
   const description = Platform.select({
@@ -48,8 +57,12 @@ export function TextField({ className, label, error, helpText, ...props }: TextF
       {message && (
         <Text
           id={messageId}
-          aria-live={error ? "polite" : "off"}
-          className={cn("text-muted-foreground text-sm", error && "text-destructive-fg")}
+          aria-live={error || success ? "polite" : "off"}
+          className={cn(
+            "text-muted-foreground text-sm",
+            success && "text-brand-fg",
+            error && "text-destructive-fg",
+          )}
         >
           {message}
         </Text>
