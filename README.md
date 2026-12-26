@@ -2,6 +2,24 @@
 
 Run `make` to list shortcuts for common tasks: dev servers, checks, database migrations and Terraform.
 
+## Prerequisites
+
+To run and test the web app and API:
+
+- [Bun](https://bun.sh) 1.4.5 or newer: the package manager, and the runtime for the API and scripts
+- [Node](https://nodejs.org) 26 (or 24.12+, or 22.22.3+): runs the tests. Bun alone isn't enough
+- [Docker](https://docs.docker.com/get-started/get-docker/) with Compose: runs the local Postgres database
+- Playwright's Chromium, for the web app's component tests and the end-to-end tests. Install it after `bun install`, and again after Playwright upgrades:
+
+  ```sh
+  cd apps/e2e && bunx playwright install chromium
+  ```
+
+Only for some work:
+
+- **Mobile app:** Xcode with an iOS simulator, or Android Studio with an emulator. The end-to-end flows also need Maestro and Java 17 or newer. See [apps/mobile/README.md](apps/mobile/README.md).
+- **Infrastructure:** [Terraform](https://developer.hashicorp.com/terraform/install) 1.17.3 (exactly this version), the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), and optionally the [GitHub CLI](https://cli.github.com) and [1Password CLI](https://developer.1password.com/docs/cli/get-started/) for credentials, as described below.
+
 ## Infrastructure credentials
 
 `make tf-init`, `tf-plan`, `tf-apply` and `tf-output` need credentials for the providers in `infra/`:

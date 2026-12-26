@@ -65,6 +65,10 @@ bun run typecheck
 bun run test           # Component tests (Vitest), run once as iOS and once as Android
 ```
 
+The component tests need [Node](https://nodejs.org) 26 (or 24.12+, or 22.22.3+) installed as well as
+Bun. Without it, Bun runs Vitest itself and the tests fail with an error saying that Node has no
+`module.registerHooks`.
+
 ## End-to-end tests
 
 The flows in `.maestro/` drive the real development build in a simulator or emulator with
