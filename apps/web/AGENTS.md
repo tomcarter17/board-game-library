@@ -10,7 +10,14 @@
 
 **Forms:** TanStack React Form with inline field validators (see `features/games/components/create-game-modal`).
 
-**UI:** Chakra UI v3 (Emotion under the hood), with icons from `@mui/icons-material`.
+**UI:** moving from Chakra UI to the shared library, `@board-game-library/ui` (`packages/ui`, docs/adr/0006), a screen at a time. `/games-next` is the game list built with it, next to the Chakra UI version at `/`. Icons come from `@mui/icons-material`.
+
+Shared library:
+
+- `vite/shared-ui.ts` has the Vite plugins it needs, used by the app, Storybook and the tests. `src/styles.css` is the Tailwind entry: it orders the CSS layers so Tailwind and Chakra UI don't override each other. Change that order only with `apps/e2e/tests/shared-ui.spec.ts` passing.
+- `NativeStyles` and `ThemeScript` in `__root.tsx` make the server's HTML fully styled, in light and dark mode, before JavaScript runs.
+
+Chakra UI v3 (Emotion under the hood):
 
 - Theme in `src/theme.ts`: a custom `brand` palette (felt green) with semantic tokens, so `colorPalette="brand"` works on any component. Use semantic tokens (`bg`, `bg.subtle`, `fg`, `fg.muted`, `border`, `brand.fg`, …) rather than raw colours.
 - Font: Inter, loaded from Google Fonts in `__root.tsx`.

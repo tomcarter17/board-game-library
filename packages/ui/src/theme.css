@@ -1,0 +1,88 @@
+/* The one theme both apps use: change a colour here and it changes everywhere. Spacing, radii and font
+   sizes are Tailwind's defaults.
+
+   Each app's CSS entry imports this file by relative path. By package name, Uniwind compiles it on its
+   own, without the light and dark variants, and fails */
+
+@source "./";
+
+@theme {
+  /* Web only. Text on iOS and Android uses the system font */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* A tabletop "felt" green */
+  --color-brand-50: #effaf5;
+  --color-brand-100: #d8f3e6;
+  --color-brand-200: #b4e6d0;
+  --color-brand-300: #82d2b3;
+  --color-brand-400: #4fb792;
+  --color-brand-500: #2d9b78;
+  --color-brand-600: #1f7d61;
+  --color-brand-700: #1a6450;
+  --color-brand-800: #175042;
+  --color-brand-900: #144237;
+  --color-brand-950: #0a251f;
+}
+
+/* What each colour is for. The names are shadcn/ui's, which React Native Reusables' components use, plus
+   `subtle` (the page behind cards) and a tinted background and text colour each for brand, blue and
+   orange. Uniwind needs every variable in both modes */
+@layer theme {
+  :root {
+    @variant light {
+      --color-background: #ffffff;
+      --color-foreground: #09090b;
+      --color-subtle: #fafafa;
+      --color-card: #ffffff;
+      --color-card-foreground: #09090b;
+      --color-popover: #ffffff;
+      --color-popover-foreground: #09090b;
+      --color-primary: #1f7d61;
+      --color-primary-foreground: #ffffff;
+      --color-secondary: #f4f4f5;
+      --color-secondary-foreground: #27272a;
+      --color-muted: #f4f4f5;
+      --color-muted-foreground: #52525b;
+      --color-accent: #f4f4f5;
+      --color-accent-foreground: #09090b;
+      --color-destructive: #dc2626;
+      --color-border: #e4e4e7;
+      --color-input: #e4e4e7;
+      --color-ring: #2d9b78;
+      --color-brand-subtle: #effaf5;
+      --color-brand-fg: #1a6450;
+      --color-blue-subtle: #dbeafe;
+      --color-blue-fg: #173da6;
+      --color-orange-subtle: #ffedd5;
+      --color-orange-fg: #92310a;
+    }
+
+    @variant dark {
+      --color-background: #09090b;
+      --color-foreground: #fafafa;
+      --color-subtle: #111111;
+      --color-card: #111111;
+      --color-card-foreground: #fafafa;
+      --color-popover: #111111;
+      --color-popover-foreground: #fafafa;
+      --color-primary: #1f7d61;
+      --color-primary-foreground: #ffffff;
+      --color-secondary: #18181b;
+      --color-secondary-foreground: #e4e4e7;
+      --color-muted: #18181b;
+      --color-muted-foreground: #a1a1aa;
+      --color-accent: #18181b;
+      --color-accent-foreground: #fafafa;
+      --color-destructive: #dc2626;
+      --color-border: #27272a;
+      --color-input: #27272a;
+      --color-ring: #2d9b78;
+      --color-brand-subtle: #0a251f;
+      --color-brand-fg: #82d2b3;
+      --color-blue-subtle: #14204a;
+      --color-blue-fg: #a3cfff;
+      --color-orange-subtle: #3b1106;
+      --color-orange-fg: #fdba74;
+    }
+  }
+}

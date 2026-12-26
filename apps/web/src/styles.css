@@ -1,0 +1,13 @@
+/* Later layers win, so while both libraries are in use:
+   - Tailwind's reset (preflight) comes first, or it would restyle Chakra UI's components
+   - Chakra UI's layers (reset, base, tokens, recipes) come before Tailwind's utilities, or its reset
+     would undo every padding and margin class
+   `rnw` holds react-native-web's base styles, which Uniwind puts in a layer */
+@layer preflight, reset, theme, base, tokens, recipes, rnw, components, utilities;
+
+/* What `@import "tailwindcss"` does, but with preflight in its own layer */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(preflight);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "uniwind";
+@import "../../../packages/ui/src/theme.css";

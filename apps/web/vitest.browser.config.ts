@@ -2,8 +2,10 @@ import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
+import { sharedUi } from "./vite/shared-ui.ts";
+
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), sharedUi()],
   resolve: {
     tsconfigPaths: true,
   },
