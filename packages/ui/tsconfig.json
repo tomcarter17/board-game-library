@@ -1,0 +1,14 @@
+{
+  "extends": "@board-game-library/tsconfig/base.json",
+  "compilerOptions": {
+    // No DOM: components render in React Native too
+    "lib": ["ES2022"],
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
+    "types": ["react-native", "uniwind/types"]
+  },
+  "include": ["src", "*.ts"]
+}

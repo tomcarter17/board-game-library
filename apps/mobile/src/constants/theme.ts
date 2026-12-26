@@ -1,19 +1,17 @@
-// Placeholder colours until the design tokens issue lands. `tint` is the brand green from
-// apps/web/src/theme.ts (brand.600 in light mode, brand.300 in dark mode)
+// The Expo template's colours, for the placeholder screens only. Everything else uses the shared theme
+// (packages/ui/src/theme.css)
 export const Colors = {
   light: {
     text: "#000000",
     textSecondary: "#60646C",
     background: "#ffffff",
     backgroundElement: "#F0F0F3",
-    tint: "#1f7d61",
   },
   dark: {
     text: "#ffffff",
     textSecondary: "#B0B4BA",
     background: "#000000",
     backgroundElement: "#212225",
-    tint: "#82d2b3",
   },
 } as const;
 

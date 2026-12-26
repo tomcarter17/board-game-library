@@ -1,7 +1,10 @@
+/// <reference types="vite/client" />
 import { ChakraProvider } from "@chakra-ui/react";
 import type { Preview } from "@storybook/react-vite";
 
 import { system } from "../src/theme";
+
+import "../src/styles.css";
 
 const preview: Preview = {
   decorators: [

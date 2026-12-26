@@ -15,7 +15,7 @@ Sign-in doesn't exist yet, so `isSignedIn` in `_layout.tsx` is hard-coded to `tr
 
 **Data:** queries, mutations, cache invalidation, response types, typed errors and formatting come from `@board-game-library/data` (`packages/data`), shared with the web app. Don't copy the web app's logic: add anything missing to the package. `src/api/client.ts` is the Hono RPC client the package uses, with `getApiHeaders()` and `credentials: "omit"`. `_layout.tsx` passes it to `setApiClient()` before anything loads data. Hooks that navigate take a callback, so pass Expo Router's navigation in. Pass the web app's origin to `getInviteUrl()`.
 
-**UI:** temporary until the component library and design tokens issues land. `src/constants/theme.ts` has light and dark colours (`tint` is the brand green), `useTheme()` returns the current set, and `ThemedText`/`ThemedView` apply them. `PlaceholderScreen` stands in for screens not built yet.
+**UI:** components and the theme come from `@board-game-library/ui` (`packages/ui`, docs/adr/0006), shared with the web app and styled with Tailwind classes by Uniwind. `metro.config.js` sets Uniwind up, and `src/styles.css` is the CSS entry. `useNavigationTheme()` gives the headers the theme's colours, and the tab layout sets the tab bar's. Icons are `expo-symbols`, wrapped with `withUniwind` so a class can set their colour (see the games screen). `ThemedText`, `ThemedView` and `src/constants/theme.ts` are left from before, for the placeholder screens only: don't use them in new code.
 
 **Code layout:** `src/api/` for the API client, `src/auth/` for the auth client, `src/components/` for shared components, `src/hooks/` for hooks, `src/constants/` for constants. The `@/` import alias points at `src/`.
 
@@ -25,6 +25,7 @@ Sign-in doesn't exist yet, so `isSignedIn` in `_layout.tsx` is hard-coded to `tr
 
 - Import `render`, `screen` and `userEvent` from `src/utils/test-utils.tsx`, not from `@testing-library/react-native` directly: it wraps components in `SafeAreaProvider` with fixed insets. Query by accessible role and text.
 - To test routing, use `renderRouter("./src/app", { initialUrl })` from `vitest-expo/router`, which renders the real routes (see `src/navigation.test.tsx`).
+- Class names have no effect in component tests: Metro compiles the styles, and tests don't use Metro. Check looks on a device.
 - Mocks every test needs go in `src/test-setup.mocks.tsx`. It stands in for the native tabs from `react-native-screens`, because the preset's mock predates them.
 
 **End-to-end flows:** Maestro, in `.maestro/`. Each top-level `*.yaml` file is a flow. Shared steps go in `.maestro/subflows/`, tagged `subflow` so they don't run on their own. Start each flow with `- runFlow: subflows/open-app.yaml`, which launches the development build from a clean state, loads it from the bundler past the dev launcher, and waits for the tab bar. The app's ID differs between iOS and Android, so copy the `appId:` line from `tabs.yaml`, which picks it from `maestro.platform`. Flows don't depend on variables passed in (`METRO_URL` defaults to localhost), so they also run from Maestro Studio without setup. Find elements by their visible text, which is the same on both platforms.

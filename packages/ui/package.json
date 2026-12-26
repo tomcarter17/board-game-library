@@ -1,0 +1,37 @@
+{
+  "name": "@board-game-library/ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@board-game-library/data": "workspace:*",
+    "@rn-primitives/slot": "1.5.2",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "tailwind-merge": "3.7.3"
+  },
+  "devDependencies": {
+    "@babel/runtime": "7.29.19",
+    "@board-game-library/tsconfig": "workspace:*",
+    "@types/react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-native": "0.88.2",
+    "react-native-web": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "uniwind": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*",
+    "uniwind": "*"
+  }
+}

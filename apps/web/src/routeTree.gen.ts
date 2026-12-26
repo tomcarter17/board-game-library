@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
+import { Route as AuthedGamesNextRouteImport } from './routes/_authed/games-next'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as AuthSignInRouteImport } from './routes/auth.sign-in'
@@ -33,6 +34,11 @@ const WelcomeRoute = WelcomeRouteImport.update({
 const AuthedIndexRoute = AuthedIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedGamesNextRoute = AuthedGamesNextRouteImport.update({
+  id: '/games-next',
+  path: '/games-next',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
@@ -79,6 +85,7 @@ const AuthedJoinTokenRoute = AuthedJoinTokenRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AuthedIndexRoute
   '/welcome': typeof WelcomeRoute
+  '/games-next': typeof AuthedGamesNextRoute
   '/settings': typeof AuthedSettingsRoute
   '/api/$': typeof ApiSplatRoute
   '/auth/sign-in': typeof AuthSignInRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/welcome': typeof WelcomeRoute
+  '/games-next': typeof AuthedGamesNextRoute
   '/settings': typeof AuthedSettingsRoute
   '/api/$': typeof ApiSplatRoute
   '/auth/sign-in': typeof AuthSignInRoute
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authed': typeof AuthedRouteWithChildren
   '/welcome': typeof WelcomeRoute
+  '/_authed/games-next': typeof AuthedGamesNextRoute
   '/_authed/settings': typeof AuthedSettingsRoute
   '/api/$': typeof ApiSplatRoute
   '/auth/sign-in': typeof AuthSignInRoute
@@ -119,6 +128,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/welcome'
+    | '/games-next'
     | '/settings'
     | '/api/$'
     | '/auth/sign-in'
@@ -130,6 +140,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/welcome'
+    | '/games-next'
     | '/settings'
     | '/api/$'
     | '/auth/sign-in'
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_authed'
     | '/welcome'
+    | '/_authed/games-next'
     | '/_authed/settings'
     | '/api/$'
     | '/auth/sign-in'
@@ -183,6 +195,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AuthedIndexRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/games-next': {
+      id: '/_authed/games-next'
+      path: '/games-next'
+      fullPath: '/games-next'
+      preLoaderRoute: typeof AuthedGamesNextRouteImport
       parentRoute: typeof AuthedRoute
     }
     '/_authed/settings': {
@@ -245,6 +264,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthedRouteChildren {
+  AuthedGamesNextRoute: typeof AuthedGamesNextRoute
   AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
   AuthedGamesGameIdRoute: typeof AuthedGamesGameIdRoute
@@ -254,6 +274,7 @@ interface AuthedRouteChildren {
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedGamesNextRoute: AuthedGamesNextRoute,
   AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedIndexRoute: AuthedIndexRoute,
   AuthedGamesGameIdRoute: AuthedGamesGameIdRoute,
