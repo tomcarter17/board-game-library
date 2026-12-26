@@ -89,7 +89,9 @@ describe("signing in and out", () => {
 
     expect(await screen.findByText("Welcome back")).toBeOnTheScreen();
     expect(screen.queryByText(ada.email)).not.toBeOnTheScreen();
-    expect(queryClient.getQueryCache().getAll()).toEqual([]);
+    // The root layout can add its profile query back after the cache is cleared, but without any data
+    const queries = queryClient.getQueryCache().getAll();
+    expect(queries.filter((query) => query.state.data !== undefined)).toEqual([]);
   });
 
   it("signs out on this device when there's no connection", async () => {
