@@ -1,5 +1,5 @@
-# Creates an account from the sign-in screen, which also signs in. Every run needs a new email address.
-# Later steps can use it as ${output.email}, and the password as ${output.password}
+# Creates an account from the sign-in screen, which also signs in, and chooses a username. Every run
+# needs a new email address and username. Later steps can use ${output.email} and ${output.password}
 # The app's ID differs by platform (from app.json). Worked out here rather than passed in, so the
 # flows also run from Maestro Studio without any setup
 appId: "${maestro.platform == 'android' ? 'com.tomcarter17s.boardgamelibrary' : 'com.tomcarter17s.board-game-library'}"
@@ -25,4 +25,17 @@ tags:
           point: "91%,58%"
 - inputText: ${output.password}
 - pressKey: Enter
-- runFlow: signed-in.yaml
+- runFlow: dismiss-save-password.yaml
+- extendedWaitUntil:
+    visible: "Choose a username"
+    timeout: 20000
+- evalScript: ${output.username = 'm' + Date.now()}
+- tapOn: "Username"
+- inputText: ${output.username}
+- extendedWaitUntil:
+    visible: "Username available"
+    timeout: 10000
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "Collection|No games yet"
+    timeout: 20000

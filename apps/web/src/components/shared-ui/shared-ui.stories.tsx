@@ -42,6 +42,7 @@ export const TextFields: Story = {
     <div className="flex max-w-sm flex-col gap-5">
       <TextField label="Name" placeholder="Ada" />
       <TextField label="Username" helpText="Other players see this." />
+      <TextField label="Username" defaultValue="ada" success="Username available" />
       <TextField label="Email" defaultValue="ada@" error="Enter a valid email address" />
     </div>
   ),

@@ -1,5 +1,6 @@
 import { act, cleanup, userEvent } from "@testing-library/react-native";
 import { router } from "expo-router";
+import * as SecureStore from "expo-secure-store";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { renderRouter, screen } from "vitest-expo/router";
 
@@ -7,6 +8,7 @@ import { renderRouter, screen } from "vitest-expo/router";
 // Otherwise the tests would check a session and a cache the app doesn't use
 import { queryClient } from "@/api/query-client";
 import { authClient } from "@/auth/client";
+import { USER_WITH_USERNAME_KEY } from "@/auth/use-has-username";
 import { ada, fakeApi, PASSWORD, resetFakeApi } from "@/utils/fake-api";
 
 const openApp = () => renderRouter("./src/app", { initialUrl: "/" });
@@ -22,6 +24,12 @@ async function signOut() {
   await userEvent.press(await screen.findByRole("button", { name: "Sign out" }));
 }
 
+async function chooseUsername(username: string) {
+  await userEvent.type(await screen.findByLabelText("Username"), username);
+  await screen.findByText("Username available");
+  await userEvent.press(screen.getByRole("button", { name: "Continue" }));
+}
+
 async function openSettings() {
   await act(async () => router.navigate("/settings"));
 }
@@ -34,6 +42,7 @@ describe("signing in and out", () => {
   afterEach(async () => {
     fakeApi.isOffline = false;
     await authClient.signOut();
+    await SecureStore.deleteItemAsync(USER_WITH_USERNAME_KEY);
   });
 
   it("starts at sign-in, and shows the user's games once they sign in", async () => {
@@ -54,7 +63,7 @@ describe("signing in and out", () => {
     expect(screen.getByLabelText("Email")).toHaveDisplayValue(ada.email);
   });
 
-  it("creates an account and signs in with it", async () => {
+  it("creates an account, and asks for a username before showing the tabs", async () => {
     await openApp();
     await userEvent.press(await screen.findByText("Create an account"));
 
@@ -62,6 +71,10 @@ describe("signing in and out", () => {
     await userEvent.type(screen.getByLabelText("Email"), ada.email);
     await userEvent.type(screen.getByLabelText("Password"), PASSWORD);
     await userEvent.press(screen.getByRole("button", { name: "Create account" }));
+
+    expect(await screen.findByText("Choose a username")).toBeOnTheScreen();
+    expect(screen.queryByText("Groups")).not.toBeOnTheScreen();
+    await chooseUsername("ada");
 
     expect(await screen.findByText("Collection")).toBeOnTheScreen();
   });
@@ -111,5 +124,67 @@ describe("signing in and out", () => {
 
     expect(await screen.findByText("Collection")).toBeOnTheScreen();
     expect(screen.queryByText("Welcome back")).not.toBeOnTheScreen();
+  });
+
+  it("opens a returning user's app without a connection", async () => {
+    await openApp();
+    await signIn();
+    await screen.findByText("Collection");
+    await cleanup();
+    queryClient.clear();
+    fakeApi.isOffline = true;
+
+    await openApp();
+    await openSettings();
+
+    expect(await screen.findByText(ada.email)).toBeOnTheScreen();
+  });
+});
+
+describe("choosing a username", () => {
+  beforeEach(() => {
+    resetFakeApi();
+    fakeApi.username = null;
+  });
+
+  afterEach(async () => {
+    fakeApi.isOffline = false;
+    await authClient.signOut();
+    await SecureStore.deleteItemAsync(USER_WITH_USERNAME_KEY);
+  });
+
+  it("keeps a user without a username away from the tabs", async () => {
+    await openApp();
+    await signIn();
+    await screen.findByText("Choose a username");
+
+    await openSettings();
+
+    expect(screen.getByText("Choose a username")).toBeOnTheScreen();
+    expect(screen.queryByText(ada.email)).not.toBeOnTheScreen();
+  });
+
+  it("lets the user try another name when someone takes theirs first", async () => {
+    await openApp();
+    await signIn();
+    await userEvent.type(await screen.findByLabelText("Username"), "grace");
+    await screen.findByText("Username available");
+    fakeApi.takenUsernames.push("grace");
+    await userEvent.press(screen.getByRole("button", { name: "Continue" }));
+    expect(await screen.findByText("That username is taken")).toBeOnTheScreen();
+
+    await userEvent.clear(screen.getByLabelText("Username"));
+    await chooseUsername("ada");
+
+    expect(await screen.findByText("Collection")).toBeOnTheScreen();
+  });
+
+  it("signs out from the username screen", async () => {
+    await openApp();
+    await signIn();
+
+    await userEvent.press(await screen.findByRole("button", { name: "Sign out" }));
+
+    expect(await screen.findByText("Welcome back")).toBeOnTheScreen();
   });
 });

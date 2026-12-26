@@ -1,23 +1,12 @@
 import { Button, Card, CardContent, CardHeader, CardTitle, Text } from "@board-game-library/ui";
-import { useState } from "react";
 import { ScrollView } from "react-native";
 
 import { authClient } from "@/auth/client";
+import { useSignOut } from "@/auth/use-sign-out";
 
 export default function SettingsScreen() {
   const { data: session } = authClient.useSession();
-  const [isSigningOut, setIsSigningOut] = useState(false);
-
-  // Better Auth's Expo plugin forgets the session on this device before it calls the API, so this
-  // works offline too. The root layout then shows sign-in and clears the user's data
-  const signOut = async () => {
-    setIsSigningOut(true);
-    try {
-      await authClient.signOut();
-    } catch {
-      // Already signed out here. The session on the API's side expires by itself
-    }
-  };
+  const { signOut, isSigningOut } = useSignOut();
 
   return (
     <ScrollView

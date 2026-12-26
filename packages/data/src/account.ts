@@ -4,6 +4,7 @@ import { DetailedError, type InferResponseType, parseResponse } from "hono/clien
 import { getApiClient } from "./client";
 import { hasStatus } from "./errors";
 import { QUERY_KEYS } from "./query-keys";
+import { USERNAME_MESSAGES } from "./username";
 
 type ProfileEndpoint = ReturnType<typeof getApiClient>["profile"];
 type AccountEndpoint = ReturnType<typeof getApiClient>["account"];
@@ -40,7 +41,7 @@ export async function isUsernameAvailable(username: string) {
 
 export class UsernameTakenError extends Error {
   constructor() {
-    super("That username is taken");
+    super(USERNAME_MESSAGES.TAKEN);
   }
 }
 

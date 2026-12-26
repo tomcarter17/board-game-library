@@ -2,10 +2,10 @@ import { AUTH_ERRORS, type SignUpValues } from "@board-game-library/data";
 
 import { authClient } from "@/auth/client";
 import { AuthForm } from "@/components/auth-form";
-import { AuthScreen } from "@/components/auth-screen";
+import { AuthScreen, AuthScreenLink } from "@/components/auth-screen";
 
 // Signing up also signs the user in (apps/api/src/auth/better-auth.ts), and the root layout then
-// shows the tabs
+// asks for a username
 async function signUp(values: SignUpValues) {
   const { error } = await authClient.signUp.email(values);
   return error ? (error.message ?? AUTH_ERRORS.SIGN_UP) : undefined;
@@ -16,7 +16,7 @@ export default function SignUpScreen() {
     <AuthScreen
       title="Create your account"
       description="Start tracking the games on your shelf."
-      footer={{ text: "Already have an account?", link: "Sign in", href: "/sign-in" }}
+      footer={<AuthScreenLink text="Already have an account?" link="Sign in" href="/sign-in" />}
     >
       <AuthForm mode="sign-up" onSubmit={signUp} />
     </AuthScreen>
