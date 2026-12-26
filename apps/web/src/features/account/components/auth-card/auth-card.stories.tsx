@@ -1,11 +1,14 @@
 import { Button, Link, Text } from "@chakra-ui/react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
+import { withRouter } from "@/utils/decorators";
+
 import AuthCard from "./auth-card";
 
 const meta = {
   title: "Components/AuthCard",
   component: AuthCard,
+  decorators: [withRouter],
   parameters: {
     layout: "fullscreen",
   },
