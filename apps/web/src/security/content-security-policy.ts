@@ -15,6 +15,8 @@ export function getContentSecurityPolicy(nonce: string, { isDev = false } = {}):
     "img-src": ["'self'", "data:"],
     // The dev server's hot reloading and devtools use other local ports
     "connect-src": ["'self'", ...(isDev ? ["ws:", "http://localhost:*"] : [])],
+    // Vite's client starts a worker from a blob to notice the dev server restarting
+    "worker-src": ["'self'", ...(isDev ? ["blob:"] : [])],
     "object-src": ["'none'"],
     "base-uri": ["'none'"],
     "form-action": ["'self'"],
