@@ -1,25 +1,28 @@
 import type { GroupInvite } from "@board-game-library/data";
+import { PendingInvites } from "@board-game-library/ui";
 import { expect, it, vi } from "vitest";
 
 import { render } from "@/utils/test-utils";
 
-import PendingInviteList from "./pending-invite-list";
+import "@/styles.css";
 
-const createdAt = new Date(2026, 11, 9);
-const created = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(createdAt);
-const invites: GroupInvite[] = [{ id: "invite-1", createdAt: createdAt.toISOString() }];
+const invites: GroupInvite[] = [{ id: "invite-1", createdAt: "2026-12-09T12:00:00.000Z" }];
 
 it("lists each invite with when it was created", async () => {
-  const { getByRole } = await render(<PendingInviteList invites={invites} onRevoke={vi.fn()} />);
+  const { getByRole } = await render(
+    <PendingInvites icon={null} invites={invites} onRevoke={vi.fn()} />,
+  );
 
-  await expect.element(getByRole("listitem").getByText(`Created ${created}`)).toBeVisible();
+  await expect.element(getByRole("listitem").getByText("Created 9 Dec 2026")).toBeVisible();
 });
 
 it("revokes an invite", async () => {
   const onRevoke = vi.fn().mockResolvedValue(undefined);
-  const { getByRole } = await render(<PendingInviteList invites={invites} onRevoke={onRevoke} />);
+  const { getByRole } = await render(
+    <PendingInvites icon={null} invites={invites} onRevoke={onRevoke} />,
+  );
 
-  await getByRole("button", { name: `Revoke invite link created ${created}` }).click();
+  await getByRole("button", { name: "Revoke invite link created 9 Dec 2026" }).click();
 
   expect(onRevoke).toHaveBeenCalledWith("invite-1");
 });
@@ -27,7 +30,7 @@ it("revokes an invite", async () => {
 it("shows an error if revoking fails", async () => {
   const onRevoke = vi.fn().mockRejectedValue(new Error("Network error"));
   const { getByRole, getByText } = await render(
-    <PendingInviteList invites={invites} onRevoke={onRevoke} />,
+    <PendingInvites icon={null} invites={invites} onRevoke={onRevoke} />,
   );
 
   await getByRole("button", { name: /Revoke/ }).click();
@@ -36,7 +39,9 @@ it("shows an error if revoking fails", async () => {
 });
 
 it("says when there are no invites", async () => {
-  const { getByText } = await render(<PendingInviteList invites={[]} onRevoke={vi.fn()} />);
+  const { getByText } = await render(
+    <PendingInvites icon={null} invites={[]} onRevoke={vi.fn()} />,
+  );
 
   await expect.element(getByText("No unused invite links.")).toBeVisible();
 });

@@ -1,9 +1,11 @@
 import type { GroupGame } from "@board-game-library/data";
+import { GroupLibrary } from "@board-game-library/ui";
+import type { ComponentProps } from "react";
 import { expect, it } from "vitest";
 
-import { renderWithRouter } from "@/utils/test-utils";
+import { render } from "@/utils/test-utils";
 
-import GroupLibrary from "./group-library";
+import "@/styles.css";
 
 const game = (overrides: Partial<GroupGame>): GroupGame => ({
   id: crypto.randomUUID(),
@@ -15,16 +17,24 @@ const game = (overrides: Partial<GroupGame>): GroupGame => ({
   ...overrides,
 });
 
-it("shows each game with its player count and owner", async () => {
-  const { getByRole } = await renderWithRouter(
+const renderLibrary = (props: Partial<ComponentProps<typeof GroupLibrary>>) =>
+  render(
     <GroupLibrary
       currentUsername="carol"
-      games={[
-        game({ name: "Azul", minimumPlayers: 2 }),
-        game({ owner: { id: "b", username: "bob" } }),
-      ]}
+      emptyIcon={null}
+      games={[]}
+      renderGameLink={({ id }, name) => <a href={`/games/${id}`}>{name}</a>}
+      {...props}
     />,
   );
+
+it("shows each game with its player count and owner", async () => {
+  const { getByRole } = await renderLibrary({
+    games: [
+      game({ name: "Azul", minimumPlayers: 2 }),
+      game({ owner: { id: "b", username: "bob" } }),
+    ],
+  });
 
   const items = getByRole("listitem");
   await expect.element(items.nth(0).getByText("Azul")).toBeVisible();
@@ -36,9 +46,10 @@ it("shows each game with its player count and owner", async () => {
 
 it("links only the signed-in user's own games, ignoring case", async () => {
   const own = game({ name: "Azul", owner: { id: "b", username: "bob" } });
-  const { getByRole } = await renderWithRouter(
-    <GroupLibrary currentUsername="BOB" games={[own, game({ name: "Catan" })]} />,
-  );
+  const { getByRole } = await renderLibrary({
+    currentUsername: "BOB",
+    games: [own, game({ name: "Catan" })],
+  });
 
   await expect
     .element(getByRole("link", { name: "Azul" }))
@@ -48,7 +59,7 @@ it("links only the signed-in user's own games, ignoring case", async () => {
 });
 
 it("says when no games have been shared", async () => {
-  const { getByText } = await renderWithRouter(<GroupLibrary games={[]} />);
+  const { getByText } = await renderLibrary({});
 
   await expect.element(getByText("No games shared yet")).toBeVisible();
 });

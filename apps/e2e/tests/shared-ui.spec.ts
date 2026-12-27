@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { createGame, createGroup, signUpNewUser } from "./helpers.ts";
+import { createGame, createGroup, createInviteLink, signUpNewUser } from "./helpers.ts";
 
 const PATHS = ["/auth/sign-in", "/auth/sign-up"];
 
@@ -9,7 +9,7 @@ const PATHS = ["/auth/sign-in", "/auth/sign-up"];
 const getLooks = (page: Page, parts = "form, h1") =>
   page.evaluate<string[]>(`
     [...document.querySelectorAll("body *")]
-      .filter((element) => element.closest(${JSON.stringify(parts)}) && !element.closest("script"))
+      .filter((element) => element.closest(${JSON.stringify(parts)}) && !element.closest("script, style"))
       .map((element) => {
         const { x, y, width, height } = element.getBoundingClientRect();
         const { color, backgroundColor, borderColor, borderWidth, fontSize } = getComputedStyle(element);
@@ -47,13 +47,15 @@ for (const colorScheme of ["light", "dark"] as const) {
 }
 
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`the games pages look the same before and after JavaScript runs (${colorScheme})`, async ({
+  test(`the games and groups pages look the same before and after JavaScript runs (${colorScheme})`, async ({
     browser,
     page,
   }) => {
     await page.emulateMedia({ colorScheme });
     await signUpNewUser(page);
     await createGroup(page, "Friday night");
+    const groupPage = page.url();
+    const inviteLink = await createInviteLink(page);
     await page.goto("/");
     await createGame(page, "Azul");
     await page.getByRole("link", { name: "Azul" }).click();
@@ -66,16 +68,16 @@ for (const colorScheme of ["light", "dark"] as const) {
     });
     const serverPage = await serverContext.newPage();
 
-    for (const path of [page.url(), "/"]) {
+    for (const path of [page.url(), "/", "/groups", groupPage, inviteLink]) {
       await serverPage.goto(path);
       await page.goto(path);
       await page.waitForLoadState("networkidle");
 
-      // The rows of games or groups. The rest of the page is still Chakra UI
-      const rows = "[role=list], ul";
-      const looks = await getLooks(page, rows);
-      expect(looks.length).toBeGreaterThan(5);
-      expect(await getLooks(serverPage, rows)).toEqual(looks);
+      // The shared components' lists and headings. The page's header and sidebar are still Chakra UI
+      const parts = "[role=list], ul, section, h1.font-semibold";
+      const looks = await getLooks(page, parts);
+      expect(looks.length).toBeGreaterThan(path === inviteLink ? 0 : 5);
+      expect(await getLooks(serverPage, parts)).toEqual(looks);
     }
     await serverContext.close();
   });

@@ -3,13 +3,14 @@ import {
   getGroupListQuery,
   useCreateGroup,
 } from "@board-game-library/data";
+import { GroupList } from "@board-game-library/ui";
+import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import PageContainer from "@/components/page-container";
 import CreateGroupModal from "@/features/groups/components/create-group-modal";
-import GroupList from "@/features/groups/components/group-list";
 
 export const Route = createFileRoute("/_authed/groups/")({
   component: GroupListPage,
@@ -44,7 +45,21 @@ function GroupListPage() {
       description="The groups you play with."
       actions={hasGroups && createGroupModal}
     >
-      <GroupList groups={groups} emptyAction={!hasGroups && createGroupModal} />
+      <GroupList
+        groups={groups}
+        emptyIcon={<GroupsRoundedIcon className="text-brand-fg" fontSize="large" />}
+        emptyAction={createGroupModal}
+        renderGroupLink={(group, name) => (
+          // The ::after makes the whole card a link
+          <Link
+            className="hover:text-brand-fg after:absolute after:inset-0 after:rounded-xl"
+            to="/groups/$groupId"
+            params={{ groupId: group.id }}
+          >
+            {name}
+          </Link>
+        )}
+      />
     </PageContainer>
   );
 }

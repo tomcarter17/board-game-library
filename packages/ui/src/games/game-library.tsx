@@ -1,12 +1,14 @@
-import { formatPlayers, type Game, getLibraryStats, pluralize } from "@board-game-library/data";
+import { type Game, getLibraryStats, pluralize } from "@board-game-library/data";
 import type { ReactNode } from "react";
-import { Platform, View } from "react-native";
+import { View } from "react-native";
 
 import { Badge } from "../components/badge";
 import { Card } from "../components/card";
+import { EmptyState } from "../components/empty-state";
 import { StatCard } from "../components/stat-card";
 import { Text } from "../components/text";
 import { cn } from "../lib/utils";
+import { GameRow } from "./game-row";
 
 interface GameLibraryProps {
   // Shown when there are no games, e.g. a button to add one
@@ -67,16 +69,12 @@ export function GameLibrary({
         </View>
 
         {games.length === 0 ? (
-          <View className="items-center gap-4 px-6 py-16">
-            <View aria-hidden>{icons.empty}</View>
-            <View className="items-center gap-1">
-              <Text className="font-semibold">No games yet</Text>
-              <Text variant="muted" className="text-center">
-                Add your first game to start building your library.
-              </Text>
-            </View>
-            {emptyAction}
-          </View>
+          <EmptyState
+            title="No games yet"
+            description="Add your first game to start building your library."
+            icon={icons.empty}
+            action={emptyAction}
+          />
         ) : (
           <View role="list">
             {games.map((game, index) => (
@@ -84,9 +82,11 @@ export function GameLibrary({
                 key={game.id}
                 game={game}
                 isFirst={index === 0}
-                renderGameLink={renderGameLink}
-                actions={renderRowActions?.(game)}
-              />
+                renderLink={(name) => renderGameLink(game, name)}
+              >
+                <PlayCount plays={game.playCount} />
+                {renderRowActions?.(game)}
+              </GameRow>
             ))}
           </View>
         )}
@@ -95,40 +95,12 @@ export function GameLibrary({
   );
 }
 
-interface GameRowProps {
-  actions: ReactNode;
-  game: Game;
-  isFirst: boolean;
-  renderGameLink: NonNullable<GameLibraryProps["renderGameLink"]>;
-}
-
-function GameRow({ actions, game, isFirst, renderGameLink }: GameRowProps) {
-  const hasPlays = game.playCount > 0;
+function PlayCount({ plays }: { plays: number }) {
+  const hasPlays = plays > 0;
 
   return (
-    <View
-      role="listitem"
-      className={cn("flex-row items-center gap-3 px-5 py-3", !isFirst && "border-border border-t")}
-    >
-      <View className="bg-brand-subtle size-9 items-center justify-center rounded-lg" aria-hidden>
-        <Text className="text-brand-fg text-sm font-semibold">
-          {game.name.charAt(0).toUpperCase()}
-        </Text>
-      </View>
-      <View className="min-w-0 flex-1">
-        {renderGameLink(
-          game,
-          // Inside a link, it has to be a block for a long name to be cut short
-          <Text className={cn("font-medium", Platform.select({ web: "block" }))} numberOfLines={1}>
-            {game.name}
-          </Text>,
-        )}
-        <Text variant="muted">{formatPlayers(game)}</Text>
-      </View>
-      <Badge variant="secondary" className={cn(hasPlays && "bg-brand-subtle")}>
-        <Text className={cn(hasPlays && "text-brand-fg")}>{pluralize(game.playCount, "play")}</Text>
-      </Badge>
-      {actions}
-    </View>
+    <Badge variant="secondary" className={cn(hasPlays && "bg-brand-subtle")}>
+      <Text className={cn(hasPlays && "text-brand-fg")}>{pluralize(plays, "play")}</Text>
+    </Badge>
   );
 }

@@ -2,7 +2,9 @@ import { ErrorMessage } from "@board-game-library/ui";
 import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import { type ErrorComponentProps, useRouter } from "@tanstack/react-router";
 
-import StatusPage, { HomeLink } from "../status-page";
+import ButtonLink from "@/components/button-link";
+
+import StatusPage from "../status-page";
 
 export default function ErrorPage({ error }: ErrorComponentProps) {
   const router = useRouter();
@@ -14,7 +16,11 @@ export default function ErrorPage({ error }: ErrorComponentProps) {
     <StatusPage>
       <ErrorMessage
         icon={<ErrorOutlineRoundedIcon className="text-muted-foreground" />}
-        homeLink={<HomeLink to="/" variant="outline" />}
+        homeLink={
+          <ButtonLink to="/" variant="outline">
+            Go home
+          </ButtonLink>
+        }
         // Runs the page's loaders again
         onRetry={() => router.invalidate()}
       />

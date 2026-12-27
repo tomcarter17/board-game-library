@@ -1,12 +1,12 @@
 import type { Group } from "@board-game-library/data";
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { View } from "react-native";
 
 import { Alert } from "../components/alert";
-import { Card } from "../components/card";
+import { ListCard, ListRow } from "../components/list-card";
+import { Section } from "../components/section";
 import { SwitchField } from "../components/switch-field";
 import { Text } from "../components/text";
-import { cn } from "../lib/utils";
 
 interface ShareGameProps {
   // Every group the signed-in user belongs to
@@ -21,21 +21,13 @@ interface ShareGameProps {
 
 /** The part of a game's page where its owner shares it, with a switch for each of their groups. */
 export function ShareGame(props: ShareGameProps) {
-  const headingId = useId();
-
   return (
-    <View role="region" aria-labelledby={headingId} className="gap-4">
-      <View className="gap-1">
-        <Text role="heading" aria-level={2} id={headingId} className="text-lg font-semibold">
-          Share with groups
-        </Text>
-        <Text variant="muted">
-          Members of these groups can see this game in the group's library. It stays in your
-          library.
-        </Text>
-      </View>
+    <Section
+      title="Share with groups"
+      description="Members of these groups can see this game in the group's library. It stays in your library."
+    >
       {props.groups.length > 0 ? <GroupSwitches {...props} /> : <NoGroups {...props} />}
-    </View>
+    </Section>
   );
 }
 
@@ -75,15 +67,11 @@ function GroupSwitches({ groups, sharedGroupIds, onShare, onUnshare }: ShareGame
   return (
     <View className="gap-3">
       {error && <Alert>{error}</Alert>}
-      <Card role="list" className="gap-0 overflow-hidden py-0">
+      <ListCard>
         {groups.map((group, index) => (
-          <View
-            key={group.id}
-            role="listitem"
-            className={cn(index > 0 && "border-border border-t")}
-          >
+          <ListRow key={group.id} isFirst={index === 0} className="p-0">
             <SwitchField
-              className="px-5 py-3"
+              className="flex-1 px-5 py-3"
               label={group.name}
               value={
                 pending?.groupId === group.id ? pending.shared : sharedGroupIds.includes(group.id)
@@ -92,9 +80,9 @@ function GroupSwitches({ groups, sharedGroupIds, onShare, onUnshare }: ShareGame
               disabled={!!pending}
               onChangeValue={(shared) => void setShared(group.id, shared)}
             />
-          </View>
+          </ListRow>
         ))}
-      </Card>
+      </ListCard>
     </View>
   );
 }

@@ -16,7 +16,7 @@
 
 **Forms:** TanStack React Form with inline field validators (see `CreateGameDialog` in `packages/ui/src/games`).
 
-**UI:** moving from Chakra UI to the shared library, `@board-game-library/ui` (`packages/ui`, docs/adr/0006), a screen at a time. Sign-in, sign-up and choosing a username use it (`features/account/components/auth-page` lays out the shared card and forms), and so do all the dialogs: each `*-modal` component here is the button that opens a shared dialog. The content of the games pages (`/` and `/games/$gameId`) uses it too, inside the Chakra UI page header. Icons come from `@mui/icons-material`.
+**UI:** moving from Chakra UI to the shared library, `@board-game-library/ui` (`packages/ui`, docs/adr/0006), a screen at a time. Sign-in, sign-up and choosing a username use it (`features/account/components/auth-page` lays out the shared card and forms), and so do all the dialogs: each `*-modal` component here is the button that opens a shared dialog. The content of the games and groups pages (`/`, `/games/$gameId`, `/groups`, `/groups/$groupId` and `/join/$token`) uses it too, inside the Chakra UI page header. For a link that looks like a button, use `ButtonLink`. Icons come from `@mui/icons-material`.
 
 Shared library:
 
@@ -33,7 +33,7 @@ Chakra UI v3 (Emotion under the hood):
 - Avoid nesting interactive elements, such as a button inside a link; use `asChild` instead, or SSR hydration fails.
 - Format dates with a fixed locale and time zone so server and client output match.
 
-**Code layout:** domain code lives in `src/features/<domain>/` (`games`, `groups`, `account`, `legal`, `errors`), mirroring the API's modules. Each domain has a `components/` folder; its data layer is in `@board-game-library/data`. `src/components/` holds only generic, domain-agnostic UI: `page-container` (breadcrumbs, title, description, actions slot), `breadcrumbs`, `sidebar`, and `shared-ui`, which has the shared library's stories and browser tests. Shared components must not import from `src/features/`. Features may import from each other where the UI genuinely spans domains. `src/api/` keeps this app's API client, the `/api` proxy and server env. Routes stay in `src/routes/` (file-based routing).
+**Code layout:** domain code lives in `src/features/<domain>/` (`games`, `groups`, `account`, `legal`, `errors`), mirroring the API's modules. Each domain has a `components/` folder; its data layer is in `@board-game-library/data`. `src/components/` holds only generic, domain-agnostic UI: `page-container` (breadcrumbs, title, description, actions slot), `breadcrumbs`, `sidebar`, `button-link`, and `shared-ui`, which has the shared library's stories and browser tests. Shared components must not import from `src/features/`. Features may import from each other where the UI genuinely spans domains. `src/api/` keeps this app's API client, the `/api` proxy and server env. Routes stay in `src/routes/` (file-based routing).
 
 **Components:** one folder per component, with an `index.ts` re-export, a Storybook story, and tests where relevant. Put a new component under its domain's `components/` folder, or in `src/components/` only if it has no domain knowledge.
 
