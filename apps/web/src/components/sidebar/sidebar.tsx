@@ -79,7 +79,8 @@ function MobileTopBar({ pathname, user, onSignOut }: SidebarSectionProps) {
       display={{ base: "flex", md: "none" }}
       position="sticky"
       top={0}
-      zIndex="sticky"
+      // Over the page as it scrolls, and under dialogs, at 50
+      zIndex={10}
       align="center"
       justify="space-between"
       gap={2}

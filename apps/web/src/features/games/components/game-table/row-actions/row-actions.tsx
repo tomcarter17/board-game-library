@@ -22,7 +22,7 @@ export default function RowActions({ gameId, gameName }: RowActionsProps) {
     <Flex justify="flex-end">
       <DeleteGameModal
         isOpen={deleteModalOpen}
-        onChangeOpen={({ open }) => setDeleteModalOpen(open)}
+        onChangeOpen={setDeleteModalOpen}
         onConfirm={onConfirm}
         gameName={gameName}
       />

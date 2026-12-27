@@ -42,6 +42,6 @@ it("closes without confirming when cancel is clicked", async () => {
   );
 
   await getByRole("button", { name: "Cancel" }).click();
-  expect(onChangeOpen).toHaveBeenCalledWith(expect.objectContaining({ open: false }));
+  expect(onChangeOpen).toHaveBeenCalledWith(false);
   expect(onConfirm).not.toHaveBeenCalled();
 });

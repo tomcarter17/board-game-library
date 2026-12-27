@@ -77,6 +77,6 @@ it("closes without leaving when cancelled", async () => {
 
   await getByRole("button", { name: "Cancel" }).click();
 
-  expect(onChangeOpen).toHaveBeenCalledWith(expect.objectContaining({ open: false }));
+  expect(onChangeOpen).toHaveBeenCalledWith(false);
   expect(onConfirm).not.toHaveBeenCalled();
 });

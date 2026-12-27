@@ -60,7 +60,7 @@ function GameListPage() {
   const createGameModal = (
     <CreateGameModal
       isOpen={createModalOpen}
-      onChangeOpen={({ open }) => setCreateModalOpen(open)}
+      onChangeOpen={setCreateModalOpen}
       onConfirm={onConfirm}
       searchCatalog={searchCatalogGames}
       getCatalogGame={getCatalogGame}

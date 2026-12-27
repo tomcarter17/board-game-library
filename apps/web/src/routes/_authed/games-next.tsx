@@ -38,7 +38,7 @@ function GameListPage() {
   const createGameModal = (
     <CreateGameModal
       isOpen={createModalOpen}
-      onChangeOpen={({ open }) => setCreateModalOpen(open)}
+      onChangeOpen={setCreateModalOpen}
       onConfirm={async (value) => {
         await createGame(value);
         setCreateModalOpen(false);

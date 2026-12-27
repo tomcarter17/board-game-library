@@ -1,80 +1,29 @@
-import {
-  Button,
-  CloseButton,
-  Dialog,
-  Flex,
-  IconButton,
-  Portal,
-  Text,
-  type DialogOpenChangeDetails,
-} from "@chakra-ui/react";
+import { Button, DeleteGameDialog } from "@board-game-library/ui";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
+import type { ComponentProps } from "react";
 
-interface DeleteGameModalProps {
-  isOpen: boolean;
-  onChangeOpen: (isOpen: DialogOpenChangeDetails) => void;
-  onConfirm: () => void;
-  gameName: string;
-}
+type DeleteGameModalProps = Omit<ComponentProps<typeof DeleteGameDialog>, "icon">;
 
-export default function DeleteGameModal({
-  isOpen,
-  onChangeOpen,
-  onConfirm,
-  gameName,
-}: DeleteGameModalProps) {
+// A bin button for a game's row, and the dialog it opens
+export default function DeleteGameModal(props: DeleteGameModalProps) {
   return (
-    <Dialog.Root open={isOpen} onOpenChange={onChangeOpen} role="alertdialog" size="sm">
-      <Dialog.Trigger asChild>
-        <IconButton
-          aria-label={`Delete ${gameName}`}
-          size="sm"
-          variant="ghost"
-          color="fg.subtle"
-          _hover={{ color: "red.fg", bg: "red.subtle" }}
-        >
-          <DeleteOutlineRoundedIcon fontSize="small" />
-        </IconButton>
-      </Dialog.Trigger>
-      <Portal>
-        <Dialog.Backdrop />
-        <Dialog.Positioner>
-          <Dialog.Content rounded="xl">
-            <Dialog.Header>
-              <Flex align="center" gap={3}>
-                <Flex
-                  align="center"
-                  justify="center"
-                  boxSize={9}
-                  rounded="full"
-                  bg="red.subtle"
-                  color="red.fg"
-                >
-                  <DeleteOutlineRoundedIcon fontSize="small" />
-                </Flex>
-                <Dialog.Title>Delete game</Dialog.Title>
-              </Flex>
-            </Dialog.Header>
-            <Dialog.Body>
-              <Text color="fg.muted">
-                Delete {gameName}? It will be permanently removed from your library, along with its
-                play count.
-              </Text>
-            </Dialog.Body>
-            <Dialog.Footer>
-              <Dialog.ActionTrigger asChild>
-                <Button variant="outline">Cancel</Button>
-              </Dialog.ActionTrigger>
-              <Button colorPalette="red" onClick={onConfirm}>
-                Delete
-              </Button>
-            </Dialog.Footer>
-            <Dialog.CloseTrigger asChild>
-              <CloseButton size="sm" />
-            </Dialog.CloseTrigger>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog.Root>
+    <>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="hover:bg-destructive-subtle"
+        aria-label={`Delete ${props.gameName}`}
+        onPress={() => props.onChangeOpen(true)}
+      >
+        <DeleteOutlineRoundedIcon
+          className="text-muted-foreground group-hover:text-destructive-fg"
+          fontSize="small"
+        />
+      </Button>
+      <DeleteGameDialog
+        icon={<DeleteOutlineRoundedIcon className="text-destructive-fg" fontSize="small" />}
+        {...props}
+      />
+    </>
   );
 }
