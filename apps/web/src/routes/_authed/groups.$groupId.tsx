@@ -27,15 +27,18 @@ import MemberList from "@/features/groups/components/member-list";
 import PendingInviteList from "@/features/groups/components/pending-invite-list";
 import RenameGroupModal from "@/features/groups/components/rename-group-modal";
 import TransferOwnershipModal from "@/features/groups/components/transfer-ownership-modal";
+import { orNotFound } from "@/utils/or-not-found";
 
 export const Route = createFileRoute("/_authed/groups/$groupId")({
   component: GroupDetailPage,
   loader: async ({ context, params: { groupId } }) => {
-    const [group] = await Promise.all([
-      context.queryClient.query({ ...getGroupDetailQuery(groupId), staleTime: "static" }),
-      context.queryClient.query({ ...getGroupMembersQuery(groupId), staleTime: "static" }),
-      context.queryClient.query({ ...getGroupGamesQuery(groupId), staleTime: "static" }),
-    ]);
+    const [group] = await orNotFound(
+      Promise.all([
+        context.queryClient.query({ ...getGroupDetailQuery(groupId), staleTime: "static" }),
+        context.queryClient.query({ ...getGroupMembersQuery(groupId), staleTime: "static" }),
+        context.queryClient.query({ ...getGroupGamesQuery(groupId), staleTime: "static" }),
+      ]),
+    );
 
     // Only the owner can see invites
     if (group.role === "owner") {

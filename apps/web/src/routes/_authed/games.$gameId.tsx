@@ -16,15 +16,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import PageContainer from "@/components/page-container";
 import StatCard from "@/components/stat-card";
 import ShareGameGroups from "@/features/games/components/share-game-groups";
+import { orNotFound } from "@/utils/or-not-found";
 
 export const Route = createFileRoute("/_authed/games/$gameId")({
   component: GameDetailPage,
   loader: ({ context, params: { gameId } }) =>
-    Promise.all([
-      context.queryClient.query({ ...getGameDetailQuery(gameId), staleTime: "static" }),
-      context.queryClient.query({ ...getSharedGroupsQuery(gameId), staleTime: "static" }),
-      context.queryClient.query({ ...getGroupListQuery(), staleTime: "static" }),
-    ]),
+    orNotFound(
+      Promise.all([
+        context.queryClient.query({ ...getGameDetailQuery(gameId), staleTime: "static" }),
+        context.queryClient.query({ ...getSharedGroupsQuery(gameId), staleTime: "static" }),
+        context.queryClient.query({ ...getGroupListQuery(), staleTime: "static" }),
+      ]),
+    ),
 });
 
 function SharedGroups({ gameId }: { gameId: string }) {

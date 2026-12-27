@@ -46,6 +46,9 @@ const sessionResponseSchema = z
 
 // The signed-in user for the current request, or null
 export const getSessionUser = createServerOnlyFn(async (): Promise<SessionUser | null> => {
+  // Saves a call for visitors who can't be signed in, such as bots trying URLs that don't exist
+  if (!getRequest().headers.has("cookie")) return null;
+
   const response = await fetchAuth("get-session");
   if (!response.ok) return null;
 

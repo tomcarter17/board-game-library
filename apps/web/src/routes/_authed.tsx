@@ -1,11 +1,10 @@
 import { getProfileQuery } from "@board-game-library/data";
-import { Box, Flex } from "@chakra-ui/react";
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import type { PropsWithChildren } from "react";
 
 import { getSession } from "@/auth/session";
-import { useSignOut } from "@/auth/use-sign-out";
-import Sidebar from "@/components/sidebar";
-import LegalLinks from "@/features/legal/components/legal-links";
+import AppLayout from "@/features/account/components/app-layout";
+import NotFoundPage from "@/features/errors/components/not-found-page";
 
 // Layout for every page that needs a signed-in user. Its beforeLoad runs before any child loader,
 // so signed-out visitors are redirected before the API is called
@@ -25,22 +24,21 @@ export const Route = createFileRoute("/_authed")({
 
     return { user, profile };
   },
-  component: AuthedLayout,
+  component: () => (
+    <AuthedLayout>
+      <Outlet />
+    </AuthedLayout>
+  ),
+  // For pages that call orNotFound. It takes this layout's place, so it brings its own
+  notFoundComponent: () => (
+    <AuthedLayout>
+      <NotFoundPage />
+    </AuthedLayout>
+  ),
 });
 
-function AuthedLayout() {
+function AuthedLayout({ children }: PropsWithChildren) {
   const { user } = Route.useRouteContext();
-  const signOut = useSignOut();
 
-  return (
-    <Flex minHeight="100dvh" direction={{ base: "column", md: "row" }}>
-      <Sidebar user={user} onSignOut={signOut} />
-      <Flex direction="column" flex="1" minWidth={0}>
-        <Box as="main" flex="1">
-          <Outlet />
-        </Box>
-        <LegalLinks paddingBottom={6} />
-      </Flex>
-    </Flex>
-  );
+  return <AppLayout user={user}>{children}</AppLayout>;
 }
