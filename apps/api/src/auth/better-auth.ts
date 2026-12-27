@@ -3,6 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
 import type { DrizzleDb } from "../db/db";
 import { PROXY_CLIENT_IP_HEADER } from "../proxy/headers";
+import { deleteExpiredSessions } from "./expired-sessions";
 import { accounts, rateLimits, sessions, users, verifications } from "./models";
 
 export interface AuthOptions {
@@ -33,6 +34,10 @@ export function createAuth(db: DrizzleDb, options: AuthOptions) {
     session: { modelName: "sessions" },
     account: { modelName: "accounts" },
     verification: { modelName: "verifications" },
+    databaseHooks: {
+      // Every sign-in and sign-up clears out everyone's expired sessions
+      session: { create: { after: () => deleteExpiredSessions(db) } },
+    },
     emailAndPassword: {
       enabled: true,
       // No email sending yet
