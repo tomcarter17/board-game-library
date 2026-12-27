@@ -41,7 +41,7 @@ export function StatCard({
       </View>
       <View className="min-w-0 flex-1 gap-1">
         <Text variant="muted">{label}</Text>
-        <Text className="text-2xl font-semibold tracking-tight" numberOfLines={1}>
+        <Text className="text-2xl font-semibold tracking-tight" numberOfLines={2}>
           {value}
         </Text>
         {helpText !== undefined && <Text variant="muted">{helpText}</Text>}

@@ -91,7 +91,7 @@ which map directly. The rest needs new shared components:
   BGL-66, on Radix for the web and React Native's `Modal` for iOS and Android.)
 - **Forms:** text fields with labels and errors, number inputs and switches.
 - **Alerts, avatars, empty states** and copy to clipboard.
-- **The table** becomes rows, as in the trial. It loses column headings, and any future sorting by
+- **The table** becomes rows, as in the trial. (Moved in BGL-67.) It loses column headings, and any future sorting by
   column would need designing.
 
 ### A visible change

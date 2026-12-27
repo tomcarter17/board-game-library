@@ -80,7 +80,7 @@ test("the main pages work with the Content Security Policy on", async ({ page, s
   const inviteLink = await createInviteLink(member);
 
   // Load each page from the server too, where the inline scripts and styles are
-  for (const path of [member.url(), inviteLink, "/", "/games-next", "/groups", "/settings"]) {
+  for (const path of [member.url(), inviteLink, "/", "/groups", "/settings"]) {
     await member.goto(path);
     await expect(member.getByRole("heading", { level: 1 }).first()).toBeVisible();
     await member.waitForLoadState("networkidle");

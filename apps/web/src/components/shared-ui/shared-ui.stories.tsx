@@ -1,5 +1,15 @@
-import { Alert, Badge, Button, GameLibrary, Text, TextField } from "@board-game-library/ui";
+import {
+  Alert,
+  Badge,
+  Button,
+  GameLibrary,
+  GameStats,
+  ShareGame,
+  Text,
+  TextField,
+} from "@board-game-library/ui";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { ReactNode } from "react";
 
 // The components both apps share (packages/ui), rendered in the browser by react-native-web
 const meta = {
@@ -80,7 +90,7 @@ const game = (name: string, playCount: number) => ({
   updatedAt: "2026-12-01T00:00:00.000Z",
 });
 
-const icons = { games: null, plays: null, mostPlayed: null };
+const icons = { games: null, plays: null, mostPlayed: null, empty: null };
 
 export const Games: Story = {
   render: () => <GameLibrary games={[game("Azul", 3), game("Root", 0)]} icons={icons} />,
@@ -88,4 +98,42 @@ export const Games: Story = {
 
 export const NoGames: Story = {
   render: () => <GameLibrary games={[]} icons={icons} />,
+};
+
+export const GameFacts: Story = {
+  render: () => (
+    <GameStats game={game("Azul", 3)} icons={{ players: null, plays: null, added: null }} />
+  ),
+};
+
+const createdAt = "2026-12-01T00:00:00.000Z";
+const groups = [
+  { id: "1", name: "Family", role: "owner" as const, createdAt, updatedAt: createdAt },
+  { id: "2", name: "Friday game night", role: "member" as const, createdAt, updatedAt: createdAt },
+];
+const renderGroupsLink = (text: ReactNode) => <a href="/groups">{text}</a>;
+
+export const Sharing: Story = {
+  render: () => (
+    <ShareGame
+      groups={groups}
+      sharedGroupIds={["2"]}
+      // Slow enough to see the switch wait for the server
+      onShare={() => new Promise((resolve) => setTimeout(resolve, 1000))}
+      onUnshare={() => Promise.reject(new Error("Network error"))}
+      renderGroupsLink={renderGroupsLink}
+    />
+  ),
+};
+
+export const SharingWithoutGroups: Story = {
+  render: () => (
+    <ShareGame
+      groups={[]}
+      sharedGroupIds={[]}
+      onShare={() => Promise.resolve()}
+      onUnshare={() => Promise.resolve()}
+      renderGroupsLink={renderGroupsLink}
+    />
+  ),
 };

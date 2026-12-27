@@ -15,7 +15,6 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AuthedIndexRouteImport } from './routes/_authed/index'
-import { Route as AuthedGamesNextRouteImport } from './routes/_authed/games-next'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed/settings'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as AuthSignInRouteImport } from './routes/auth.sign-in'
@@ -52,11 +51,6 @@ const WelcomeRoute = WelcomeRouteImport.update({
 const AuthedIndexRoute = AuthedIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AuthedRoute,
-} as any)
-const AuthedGamesNextRoute = AuthedGamesNextRouteImport.update({
-  id: '/games-next',
-  path: '/games-next',
   getParentRoute: () => AuthedRoute,
 } as any)
 const AuthedSettingsRoute = AuthedSettingsRouteImport.update({
@@ -106,7 +100,6 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
-  '/games-next': typeof AuthedGamesNextRoute
   '/settings': typeof AuthedSettingsRoute
   '/api/$': typeof ApiSplatRoute
   '/auth/sign-in': typeof AuthSignInRoute
@@ -121,7 +114,6 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
-  '/games-next': typeof AuthedGamesNextRoute
   '/settings': typeof AuthedSettingsRoute
   '/api/$': typeof ApiSplatRoute
   '/auth/sign-in': typeof AuthSignInRoute
@@ -139,7 +131,6 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/welcome': typeof WelcomeRoute
-  '/_authed/games-next': typeof AuthedGamesNextRoute
   '/_authed/settings': typeof AuthedSettingsRoute
   '/api/$': typeof ApiSplatRoute
   '/auth/sign-in': typeof AuthSignInRoute
@@ -158,7 +149,6 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/welcome'
-    | '/games-next'
     | '/settings'
     | '/api/$'
     | '/auth/sign-in'
@@ -173,7 +163,6 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/welcome'
-    | '/games-next'
     | '/settings'
     | '/api/$'
     | '/auth/sign-in'
@@ -190,7 +179,6 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/welcome'
-    | '/_authed/games-next'
     | '/_authed/settings'
     | '/api/$'
     | '/auth/sign-in'
@@ -257,13 +245,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedIndexRouteImport
       parentRoute: typeof AuthedRoute
     }
-    '/_authed/games-next': {
-      id: '/_authed/games-next'
-      path: '/games-next'
-      fullPath: '/games-next'
-      preLoaderRoute: typeof AuthedGamesNextRouteImport
-      parentRoute: typeof AuthedRoute
-    }
     '/_authed/settings': {
       id: '/_authed/settings'
       path: '/settings'
@@ -324,7 +305,6 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthedRouteChildren {
-  AuthedGamesNextRoute: typeof AuthedGamesNextRoute
   AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedIndexRoute: typeof AuthedIndexRoute
   AuthedGamesGameIdRoute: typeof AuthedGamesGameIdRoute
@@ -334,7 +314,6 @@ interface AuthedRouteChildren {
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
-  AuthedGamesNextRoute: AuthedGamesNextRoute,
   AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedIndexRoute: AuthedIndexRoute,
   AuthedGamesGameIdRoute: AuthedGamesGameIdRoute,

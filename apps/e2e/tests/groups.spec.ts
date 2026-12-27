@@ -39,7 +39,7 @@ test("an invited player joins a group and sees the games shared with it", async 
   await owner.goto("/");
   await createGame(owner, "Cascadia");
   await owner.getByRole("link", { name: "Cascadia" }).click();
-  const shareSwitch = owner.getByRole("checkbox", { name: groupName });
+  const shareSwitch = owner.getByRole("switch", { name: groupName });
   await owner.getByText(groupName).click();
   await expect(shareSwitch).toBeChecked();
   // Wait for the share to be saved: the switch is disabled while it's in flight
@@ -138,7 +138,7 @@ test("a member leaves a group, and the owner deletes it by leaving last", async 
   await member.goto("/");
   await createGame(member, "Cascadia");
   await member.getByRole("link", { name: "Cascadia" }).click();
-  const shareSwitch = member.getByRole("checkbox", { name: groupName });
+  const shareSwitch = member.getByRole("switch", { name: groupName });
   await member.getByText(groupName).click();
   await expect(shareSwitch).toBeChecked();
   await expect(shareSwitch).toBeEnabled();
@@ -163,7 +163,7 @@ test("a member leaves a group, and the owner deletes it by leaving last", async 
   // Their game stays in their library, no longer shared
   await member.getByRole("link", { name: "Games" }).click();
   await member.getByRole("link", { name: "Cascadia" }).click();
-  await expect(member.getByRole("checkbox", { name: groupName })).toBeHidden();
+  await expect(member.getByRole("switch", { name: groupName })).toBeHidden();
 
   // The owner no longer sees them or their game
   await owner.reload();
@@ -195,7 +195,7 @@ test("the owner deletes a group that has other members", async ({ signedInAs }) 
   await member.goto("/");
   await createGame(member, "Cascadia");
   await member.getByRole("link", { name: "Cascadia" }).click();
-  const shareSwitch = member.getByRole("checkbox", { name: groupName });
+  const shareSwitch = member.getByRole("switch", { name: groupName });
   await member.getByText(groupName).click();
   await expect(shareSwitch).toBeChecked();
   await expect(shareSwitch).toBeEnabled();
@@ -220,5 +220,5 @@ test("the owner deletes a group that has other members", async ({ signedInAs }) 
   await member.goto("/");
   await member.getByRole("link", { name: "Cascadia" }).click();
   await expect(member.getByRole("heading", { name: "Cascadia", level: 1 })).toBeVisible();
-  await expect(member.getByRole("checkbox", { name: groupName })).toBeHidden();
+  await expect(member.getByRole("switch", { name: groupName })).toBeHidden();
 });

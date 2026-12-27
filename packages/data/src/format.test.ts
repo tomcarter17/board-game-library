@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatPlayers, pluralize } from "./format";
+import { formatDate, formatPlayers, pluralize } from "./format";
 
 describe("pluralize", () => {
   it("pluralizes words unless the count is one", () => {
@@ -22,5 +22,12 @@ describe("formatPlayers", () => {
 
   it("formats a player range", () => {
     expect(formatPlayers({ minimumPlayers: 2, maximumPlayers: 4 })).toBe("2–4 players");
+  });
+});
+
+describe("formatDate", () => {
+  it("formats a date in UTC, whatever the time zone", () => {
+    expect(formatDate("2026-12-01T23:59:00.000Z")).toBe("1 Dec 2026");
+    expect(formatDate("2026-12-01T00:00:00.000Z")).toBe("1 Dec 2026");
   });
 });

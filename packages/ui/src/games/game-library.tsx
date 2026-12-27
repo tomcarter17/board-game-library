@@ -1,6 +1,6 @@
 import { formatPlayers, type Game, getLibraryStats, pluralize } from "@board-game-library/data";
 import type { ReactNode } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 
 import { Badge } from "../components/badge";
 import { Card } from "../components/card";
@@ -13,7 +13,7 @@ interface GameLibraryProps {
   emptyAction?: ReactNode;
   games: Game[];
   // The apps have different icon libraries, so each passes its own
-  icons: { games: ReactNode; plays: ReactNode; mostPlayed: ReactNode };
+  icons: { games: ReactNode; plays: ReactNode; mostPlayed: ReactNode; empty: ReactNode };
   // Wraps a game's name in the app's own router link
   renderGameLink?: (game: Game, name: ReactNode) => ReactNode;
   // Shown at the end of each game's row, e.g. a delete button
@@ -32,22 +32,22 @@ export function GameLibrary({
 
   return (
     <View className="gap-6 md:gap-8">
-      <View className="gap-4 sm:flex-row">
+      <View className="gap-4 lg:flex-row">
         <StatCard
-          className="sm:flex-1"
+          className="lg:flex-1"
           icon={icons.games}
           label="Games in library"
           value={games.length}
         />
         <StatCard
-          className="sm:flex-1"
+          className="lg:flex-1"
           icon={icons.plays}
           label="Total plays"
           tone="blue"
           value={totalPlays}
         />
         <StatCard
-          className="sm:flex-1"
+          className="lg:flex-1"
           icon={icons.mostPlayed}
           label="Most played"
           tone="orange"
@@ -68,6 +68,7 @@ export function GameLibrary({
 
         {games.length === 0 ? (
           <View className="items-center gap-4 px-6 py-16">
+            <View aria-hidden>{icons.empty}</View>
             <View className="items-center gap-1">
               <Text className="font-semibold">No games yet</Text>
               <Text variant="muted" className="text-center">
@@ -117,7 +118,8 @@ function GameRow({ actions, game, isFirst, renderGameLink }: GameRowProps) {
       <View className="min-w-0 flex-1">
         {renderGameLink(
           game,
-          <Text className="font-medium" numberOfLines={1}>
+          // Inside a link, it has to be a block for a long name to be cut short
+          <Text className={cn("font-medium", Platform.select({ web: "block" }))} numberOfLines={1}>
             {game.name}
           </Text>,
         )}
