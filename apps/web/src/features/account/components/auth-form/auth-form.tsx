@@ -5,9 +5,9 @@ import {
   signUpSchema,
   type SignUpValues,
 } from "@board-game-library/data";
-import { Alert, Button, Field, Input, Stack } from "@chakra-ui/react";
+import { Alert, Button, Field, Input, Stack, Text } from "@chakra-ui/react";
 import { useForm } from "@tanstack/react-form";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import * as z from "zod";
 
 // The form always holds a name value; on sign-in it's unused, so any string passes
@@ -18,9 +18,13 @@ type AuthValues = SignUpValues;
 // Resolves to an error message to show above the form, or undefined on success
 type SubmitHandler<T> = (values: T) => Promise<string | undefined>;
 
-type AuthFormProps =
+type AuthFormProps = (
   | { mode: "sign-in"; onSubmit: SubmitHandler<SignInValues> }
-  | { mode: "sign-up"; onSubmit: SubmitHandler<SignUpValues> };
+  | { mode: "sign-up"; onSubmit: SubmitHandler<SignUpValues> }
+) & {
+  // Shown above the submit button, for what submitting agrees to
+  notice?: ReactNode;
+};
 
 interface TextFieldConfig {
   name: keyof AuthValues;
@@ -105,6 +109,11 @@ export default function AuthForm(props: AuthFormProps) {
             }}
           </form.Field>
         ))}
+        {props.notice && (
+          <Text color="fg.muted" fontSize="sm">
+            {props.notice}
+          </Text>
+        )}
         <form.Subscribe selector={(state) => state.isSubmitting}>
           {(isSubmitting) => (
             <Button colorPalette="brand" type="submit" loading={isSubmitting} width="full">

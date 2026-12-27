@@ -26,6 +26,7 @@ export const POOL_USERS = [
   "sharedUiLight",
   "sharedUiDark",
   "securityUser",
+  "legalUser",
 ] as const;
 
 export type PoolUser = (typeof POOL_USERS)[number];

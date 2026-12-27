@@ -3,6 +3,7 @@ import { ScrollView } from "react-native";
 
 import { authClient } from "@/auth/client";
 import { useSignOut } from "@/auth/use-sign-out";
+import { LegalLinks } from "@/components/legal-links";
 
 export default function SettingsScreen() {
   const { data: session } = authClient.useSession();
@@ -11,7 +12,7 @@ export default function SettingsScreen() {
   return (
     <ScrollView
       className="bg-subtle flex-1"
-      contentContainerClassName="p-4"
+      contentContainerClassName="gap-4 p-4"
       contentInsetAdjustmentBehavior="automatic"
     >
       <Card>
@@ -25,6 +26,7 @@ export default function SettingsScreen() {
           </Button>
         </CardContent>
       </Card>
+      <LegalLinks />
     </ScrollView>
   );
 }

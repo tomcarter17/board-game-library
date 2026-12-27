@@ -11,6 +11,8 @@ import { type ComponentProps, type ComponentRef, useRef, useState } from "react"
 import { type TextInput, View } from "react-native";
 import * as z from "zod";
 
+import { SignUpNotice } from "./legal-links";
+
 // The form always holds a name value; on sign-in it's unused, so any string passes
 const signInFormSchema = signInSchema.extend({ name: z.string() });
 
@@ -111,6 +113,7 @@ export function AuthForm(props: AuthFormProps) {
           </form.Field>
         );
       })}
+      {isSignUp && <SignUpNotice />}
       <form.Subscribe selector={(state) => state.isSubmitting}>
         {(isSubmitting) => (
           <Button size="lg" loading={isSubmitting} onPress={() => void form.handleSubmit()}>

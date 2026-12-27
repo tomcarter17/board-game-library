@@ -46,7 +46,28 @@ function SignUpPage() {
         </>
       }
     >
-      <AuthForm mode="sign-up" onSubmit={onSubmit} />
+      <AuthForm
+        mode="sign-up"
+        onSubmit={onSubmit}
+        notice={
+          <>
+            {/* New tabs, so what they've typed isn't lost */}
+            By creating an account, you confirm you’re 18 or over and agree to our{" "}
+            <Link asChild colorPalette="brand" variant="underline">
+              <RouterLink to="/terms" target="_blank">
+                terms
+              </RouterLink>
+            </Link>
+            . Our{" "}
+            <Link asChild colorPalette="brand" variant="underline">
+              <RouterLink to="/privacy" target="_blank">
+                privacy policy
+              </RouterLink>
+            </Link>{" "}
+            explains how we use your data.
+          </>
+        }
+      />
     </AuthCard>
   );
 }

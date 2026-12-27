@@ -18,6 +18,8 @@
 
 **UI:** components and the theme come from `@board-game-library/ui` (`packages/ui`, docs/adr/0006), shared with the web app and styled with Tailwind classes by Uniwind. `metro.config.js` sets Uniwind up, and `src/styles.css` is the CSS entry. `useNavigationTheme()` gives the headers the theme's colours, and the tab layout sets the tab bar's. Icons are `src/components/icon.tsx`: `expo-symbols`, with a class for the colour. Forms use TanStack Form, with their rules and messages in the data package (see `auth-form.tsx`). `ThemedText`, `ThemedView` and `src/constants/theme.ts` are left from before, for the placeholder screens only: don't use them in new code.
 
+**Privacy policy and terms:** `src/components/legal-links.tsx` opens the web app's `/privacy` and `/terms` in a browser inside the app, from sign-up and Settings. The wording lives only in the web app (`apps/web/src/features/legal/`), and must cover what the mobile app collects too. Keep the sign-up notice the same as the web's.
+
 **Code layout:** `src/api/` for the API client, `src/auth/` for the auth client, `src/components/` for shared components, `src/hooks/` for hooks, `src/constants/` for constants. The `@/` import alias points at `src/`.
 
 ## Testing

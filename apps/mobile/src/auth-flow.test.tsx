@@ -67,6 +67,8 @@ describe("signing in and out", () => {
     await openApp();
     await userEvent.press(await screen.findByText("Create an account"));
 
+    expect(await screen.findByRole("link", { name: "terms" })).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "privacy policy" })).toBeOnTheScreen();
     await userEvent.type(await screen.findByLabelText("Name"), ada.name);
     await userEvent.type(screen.getByLabelText("Email"), ada.email);
     await userEvent.type(screen.getByLabelText("Password"), PASSWORD);
@@ -140,6 +142,8 @@ describe("signing in and out", () => {
     await openSettings();
 
     expect(await screen.findByText(ada.email)).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "Privacy" })).toBeOnTheScreen();
+    expect(screen.getByRole("link", { name: "Terms" })).toBeOnTheScreen();
   });
 });
 
