@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { render, screen, userEvent } from "@/utils/test-utils";
 
-import { LegalLinks, SignUpNotice } from "./legal-links";
+import { LegalLinks, LegalTextLink } from "./legal-links";
 
 vi.mock("expo-web-browser", () => ({ openBrowserAsync: vi.fn(async () => ({ type: "opened" })) }));
 
@@ -17,11 +17,11 @@ describe("links to the privacy policy and terms", () => {
 
   it.each([
     ["terms", pages.terms],
-    ["privacy policy", pages.privacy],
-  ])("opens the web app's page from the sign-up notice: %s", async (name, url) => {
-    await render(<SignUpNotice />);
+    ["privacy", pages.privacy],
+  ] as const)("opens the web app's page from a sentence: %s", async (page, url) => {
+    await render(<LegalTextLink page={page}>Read it</LegalTextLink>);
 
-    await userEvent.press(screen.getByRole("link", { name }));
+    await userEvent.press(screen.getByRole("link", { name: "Read it" }));
 
     expect(WebBrowser.openBrowserAsync).toHaveBeenCalledExactlyOnceWith(url);
   });

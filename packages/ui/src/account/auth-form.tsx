@@ -5,13 +5,21 @@ import {
   signUpSchema,
   type SignUpValues,
 } from "@board-game-library/data";
-import { Alert, Button, Text, TextField } from "@board-game-library/ui";
 import { useForm } from "@tanstack/react-form";
-import { type ComponentProps, type ComponentRef, useRef, useState } from "react";
-import { type TextInput, View } from "react-native";
+import { type ComponentProps, type ComponentRef, type ReactNode, useRef, useState } from "react";
+import { Platform, type TextInput } from "react-native";
 import * as z from "zod";
 
-import { SignUpNotice } from "./legal-links";
+import { Alert } from "../components/alert";
+import { Button } from "../components/button";
+import { Form } from "../components/form";
+import { Text } from "../components/text";
+import { TextField } from "../components/text-field";
+
+export type LegalPage = "privacy" | "terms";
+
+// Wraps the text in the app's own link to the page
+type RenderLegalLink = (page: LegalPage, text: string) => ReactNode;
 
 // The form always holds a name value; on sign-in it's unused, so any string passes
 const signInFormSchema = signInSchema.extend({ name: z.string() });
@@ -21,7 +29,11 @@ type SubmitHandler<T> = (values: T) => Promise<string | undefined>;
 
 type AuthFormProps =
   | { mode: "sign-in"; onSubmit: SubmitHandler<SignInValues> }
-  | { mode: "sign-up"; onSubmit: SubmitHandler<SignUpValues> };
+  | {
+      mode: "sign-up";
+      onSubmit: SubmitHandler<SignUpValues>;
+      renderLegalLink: RenderLegalLink;
+    };
 
 interface FieldConfig {
   name: keyof SignUpValues;
@@ -56,8 +68,7 @@ const passwordField = (autoComplete: "current-password" | "new-password"): Field
 const signInFields = [emailField, passwordField("current-password")];
 const signUpFields = [nameField, emailField, passwordField("new-password")];
 
-// Like the web app's form (apps/web/src/features/account/components/auth-form), with the same rules
-// and messages
+/** The sign-in and sign-up forms, for both apps. */
 export function AuthForm(props: AuthFormProps) {
   const isSignUp = props.mode === "sign-up";
   const fields = isSignUp ? signUpFields : signInFields;
@@ -83,8 +94,10 @@ export function AuthForm(props: AuthFormProps) {
     },
   });
 
+  const submit = () => void form.handleSubmit();
+
   return (
-    <View className="gap-5">
+    <Form onSubmit={submit}>
       {submitError && <Alert>{submitError}</Alert>}
       {fields.map(({ name, label, input }, index) => {
         const next = fields[index + 1];
@@ -101,26 +114,41 @@ export function AuthForm(props: AuthFormProps) {
                 error={field.state.meta.errors[0]?.message}
                 onBlur={field.handleBlur}
                 onChangeText={field.handleChange}
-                // The keyboard's return key goes to the next field, or submits from the last
-                enterKeyHint={next ? "next" : "go"}
-                submitBehavior={next ? "submit" : "blurAndSubmit"}
-                onSubmitEditing={() =>
-                  next ? inputs.current[next.name]?.focus() : void form.handleSubmit()
-                }
+                {...Platform.select<ComponentProps<typeof TextInput>>({
+                  // Enter submits from any field, as in any web form
+                  web: { enterKeyHint: "go", blurOnSubmit: false, onSubmitEditing: submit },
+                  // The keyboard's return key goes to the next field, or submits from the last
+                  default: {
+                    enterKeyHint: next ? "next" : "go",
+                    submitBehavior: next ? "submit" : "blurAndSubmit",
+                    onSubmitEditing: () => (next ? inputs.current[next.name]?.focus() : submit()),
+                  },
+                })}
                 {...input}
               />
             )}
           </form.Field>
         );
       })}
-      {isSignUp && <SignUpNotice />}
+      {props.mode === "sign-up" && <SignUpNotice renderLegalLink={props.renderLegalLink} />}
       <form.Subscribe selector={(state) => state.isSubmitting}>
         {(isSubmitting) => (
-          <Button size="lg" loading={isSubmitting} onPress={() => void form.handleSubmit()}>
+          <Button size="lg" loading={isSubmitting} onPress={submit}>
             <Text>{isSignUp ? "Create account" : "Sign in"}</Text>
           </Button>
         )}
       </form.Subscribe>
-    </View>
+    </Form>
+  );
+}
+
+// What creating an account agrees to
+function SignUpNotice({ renderLegalLink }: { renderLegalLink: RenderLegalLink }) {
+  return (
+    <Text variant="muted">
+      By creating an account, you confirm you’re 18 or over and agree to our{" "}
+      {renderLegalLink("terms", "terms")}. Our {renderLegalLink("privacy", "privacy policy")}{" "}
+      explains how we use your data.
+    </Text>
   );
 }

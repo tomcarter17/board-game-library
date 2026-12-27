@@ -14,7 +14,7 @@
 
 **Forms:** TanStack React Form with inline field validators (see `features/games/components/create-game-modal`).
 
-**UI:** moving from Chakra UI to the shared library, `@board-game-library/ui` (`packages/ui`, docs/adr/0006), a screen at a time. `/games-next` is the game list built with it, next to the Chakra UI version at `/`. Icons come from `@mui/icons-material`.
+**UI:** moving from Chakra UI to the shared library, `@board-game-library/ui` (`packages/ui`, docs/adr/0006), a screen at a time. Sign-in, sign-up and choosing a username use it (`features/account/components/auth-page` lays out the shared card and forms). `/games-next` is the game list built with it, next to the Chakra UI version at `/`. Icons come from `@mui/icons-material`.
 
 Shared library:
 

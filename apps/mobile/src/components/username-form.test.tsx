@@ -1,8 +1,7 @@
+import { UsernameForm } from "@board-game-library/ui";
 import { describe, expect, it, vi } from "vitest";
 
 import { render, screen, userEvent } from "@/utils/test-utils";
-
-import { UsernameForm } from "./username-form";
 
 async function renderForm({
   checkAvailability = vi.fn(async (_username: string) => true),

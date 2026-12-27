@@ -1,12 +1,11 @@
 import { AUTH_ERRORS, type SignUpValues } from "@board-game-library/data";
-import { Link } from "@chakra-ui/react";
-import { createFileRoute, Link as RouterLink, redirect, useRouter } from "@tanstack/react-router";
+import { AuthForm, Text } from "@board-game-library/ui";
+import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 
 import { getAuthClient } from "@/auth/client";
 import { authSearchSchema, getSafeRedirect } from "@/auth/redirect";
 import { getSession } from "@/auth/session";
-import AuthCard from "@/features/account/components/auth-card";
-import AuthForm from "@/features/account/components/auth-form";
+import AuthPage, { AuthLink } from "@/features/account/components/auth-page";
 
 export const Route = createFileRoute("/auth/sign-up")({
   validateSearch: authSearchSchema,
@@ -32,42 +31,28 @@ function SignUpPage() {
   };
 
   return (
-    <AuthCard
+    <AuthPage
       title="Create your account"
       description="Start tracking the games on your shelf."
       footer={
-        <>
+        <Text variant="muted">
           Already have an account?{" "}
-          <Link asChild colorPalette="brand" fontWeight="medium">
-            <RouterLink to="/auth/sign-in" search={search}>
-              Sign in
-            </RouterLink>
-          </Link>
-        </>
+          <AuthLink to="/auth/sign-in" search={search} className="font-medium">
+            Sign in
+          </AuthLink>
+        </Text>
       }
     >
       <AuthForm
         mode="sign-up"
         onSubmit={onSubmit}
-        notice={
-          <>
-            {/* New tabs, so what they've typed isn't lost */}
-            By creating an account, you confirm you’re 18 or over and agree to our{" "}
-            <Link asChild colorPalette="brand" variant="underline">
-              <RouterLink to="/terms" target="_blank">
-                terms
-              </RouterLink>
-            </Link>
-            . Our{" "}
-            <Link asChild colorPalette="brand" variant="underline">
-              <RouterLink to="/privacy" target="_blank">
-                privacy policy
-              </RouterLink>
-            </Link>{" "}
-            explains how we use your data.
-          </>
-        }
+        renderLegalLink={(page, text) => (
+          // A new tab, so what they've typed isn't lost
+          <AuthLink to={`/${page}`} target="_blank" className="underline">
+            {text}
+          </AuthLink>
+        )}
       />
-    </AuthCard>
+    </AuthPage>
   );
 }
