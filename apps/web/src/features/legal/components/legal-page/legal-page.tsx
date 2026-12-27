@@ -41,7 +41,7 @@ export default function LegalPage({
           {children}
         </Stack>
       </Container>
-      <LegalLinks paddingY={6} />
+      <LegalLinks className="py-6" />
     </Flex>
   );
 }

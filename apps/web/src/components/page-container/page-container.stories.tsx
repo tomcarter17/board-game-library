@@ -1,4 +1,3 @@
-import { Text } from "@chakra-ui/react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 
 import { withRouter } from "@/utils/decorators";
@@ -13,7 +12,7 @@ const meta = {
   },
   tags: ["autodocs"],
   args: {
-    children: <Text>Test children</Text>,
+    children: <p>Test children</p>,
     title: "Test title",
   },
 } satisfies Meta<typeof PageContainer>;

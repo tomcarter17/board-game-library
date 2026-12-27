@@ -1,16 +1,18 @@
-import { HStack, Link, type StackProps } from "@chakra-ui/react";
-import { Link as RouterLink } from "@tanstack/react-router";
+import { cn } from "@board-game-library/ui";
+import { Link } from "@tanstack/react-router";
+
+const linkClass = "text-muted-foreground underline-offset-4 hover:underline";
 
 // The footer of every page
-export default function LegalLinks(props: StackProps) {
+export default function LegalLinks({ className }: { className?: string }) {
   return (
-    <HStack as="footer" gap={5} justify="center" fontSize="sm" {...props}>
-      <Link asChild color="fg.muted">
-        <RouterLink to="/privacy">Privacy</RouterLink>
+    <footer className={cn("flex items-center justify-center gap-5 font-sans text-sm", className)}>
+      <Link className={linkClass} to="/privacy">
+        Privacy
       </Link>
-      <Link asChild color="fg.muted">
-        <RouterLink to="/terms">Terms</RouterLink>
+      <Link className={linkClass} to="/terms">
+        Terms
       </Link>
-    </HStack>
+    </footer>
   );
 }

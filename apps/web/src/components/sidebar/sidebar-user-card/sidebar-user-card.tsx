@@ -1,9 +1,9 @@
-import { Avatar, Box, HStack, IconButton, Text } from "@chakra-ui/react";
-import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
+import LogOutButton from "../log-out-button";
+import UserAvatar from "../user-avatar";
 
 interface SidebarUserCardProps {
   email: string;
-  imageUrl?: string;
+  imageUrl: string | null;
   name: string;
   onSignOut: () => void;
 }
@@ -15,28 +15,13 @@ export default function SidebarUserCard({
   onSignOut,
 }: SidebarUserCardProps) {
   return (
-    <HStack gap={3}>
-      <Avatar.Root size="sm">
-        <Avatar.Fallback name={name} />
-        <Avatar.Image src={imageUrl} />
-      </Avatar.Root>
-      <Box minWidth={0} flex={1} lineHeight="short">
-        <Text fontSize="sm" fontWeight="medium" truncate>
-          {name}
-        </Text>
-        <Text fontSize="xs" color="fg.muted" truncate>
-          {email}
-        </Text>
-      </Box>
-      <IconButton
-        aria-label="Log out"
-        size="sm"
-        variant="ghost"
-        color="fg.muted"
-        onClick={onSignOut}
-      >
-        <LogoutRoundedIcon fontSize="small" />
-      </IconButton>
-    </HStack>
+    <div className="flex items-center gap-3">
+      <UserAvatar name={name} imageUrl={imageUrl} />
+      <div className="min-w-0 flex-1 leading-snug">
+        <p className="truncate text-sm font-medium">{name}</p>
+        <p className="text-muted-foreground truncate text-xs">{email}</p>
+      </div>
+      <LogOutButton onSignOut={onSignOut} />
+    </div>
   );
 }

@@ -1,4 +1,3 @@
-import { Container, Flex, Heading, Stack, Text } from "@chakra-ui/react";
 import type { PropsWithChildren, ReactNode } from "react";
 
 import Breadcrumbs, { type Breadcrumb } from "../breadcrumbs";
@@ -18,27 +17,20 @@ export default function PageContainer({
   title,
 }: PropsWithChildren<PageContainerProps>) {
   return (
-    <Container maxWidth="6xl" paddingX={{ base: 4, md: 8 }} paddingY={{ base: 6, md: 10 }}>
-      <Stack gap={{ base: 6, md: 8 }}>
-        <Stack gap={3}>
-          {breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} />}
-          <Flex
-            direction={{ base: "column", sm: "row" }}
-            align={{ base: "stretch", sm: "flex-end" }}
-            justify="space-between"
-            gap={4}
-          >
-            <Stack gap={1} minWidth={0}>
-              <Heading as="h1" size={{ base: "2xl", md: "3xl" }} letterSpacing="tight">
-                {title}
-              </Heading>
-              {description && <Text color="fg.muted">{description}</Text>}
-            </Stack>
-            {actions}
-          </Flex>
-        </Stack>
-        {children}
-      </Stack>
-    </Container>
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 md:gap-8 md:px-8 md:py-10">
+      <div className="flex flex-col gap-3">
+        {breadcrumbs.length > 0 && <Breadcrumbs items={breadcrumbs} />}
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-end">
+          <div className="flex min-w-0 flex-col gap-1">
+            <h1 className="text-2xl font-semibold tracking-tight break-words md:text-3xl">
+              {title}
+            </h1>
+            {description && <p className="text-muted-foreground">{description}</p>}
+          </div>
+          {actions}
+        </div>
+      </div>
+      {children}
+    </div>
   );
 }
