@@ -1,13 +1,15 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { createGame, createGroup, signUpNewUser } from "./helpers.ts";
+
 const PATHS = ["/auth/sign-in", "/auth/sign-up"];
 
 // Where each part of the page is, and its colours. In the browser, so passed as a string: the tests
 // have no DOM types
-const getLooks = (page: Page) =>
+const getLooks = (page: Page, parts = "form, h1") =>
   page.evaluate<string[]>(`
     [...document.querySelectorAll("body *")]
-      .filter((element) => element.closest("form, h1") && !element.closest("script"))
+      .filter((element) => element.closest(${JSON.stringify(parts)}) && !element.closest("script"))
       .map((element) => {
         const { x, y, width, height } = element.getBoundingClientRect();
         const { color, backgroundColor, borderColor, borderWidth, fontSize } = getComputedStyle(element);
@@ -39,6 +41,41 @@ for (const colorScheme of ["light", "dark"] as const) {
       const looks = await getLooks(page);
       expect(looks.length).toBeGreaterThan(5);
       expect(await getLooks(serverPage)).toEqual(looks);
+    }
+    await serverContext.close();
+  });
+}
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`the games pages look the same before and after JavaScript runs (${colorScheme})`, async ({
+    browser,
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await signUpNewUser(page);
+    await createGroup(page, "Friday night");
+    await page.goto("/");
+    await createGame(page, "Azul");
+    await page.getByRole("link", { name: "Azul" }).click();
+    await expect(page.getByRole("switch", { name: "Friday night" })).toBeVisible();
+
+    const serverContext = await browser.newContext({
+      javaScriptEnabled: false,
+      colorScheme,
+      storageState: await page.context().storageState(),
+    });
+    const serverPage = await serverContext.newPage();
+
+    for (const path of [page.url(), "/"]) {
+      await serverPage.goto(path);
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+
+      // The rows of games or groups. The rest of the page is still Chakra UI
+      const rows = "[role=list], ul";
+      const looks = await getLooks(page, rows);
+      expect(looks.length).toBeGreaterThan(5);
+      expect(await getLooks(serverPage, rows)).toEqual(looks);
     }
     await serverContext.close();
   });

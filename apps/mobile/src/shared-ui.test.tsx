@@ -1,9 +1,9 @@
-import { Button, GameLibrary, Text } from "@board-game-library/ui";
+import { Button, GameLibrary, GameStats, ShareGame, Text } from "@board-game-library/ui";
 import { describe, expect, it, vi } from "vitest";
 
 import { render, screen, userEvent } from "@/utils/test-utils";
 
-const icons = { games: null, plays: null, mostPlayed: null };
+const icons = { games: null, plays: null, mostPlayed: null, empty: null };
 
 const game = (name: string, playCount: number) => ({
   id: name,
@@ -32,6 +32,41 @@ describe("shared components", () => {
 
     expect(screen.getByText("No games yet")).toBeOnTheScreen();
     expect(screen.getByText("Add a game")).toBeOnTheScreen();
+  });
+
+  it("shows a game's players, plays and when it was added", async () => {
+    await render(
+      <GameStats game={game("Azul", 3)} icons={{ players: null, plays: null, added: null }} />,
+    );
+
+    expect(screen.getByText("2–4 players")).toBeOnTheScreen();
+    expect(screen.getByText("3")).toBeOnTheScreen();
+    expect(screen.getByText("1 Dec 2026")).toBeOnTheScreen();
+  });
+
+  it("shares a game with a group, and shows an error if unsharing fails", async () => {
+    const onShare = vi.fn(async () => {});
+    const createdAt = "2026-12-01T00:00:00.000Z";
+    await render(
+      <ShareGame
+        groups={[
+          { id: "family", name: "Family", role: "owner", createdAt, updatedAt: createdAt },
+          { id: "friday", name: "Friday night", role: "member", createdAt, updatedAt: createdAt },
+        ]}
+        sharedGroupIds={["friday"]}
+        onShare={onShare}
+        onUnshare={() => Promise.reject(new Error("Network error"))}
+        renderGroupsLink={(text) => text}
+      />,
+    );
+
+    expect(screen.getByRole("switch", { name: "Family" })).not.toBeChecked();
+    await userEvent.press(screen.getByRole("switch", { name: "Family" }));
+    expect(onShare).toHaveBeenCalledExactlyOnceWith("family");
+
+    await userEvent.press(screen.getByRole("switch", { name: "Friday night" }));
+    expect(await screen.findByText(/Couldn't stop sharing the game/)).toBeOnTheScreen();
+    expect(screen.getByRole("switch", { name: "Friday night" })).toBeChecked();
   });
 
   it("presses a button by its label", async () => {

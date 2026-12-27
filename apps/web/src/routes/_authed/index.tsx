@@ -1,22 +1,22 @@
 import {
-  getCatalogGame,
-  searchCatalogGames,
   type CreateGameRequest,
-  type Game,
+  getCatalogGame,
   getGameListQuery,
+  searchCatalogGames,
   useCreateGame,
-  pluralize,
 } from "@board-game-library/data";
-import { Badge, Card, Heading, HStack } from "@chakra-ui/react";
+import { GameLibrary } from "@board-game-library/ui";
+import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
+import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
+import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 
 import type { Breadcrumb } from "@/components/breadcrumbs";
 import PageContainer from "@/components/page-container";
 import CreateGameModal from "@/features/games/components/create-game-modal";
-import GamesTable from "@/features/games/components/game-table/game-table";
-import LibraryStats from "@/features/games/components/library-stats";
+import RowActions from "@/features/games/components/row-actions";
 
 export const Route = createFileRoute("/_authed/")({
   component: GameListPage,
@@ -26,25 +26,12 @@ export const Route = createFileRoute("/_authed/")({
 
 const breadcrumbs: Breadcrumb[] = [{ title: "Games", url: "/" }];
 
-function CollectionCard({ games, emptyAction }: { games: Game[]; emptyAction: ReactNode }) {
-  return (
-    <Card.Root variant="outline" rounded="xl" shadow="xs" overflow="hidden">
-      <Card.Header paddingX={5} paddingY={4} borderBottomWidth="1px" borderColor="border">
-        <HStack justify="space-between">
-          <Heading as="h2" size="md">
-            Collection
-          </Heading>
-          <Badge variant="subtle" rounded="full">
-            {pluralize(games.length, "game")}
-          </Badge>
-        </HStack>
-      </Card.Header>
-      <Card.Body padding={0}>
-        <GamesTable games={games} emptyAction={emptyAction} />
-      </Card.Body>
-    </Card.Root>
-  );
-}
+const icons = {
+  games: <ExtensionRoundedIcon className="text-brand-fg" fontSize="small" />,
+  plays: <ReplayRoundedIcon className="text-blue-fg" fontSize="small" />,
+  mostPlayed: <EmojiEventsRoundedIcon className="text-orange-fg" fontSize="small" />,
+  empty: <ExtensionRoundedIcon className="text-brand-fg" fontSize="large" />,
+};
 
 function GameListPage() {
   const { data: games } = useSuspenseQuery(getGameListQuery());
@@ -56,7 +43,7 @@ function GameListPage() {
     setCreateModalOpen(false);
   };
 
-  // Shown in the page header once there are games, otherwise in the empty table
+  // Shown in the page header once there are games, otherwise in the empty list
   const createGameModal = (
     <CreateGameModal
       isOpen={createModalOpen}
@@ -75,8 +62,17 @@ function GameListPage() {
       description="Track the games on your shelf and how often they hit the table."
       actions={hasGames && createGameModal}
     >
-      <LibraryStats games={games} />
-      <CollectionCard games={games} emptyAction={!hasGames && createGameModal} />
+      <GameLibrary
+        games={games}
+        icons={icons}
+        emptyAction={createGameModal}
+        renderGameLink={(game, name) => (
+          <Link to="/games/$gameId" params={{ gameId: game.id }}>
+            {name}
+          </Link>
+        )}
+        renderRowActions={(game) => <RowActions gameId={game.id} gameName={game.name} />}
+      />
     </PageContainer>
   );
 }

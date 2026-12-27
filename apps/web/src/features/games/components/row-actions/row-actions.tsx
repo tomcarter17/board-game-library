@@ -1,5 +1,4 @@
 import { useDeleteGame } from "@board-game-library/data";
-import { Flex } from "@chakra-ui/react";
 import { useState } from "react";
 
 import DeleteGameModal from "../delete-game-modal";
@@ -19,13 +18,11 @@ export default function RowActions({ gameId, gameName }: RowActionsProps) {
   }
 
   return (
-    <Flex justify="flex-end">
-      <DeleteGameModal
-        isOpen={deleteModalOpen}
-        onChangeOpen={setDeleteModalOpen}
-        onConfirm={onConfirm}
-        gameName={gameName}
-      />
-    </Flex>
+    <DeleteGameModal
+      isOpen={deleteModalOpen}
+      onChangeOpen={setDeleteModalOpen}
+      onConfirm={onConfirm}
+      gameName={gameName}
+    />
   );
 }

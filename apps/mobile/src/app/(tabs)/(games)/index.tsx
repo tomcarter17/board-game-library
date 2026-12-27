@@ -27,6 +27,13 @@ const icons = {
       colorClassName="accent-orange-fg"
     />
   ),
+  empty: (
+    <Icon
+      name={{ ios: "puzzlepiece.extension.fill", android: "extension" }}
+      size={40}
+      colorClassName="accent-brand-fg"
+    />
+  ),
 };
 
 export default function GamesScreen() {
