@@ -5,10 +5,11 @@ import { createGame, createGroup, createInviteLink, signUpNewUser } from "./help
 const PATHS = ["/auth/sign-in", "/auth/sign-up"];
 
 // Where each part of the page is, and its colours. In the browser, so passed as a string: the tests
-// have no DOM types
+// have no DOM types. Buttons animate to their new size when the window is resized, so it
+// waits for that first
 const getLooks = (page: Page, parts = "form, h1") =>
   page.evaluate<string[]>(`
-    [...document.querySelectorAll("body *")]
+    Promise.all(document.getAnimations().map((animation) => animation.finished)).then(() => [...document.querySelectorAll("body *")]
       .filter((element) => element.closest(${JSON.stringify(parts)}) && !element.closest("script, style"))
       .map((element) => {
         const { x, y, width, height } = element.getBoundingClientRect();
@@ -19,7 +20,7 @@ const getLooks = (page: Page, parts = "form, h1") =>
         const textColor = hasText || element.tagName === "INPUT" ? color : "";
         const border = parseFloat(borderWidth) > 0 ? borderColor : "";
         return [element.tagName, box, textColor, backgroundColor, border, fontSize].join(" | ");
-      })
+      }))
   `);
 
 // The shared components' styles must all be in the server's HTML, or the page jumps as it loads
@@ -73,11 +74,16 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
 
-      // The shared components' lists and headings. The page's header and sidebar are still Chakra UI
-      const parts = "[role=list], ul, section, h1.font-semibold";
-      const looks = await getLooks(page, parts);
-      expect(looks.length).toBeGreaterThan(path === inviteLink ? 0 : 5);
-      expect(await getLooks(serverPage, parts)).toEqual(looks);
+      // The whole page. The sidebar is a top bar on phones
+      const parts = "header, aside, main, footer";
+      for (const width of [375, 1280]) {
+        await page.setViewportSize({ width, height: 720 });
+        await serverPage.setViewportSize({ width, height: 720 });
+
+        const looks = await getLooks(page, parts);
+        expect(looks.length).toBeGreaterThan(30);
+        expect(await getLooks(serverPage, parts)).toEqual(looks);
+      }
     }
     await serverContext.close();
   });

@@ -16,7 +16,7 @@
 
 **Forms:** TanStack React Form with inline field validators (see `CreateGameDialog` in `packages/ui/src/games`).
 
-**UI:** moving from Chakra UI to the shared library, `@board-game-library/ui` (`packages/ui`, docs/adr/0006), a screen at a time. Sign-in, sign-up and choosing a username use it (`features/account/components/auth-page` lays out the shared card and forms), and so do all the dialogs: each `*-modal` component here is the button that opens a shared dialog. The content of the games and groups pages (`/`, `/games/$gameId`, `/groups`, `/groups/$groupId` and `/join/$token`) uses it too, inside the Chakra UI page header. For a link that looks like a button, use `ButtonLink`. Icons come from `@mui/icons-material`.
+**UI:** moving from Chakra UI to the shared library, `@board-game-library/ui` (`packages/ui`, docs/adr/0006), a screen at a time. Sign-in, sign-up and choosing a username use it (`features/account/components/auth-page` lays out the shared card and forms), and so do all the dialogs: each `*-modal` component here is the button that opens a shared dialog. The content of the games and groups pages (`/`, `/games/$gameId`, `/groups`, `/groups/$groupId` and `/join/$token`) uses it too. The frame around the pages (`sidebar`, `page-container`, `breadcrumbs`, `AppLayout` and the footer's `LegalLinks`) is only on the web, so it stays here, built from plain elements and the shared theme's classes. Settings, the privacy policy and the terms still use Chakra UI. For a link that looks like a button, use `ButtonLink`. Icons come from `@mui/icons-material`.
 
 Shared library:
 

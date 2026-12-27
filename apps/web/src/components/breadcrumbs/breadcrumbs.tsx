@@ -1,47 +1,38 @@
-import {
-  Breadcrumb as ChakraBreadcrumb,
-  type BreadcrumbRootProps,
-  type SystemStyleObject,
-} from "@chakra-ui/react";
+import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import { Link } from "@tanstack/react-router";
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 export interface Breadcrumb {
   title: ReactNode;
   url?: string;
 }
 
-interface BreadcrumbProps extends BreadcrumbRootProps {
-  separator?: ReactNode;
-  separatorGap?: SystemStyleObject["gap"];
-  items: Breadcrumb[];
-}
-
-export default function Breadcrumbs({ separator, separatorGap, items, ...props }: BreadcrumbProps) {
+export default function Breadcrumbs({ items }: { items: Breadcrumb[] }) {
   return (
-    <ChakraBreadcrumb.Root size="sm" {...props}>
-      <ChakraBreadcrumb.List gap={separatorGap}>
+    <nav aria-label="breadcrumb">
+      <ol className="text-muted-foreground flex flex-wrap items-center gap-1.5 text-xs">
         {items.map((item, index) => {
-          const last = index === items.length - 1;
+          const isLast = index === items.length - 1;
 
           return (
-            <Fragment key={index}>
-              <ChakraBreadcrumb.Item>
-                {last || !item.url ? (
-                  <ChakraBreadcrumb.CurrentLink color="fg.muted">
-                    {item.title}
-                  </ChakraBreadcrumb.CurrentLink>
-                ) : (
-                  <ChakraBreadcrumb.Link asChild color="fg.subtle" _hover={{ color: "brand.fg" }}>
-                    <Link to={item.url}>{item.title}</Link>
-                  </ChakraBreadcrumb.Link>
-                )}
-              </ChakraBreadcrumb.Item>
-              {!last && <ChakraBreadcrumb.Separator>{separator}</ChakraBreadcrumb.Separator>}
-            </Fragment>
+            <li key={index} className="flex min-w-0 items-center gap-1.5">
+              {isLast || !item.url ? (
+                <span
+                  className="text-foreground min-w-0 break-words"
+                  aria-current={isLast ? "page" : undefined}
+                >
+                  {item.title}
+                </span>
+              ) : (
+                <Link className="hover:text-brand-fg" to={item.url}>
+                  {item.title}
+                </Link>
+              )}
+              {!isLast && <ChevronRightRoundedIcon className="shrink-0" sx={{ fontSize: 16 }} />}
+            </li>
           );
         })}
-      </ChakraBreadcrumb.List>
-    </ChakraBreadcrumb.Root>
+      </ol>
+    </nav>
   );
 }

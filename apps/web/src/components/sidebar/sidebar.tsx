@@ -1,13 +1,14 @@
-import { Avatar, Box, Flex, HStack, IconButton, Separator, Stack, Text } from "@chakra-ui/react";
+import { cn } from "@board-game-library/ui";
 import CasinoRoundedIcon from "@mui/icons-material/CasinoRounded";
 import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
 import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
-import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 import { useLocation } from "@tanstack/react-router";
 
+import LogOutButton from "./log-out-button";
 import SidebarLink from "./sidebar-link";
 import SidebarUserCard from "./sidebar-user-card";
+import UserAvatar from "./user-avatar";
 
 export interface SidebarUser {
   name: string;
@@ -44,117 +45,61 @@ const links = [
 
 function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
-    <HStack gap={3}>
-      <Flex
-        align="center"
-        justify="center"
-        boxSize={compact ? 8 : 10}
-        flexShrink={0}
-        rounded="lg"
-        bg="brand.solid"
-        color="brand.contrast"
-        fontSize={compact ? "lg" : "xl"}
-        shadow="sm"
+    <div className="flex items-center gap-3">
+      <span
+        className={cn(
+          "bg-primary text-primary-foreground flex shrink-0 items-center justify-center rounded-lg shadow-sm",
+          compact ? "size-8 text-lg" : "size-10 text-xl",
+        )}
       >
         <CasinoRoundedIcon fontSize="inherit" />
-      </Flex>
-      <Box lineHeight="short">
-        <Text fontWeight="semibold" fontSize={compact ? "sm" : "md"} letterSpacing="tight">
+      </span>
+      <div className="leading-snug">
+        <p className={cn("font-semibold tracking-tight", compact && "text-sm")}>
           Board Game Library
-        </Text>
-        {!compact && (
-          <Text fontSize="xs" color="fg.muted">
-            Your tabletop collection
-          </Text>
-        )}
-      </Box>
-    </HStack>
+        </p>
+        {!compact && <p className="text-muted-foreground text-xs">Your tabletop collection</p>}
+      </div>
+    </div>
   );
 }
 
 function MobileTopBar({ pathname, user, onSignOut }: SidebarSectionProps) {
   return (
-    <Flex
-      as="header"
-      display={{ base: "flex", md: "none" }}
-      position="sticky"
-      top={0}
-      // Over the page as it scrolls, and under dialogs, at 50
-      zIndex={10}
-      align="center"
-      justify="space-between"
-      gap={2}
-      paddingX={4}
-      paddingY={3}
-      bg="bg"
-      borderBottomWidth="1px"
-      borderColor="border"
-    >
+    // Over the page as it scrolls, and under dialogs, at 50
+    <header className="bg-background border-border sticky top-0 z-10 flex items-center justify-between gap-2 border-b px-4 py-3 md:hidden">
       <BrandMark compact />
-      <HStack as="nav" gap={1}>
+      <nav className="flex items-center gap-1" aria-label="Main">
         {links.map(({ isActive, ...link }) => (
           <SidebarLink key={link.url} {...link} active={isActive(pathname)} iconOnly />
         ))}
-        <Avatar.Root size="xs" marginStart={1}>
-          <Avatar.Fallback name={user.name} />
-          {user.image && <Avatar.Image src={user.image} />}
-        </Avatar.Root>
-        <IconButton
-          aria-label="Log out"
-          size="sm"
-          variant="ghost"
-          color="fg.muted"
-          onClick={onSignOut}
-        >
-          <LogoutRoundedIcon fontSize="small" />
-        </IconButton>
-      </HStack>
-    </Flex>
+        <UserAvatar className="ml-1 size-8 text-xs" name={user.name} imageUrl={user.image} />
+        <LogOutButton onSignOut={onSignOut} />
+      </nav>
+    </header>
   );
 }
 
 function DesktopSidebar({ pathname, user, onSignOut }: SidebarSectionProps) {
   return (
-    <Flex
-      as="aside"
-      display={{ base: "none", md: "flex" }}
-      direction="column"
-      position="sticky"
-      top={0}
-      height="100dvh"
-      width="260px"
-      flexShrink={0}
-      gap={6}
-      padding={5}
-      bg="bg"
-      borderRightWidth="1px"
-      borderColor="border"
-    >
+    <aside className="bg-background border-border sticky top-0 hidden h-dvh w-65 shrink-0 flex-col gap-6 border-r p-5 md:flex">
       <BrandMark />
-      <Stack as="nav" gap={1} flex={1}>
-        <Text
-          fontSize="xs"
-          fontWeight="medium"
-          textTransform="uppercase"
-          letterSpacing="wider"
-          color="fg.subtle"
-          paddingX={3}
-          marginBottom={1}
-        >
+      <nav className="flex flex-1 flex-col gap-1" aria-label="Main">
+        <p className="text-muted-foreground mb-1 px-3 text-xs font-medium tracking-wider uppercase">
           Menu
-        </Text>
+        </p>
         {links.map(({ isActive, ...link }) => (
           <SidebarLink key={link.url} {...link} active={isActive(pathname)} />
         ))}
-      </Stack>
-      <Separator />
+      </nav>
+      <hr className="border-border" />
       <SidebarUserCard
         name={user.name}
         email={user.email}
-        imageUrl={user.image ?? undefined}
+        imageUrl={user.image}
         onSignOut={onSignOut}
       />
-    </Flex>
+    </aside>
   );
 }
 
