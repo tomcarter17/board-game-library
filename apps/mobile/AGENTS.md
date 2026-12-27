@@ -18,6 +18,8 @@
 
 **UI:** components and the theme come from `@board-game-library/ui` (`packages/ui`, docs/adr/0006), shared with the web app and styled with Tailwind classes by Uniwind. `metro.config.js` sets Uniwind up, and `src/styles.css` is the CSS entry. `useNavigationTheme()` gives the headers the theme's colours, and the tab layout sets the tab bar's. Icons are `src/components/icon.tsx`: `expo-symbols`, with a class for the colour. Forms use TanStack Form, with their rules and messages in the data package. The sign-in, sign-up and username forms are in the shared library, and `auth-screen.tsx` lays them out. `ThemedText`, `ThemedView` and `src/constants/theme.ts` are left from before, for the placeholder screens only: don't use them in new code.
 
+**Not-found and error screens:** `src/components/status-screen.tsx` lays out the messages shared with the web app. `+not-found.tsx` shows one for links that lead nowhere. `_layout.tsx` puts the other around every screen, so a screen that crashes, or whose `useSuspenseQuery` fails, shows it and keeps the tab bar. Never show the error itself.
+
 **Privacy policy and terms:** `src/components/legal-links.tsx` opens the web app's `/privacy` and `/terms` in a browser inside the app, from sign-up and Settings. The wording lives only in the web app (`apps/web/src/features/legal/`), and must cover what the mobile app collects too. What the sign-up form says people agree to is in the shared `AuthForm`.
 
 **Code layout:** `src/api/` for the API client, `src/auth/` for the auth client, `src/components/` for shared components, `src/hooks/` for hooks, `src/constants/` for constants. The `@/` import alias points at `src/`.

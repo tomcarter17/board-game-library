@@ -5,7 +5,7 @@ export * from "./account";
 export * from "./auth";
 export * from "./catalog";
 export * from "./client";
-export { isSignedOutError } from "./errors";
+export { isNotFoundError, isSignedOutError } from "./errors";
 export * from "./format";
 export * from "./games";
 export * from "./groups";

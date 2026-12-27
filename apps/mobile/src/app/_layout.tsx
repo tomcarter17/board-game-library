@@ -10,6 +10,7 @@ import { apiClient } from "@/api/client";
 import { queryClient } from "@/api/query-client";
 import { authClient } from "@/auth/client";
 import { useHasUsername } from "@/auth/use-has-username";
+import { ErrorScreen } from "@/components/status-screen";
 import { useNavigationTheme } from "@/hooks/use-navigation-theme";
 
 import "@/styles.css";
@@ -19,6 +20,10 @@ setApiClient(() => apiClient);
 
 // Keep the splash screen up until we know which screens to show
 void SplashScreen.preventAutoHideAsync();
+
+// Around every screen, so one that fails keeps the tab bar, and around the app for everything else
+export const unstable_settings = { screenErrorBoundary: ErrorScreen };
+export { ErrorScreen as ErrorBoundary };
 
 export default function RootLayout() {
   const navigationTheme = useNavigationTheme();

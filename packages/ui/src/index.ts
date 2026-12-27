@@ -12,4 +12,6 @@ export * from "./components/stat-card";
 export * from "./components/text";
 export * from "./components/text-field";
 export * from "./games/game-library";
+export * from "./status/error-message";
+export * from "./status/not-found-message";
 export { cn } from "./lib/utils";
