@@ -58,7 +58,7 @@ function OwnerInviteModal({ groupId, groupName }: { groupId: string; groupName: 
     <InviteModal
       groupName={groupName}
       isOpen={isOpen}
-      onChangeOpen={({ open }) => setIsOpen(open)}
+      onChangeOpen={setIsOpen}
       onCreateLink={onCreateLink}
     />
   );
@@ -72,7 +72,7 @@ function OwnerRenameModal({ groupId, groupName }: { groupId: string; groupName: 
     <RenameGroupModal
       groupName={groupName}
       isOpen={isOpen}
-      onChangeOpen={({ open }) => setIsOpen(open)}
+      onChangeOpen={setIsOpen}
       onConfirm={async (input) => {
         await renameGroup(input);
         setIsOpen(false);
@@ -104,7 +104,7 @@ function LeaveGroup({
       isOwner={isOwner}
       isLastMember={isLastMember}
       isOpen={isOpen}
-      onChangeOpen={({ open }) => setIsOpen(open)}
+      onChangeOpen={setIsOpen}
       onConfirm={leaveGroup}
     />
   );
@@ -130,7 +130,7 @@ function OwnerDeleteModal({
       groupName={groupName}
       memberCount={memberCount}
       isOpen={isOpen}
-      onChangeOpen={({ open }) => setIsOpen(open)}
+      onChangeOpen={setIsOpen}
       onConfirm={deleteGroup}
     />
   );
@@ -199,7 +199,7 @@ function Members({
           groupName={groupName}
           newOwnerUsername={newOwner.username}
           isOpen={isConfirming}
-          onChangeOpen={({ open }) => setIsConfirming(open)}
+          onChangeOpen={setIsConfirming}
           onConfirm={async () => {
             await transferOwnership(newOwner.id);
             setIsConfirming(false);
@@ -229,7 +229,7 @@ function GroupDetailPage() {
       title={group.name}
       description={pluralize(members.length, "member")}
       actions={
-        <HStack gap={3}>
+        <HStack gap={3} wrap="wrap">
           <LeaveGroup
             groupId={groupId}
             groupName={group.name}

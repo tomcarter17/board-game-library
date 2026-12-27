@@ -20,13 +20,7 @@ function DeleteAccount() {
       router.navigate({ to: "/auth/sign-in", search: { accountDeleted: true }, replace: true }),
   });
 
-  return (
-    <DeleteAccountModal
-      isOpen={isOpen}
-      onChangeOpen={({ open }) => setIsOpen(open)}
-      onConfirm={deleteAccount}
-    />
-  );
+  return <DeleteAccountModal isOpen={isOpen} onChangeOpen={setIsOpen} onConfirm={deleteAccount} />;
 }
 
 function SettingsPage() {

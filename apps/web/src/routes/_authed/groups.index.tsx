@@ -31,7 +31,7 @@ function GroupListPage() {
   const createGroupModal = (
     <CreateGroupModal
       isOpen={createModalOpen}
-      onChangeOpen={({ open }) => setCreateModalOpen(open)}
+      onChangeOpen={setCreateModalOpen}
       onConfirm={onConfirm}
     />
   );

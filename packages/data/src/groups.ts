@@ -13,6 +13,9 @@ type GroupsEndpoint = ReturnType<typeof getApiClient>["groups"];
 type GroupEndpoint = GroupsEndpoint[":groupId"];
 type InvitesEndpoint = ReturnType<typeof getApiClient>["invites"];
 
+// The group name form's rules, the same in both apps
+export { GROUP_NAME_MAX_LENGTH, groupNameSchema } from "@board-game-library/api/group-schemas";
+
 export type Group = InferResponseType<GroupEndpoint["$get"], 200>;
 export type GroupMember = InferResponseType<GroupEndpoint["members"]["$get"], 200>[number];
 export type GroupGame = InferResponseType<GroupEndpoint["games"]["$get"], 200>[number];

@@ -14,13 +14,14 @@
 
 **Data fetching:** TanStack React Query, with the queries, mutations, cache invalidation, response types, typed errors and formatting in the shared `@board-game-library/data` package (`packages/data`), which the mobile app uses too. Add or change API calls there, not here. The package calls the API with this app's Hono RPC client (`getApiClient` in `src/api/client.ts`), which `getRouter()` passes to `setApiClient()`. Route loaders prefetch with `context.queryClient.query({ ...getGameListQuery(), staleTime: "static" })` for SSR. Hooks that need to navigate take a callback (e.g. `useLeaveGroup(groupId, onLeft)`, `useDeleteAccount({ signOut, onDeleted })`), and `getInviteUrl()` takes `window.location.origin`.
 
-**Forms:** TanStack React Form with inline field validators (see `features/games/components/create-game-modal`).
+**Forms:** TanStack React Form with inline field validators (see `CreateGameDialog` in `packages/ui/src/games`).
 
-**UI:** moving from Chakra UI to the shared library, `@board-game-library/ui` (`packages/ui`, docs/adr/0006), a screen at a time. Sign-in, sign-up and choosing a username use it (`features/account/components/auth-page` lays out the shared card and forms). `/games-next` is the game list built with it, next to the Chakra UI version at `/`. Icons come from `@mui/icons-material`.
+**UI:** moving from Chakra UI to the shared library, `@board-game-library/ui` (`packages/ui`, docs/adr/0006), a screen at a time. Sign-in, sign-up and choosing a username use it (`features/account/components/auth-page` lays out the shared card and forms), and so do all the dialogs: each `*-modal` component here is the button that opens a shared dialog. `/games-next` is the game list built with it, next to the Chakra UI version at `/`. Icons come from `@mui/icons-material`.
 
 Shared library:
 
 - `vite/shared-ui.ts` has the Vite plugins it needs, used by the app, Storybook and the tests. `src/styles.css` is the Tailwind entry: it orders the CSS layers so Tailwind and Chakra UI don't override each other. Change that order only with `apps/e2e/tests/shared-ui.spec.ts` passing.
+- `vite/shared-ui.ts` also makes Vite pick a component's `.web.tsx` file over the one for iOS and Android.
 - `NativeStyles` and `ThemeScript` in `__root.tsx` make the server's HTML fully styled, in light and dark mode, before JavaScript runs.
 
 Chakra UI v3 (Emotion under the hood):
@@ -29,7 +30,7 @@ Chakra UI v3 (Emotion under the hood):
 - Font: Inter, hosted by the app (`@fontsource-variable/inter`, imported in `src/styles.css`). One variable font file has every weight, and `__root.tsx` preloads it. Its CSS name is `Inter Variable`, set in `src/theme.ts` and `packages/ui/src/theme.css`.
 - MUI icons size from their parent via `fontSize="inherit"`. Icon-only buttons need an `aria-label`.
 - Layout is responsive: the sidebar becomes a top bar below the `md` breakpoint.
-- Avoid nesting interactive elements (e.g. a `Button` inside `Dialog.Trigger`); use `asChild` instead, or SSR hydration fails.
+- Avoid nesting interactive elements, such as a button inside a link; use `asChild` instead, or SSR hydration fails.
 - Format dates with a fixed locale and time zone so server and client output match.
 
 **Code layout:** domain code lives in `src/features/<domain>/` (`games`, `groups`, `account`, `legal`, `errors`), mirroring the API's modules. Each domain has a `components/` folder; its data layer is in `@board-game-library/data`. `src/components/` holds only generic, domain-agnostic UI: `page-container` (breadcrumbs, title, description, actions slot), `breadcrumbs`, `sidebar`, `stat-card` and `table` (generic TanStack Table renderer with empty state). Shared components must not import from `src/features/`. Features may import from each other where the UI genuinely spans domains (e.g. `share-game-groups` uses the groups' types). `src/api/` keeps this app's API client, the `/api` proxy and server env. Routes stay in `src/routes/` (file-based routing).

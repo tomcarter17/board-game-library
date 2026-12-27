@@ -87,7 +87,8 @@ than today. More shared components (dialogs, menus) will take back some of that.
 39 files use Chakra UI, not counting tests and stories. Most of it is layout, text, buttons and cards,
 which map directly. The rest needs new shared components:
 
-- **Dialogs** are the largest part: every create, rename, delete and invite flow uses one.
+- **Dialogs** are the largest part: every create, rename, delete and invite flow uses one. (Moved in
+  BGL-66, on Radix for the web and React Native's `Modal` for iOS and Android.)
 - **Forms:** text fields with labels and errors, number inputs and switches.
 - **Alerts, avatars, empty states** and copy to clipboard.
 - **The table** becomes rows, as in the trial. It loses column headings, and any future sorting by

@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import noop from "lodash.noop";
 import type { ComponentProps } from "react";
 import { expect, it, vi } from "vitest";
+import { userEvent } from "vitest/browser";
 
 import { render } from "@/utils/test-utils";
 
@@ -169,4 +170,33 @@ it("says when a game's details can't be loaded", async () => {
 
   await expect.element(getByText(/Couldn't load that game/)).toBeVisible();
   await expect.element(getByRole("textbox", { name: "Name" })).toHaveValue("");
+});
+
+it("changes the player counts with the buttons and arrow keys, within the limits", async () => {
+  const { getByRole } = await renderModal();
+  const minimum = getByRole("spinbutton", { name: "Minimum players" });
+
+  await expect.element(getByRole("button", { name: "Decrease minimum players" })).toBeDisabled();
+  await getByRole("button", { name: "Increase minimum players" }).click();
+  await expect.element(minimum).toHaveValue("2");
+
+  await minimum.click();
+  await userEvent.keyboard("{ArrowUp}{ArrowUp}{ArrowDown}");
+  await expect.element(minimum).toHaveValue("3");
+
+  await minimum.fill("500");
+  await userEvent.keyboard("{Tab}");
+  await expect.element(minimum).toHaveValue("100");
+});
+
+it("shows an error, and keeps what was typed, when creating the game fails", async () => {
+  const { getByRole, getByText } = await renderModal({
+    onConfirm: vi.fn().mockRejectedValue(new Error("Network error")),
+  });
+
+  await getByRole("textbox", { name: "Name" }).fill("Catan");
+  await getByRole("button", { name: "Submit" }).click();
+
+  await expect.element(getByText("Something went wrong. Please try again.")).toBeVisible();
+  await expect.element(getByRole("textbox", { name: "Name" })).toHaveValue("Catan");
 });

@@ -7,6 +7,9 @@ import { QUERY_KEYS } from "./query-keys";
 type GamesEndpoint = ReturnType<typeof getApiClient>["games"];
 type GameEndpoint = GamesEndpoint[":gameId"];
 
+// The create game form's rules, the same in both apps
+export { createGameSchema, MAX_PLAYERS } from "@board-game-library/api/schemas";
+
 export type Game = InferResponseType<GameEndpoint["$get"], 200>;
 export type SharedGroup = InferResponseType<GameEndpoint["groups"]["$get"], 200>[number];
 export type CreateGameRequest = InferRequestType<GamesEndpoint["$post"]>["json"];
