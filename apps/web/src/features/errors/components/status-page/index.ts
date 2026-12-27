@@ -1,1 +1,1 @@
-export { default, HomeLink, InAppLayoutContext } from "./status-page";
+export { default, InAppLayoutContext } from "./status-page";

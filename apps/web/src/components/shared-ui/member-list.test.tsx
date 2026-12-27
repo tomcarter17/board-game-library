@@ -1,9 +1,10 @@
 import type { GroupMember } from "@board-game-library/data";
+import { MemberList } from "@board-game-library/ui";
 import { expect, it, vi } from "vitest";
 
 import { render } from "@/utils/test-utils";
 
-import MemberList from "./member-list";
+import "@/styles.css";
 
 const member = (overrides: Partial<GroupMember>): GroupMember => ({
   id: crypto.randomUUID(),
@@ -16,6 +17,7 @@ const member = (overrides: Partial<GroupMember>): GroupMember => ({
 it("shows each member, marking the owner", async () => {
   const { getByRole } = await render(
     <MemberList
+      currentUsername="carol"
       members={[member({ username: "alice", role: "owner" }), member({ username: "bob" })]}
     />,
   );
@@ -41,13 +43,14 @@ it("marks the signed-in user, ignoring case", async () => {
 });
 
 it("shows when each member joined", async () => {
-  const joinedAt = new Date(2026, 10, 15);
   const { getByText } = await render(
-    <MemberList members={[member({ joinedAt: joinedAt.toISOString() })]} />,
+    <MemberList
+      currentUsername="carol"
+      members={[member({ joinedAt: "2026-11-15T12:00:00.000Z" })]}
+    />,
   );
 
-  const expected = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(joinedAt);
-  await expect.element(getByText(`Joined ${expected}`)).toBeVisible();
+  await expect.element(getByText("Joined 15 Nov 2026")).toBeVisible();
 });
 
 it("lets the owner make another member the owner", async () => {
@@ -72,6 +75,7 @@ it("lets the owner make another member the owner", async () => {
 it("doesn't offer to make anyone the owner unless asked to", async () => {
   const { getByRole } = await render(
     <MemberList
+      currentUsername="carol"
       members={[member({ username: "alice", role: "owner" }), member({ username: "bob" })]}
     />,
   );

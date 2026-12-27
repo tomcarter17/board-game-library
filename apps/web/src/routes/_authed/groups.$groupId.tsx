@@ -13,18 +13,17 @@ import {
   useTransferOwnership,
   pluralize,
 } from "@board-game-library/data";
-import { HStack, Heading, Stack, Text } from "@chakra-ui/react";
+import { GroupLibrary, MemberList, PendingInvites } from "@board-game-library/ui";
+import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
+import LinkRoundedIcon from "@mui/icons-material/LinkRounded";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import PageContainer from "@/components/page-container";
 import DeleteGroupModal from "@/features/groups/components/delete-group-modal";
-import GroupLibrary from "@/features/groups/components/group-library";
 import InviteModal from "@/features/groups/components/invite-modal";
 import LeaveGroupModal from "@/features/groups/components/leave-group-modal";
-import MemberList from "@/features/groups/components/member-list";
-import PendingInviteList from "@/features/groups/components/pending-invite-list";
 import RenameGroupModal from "@/features/groups/components/rename-group-modal";
 import TransferOwnershipModal from "@/features/groups/components/transfer-ownership-modal";
 import { orNotFound } from "@/utils/or-not-found";
@@ -136,27 +135,16 @@ function OwnerDeleteModal({
   );
 }
 
-function PendingInvites({ groupId }: { groupId: string }) {
+function OwnerInvites({ groupId }: { groupId: string }) {
   const { data: invites } = useSuspenseQuery(getGroupInvitesQuery(groupId));
   const { mutateAsync: revokeInvite } = useRevokeInvite(groupId);
 
   return (
-    <Stack as="section" gap={4} aria-labelledby="group-invites-heading">
-      <Stack gap={1}>
-        <Heading as="h2" id="group-invites-heading" size="lg">
-          Invite links
-        </Heading>
-        <Text color="fg.muted" fontSize="sm">
-          Links you've created that haven't been used yet. Only you can see these.
-        </Text>
-      </Stack>
-      <PendingInviteList
-        invites={invites}
-        onRevoke={async (inviteId) => {
-          await revokeInvite(inviteId);
-        }}
-      />
-    </Stack>
+    <PendingInvites
+      icon={<LinkRoundedIcon fontSize="small" />}
+      invites={invites}
+      onRevoke={revokeInvite}
+    />
   );
 }
 
@@ -178,10 +166,7 @@ function Members({
   const [isConfirming, setIsConfirming] = useState(false);
 
   return (
-    <Stack as="section" gap={4} aria-labelledby="group-members-heading">
-      <Heading as="h2" id="group-members-heading" size="lg">
-        Members
-      </Heading>
+    <>
       <MemberList
         members={members}
         currentUsername={currentUsername}
@@ -206,7 +191,7 @@ function Members({
           }}
         />
       )}
-    </Stack>
+    </>
   );
 }
 
@@ -229,7 +214,7 @@ function GroupDetailPage() {
       title={group.name}
       description={pluralize(members.length, "member")}
       actions={
-        <HStack gap={3} wrap="wrap">
+        <div className="flex flex-wrap gap-3">
           <LeaveGroup
             groupId={groupId}
             groupName={group.name}
@@ -245,28 +230,26 @@ function GroupDetailPage() {
             />
           )}
           {isOwner && <OwnerInviteModal groupId={groupId} groupName={group.name} />}
-        </HStack>
+        </div>
       }
     >
-      <Stack as="section" gap={4} aria-labelledby="group-library-heading">
-        <Stack gap={1}>
-          <Heading as="h2" id="group-library-heading" size="lg">
-            Library
-          </Heading>
-          <Text color="fg.muted" fontSize="sm">
-            Games members have shared with the group. To share one of yours, open it from your
-            games.
-          </Text>
-        </Stack>
-        <GroupLibrary games={games} currentUsername={profile.username} />
-      </Stack>
+      <GroupLibrary
+        games={games}
+        currentUsername={profile.username}
+        emptyIcon={<ExtensionRoundedIcon className="text-brand-fg" fontSize="large" />}
+        renderGameLink={(game, name) => (
+          <Link to="/games/$gameId" params={{ gameId: game.id }}>
+            {name}
+          </Link>
+        )}
+      />
       <Members
         groupId={groupId}
         groupName={group.name}
         isOwner={isOwner}
         currentUsername={profile.username}
       />
-      {isOwner && <PendingInvites groupId={groupId} />}
+      {isOwner && <OwnerInvites groupId={groupId} />}
     </PageContainer>
   );
 }

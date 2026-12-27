@@ -1,6 +1,4 @@
-import { buttonTextVariants, buttonVariants, cn } from "@board-game-library/ui";
-import { createLink } from "@tanstack/react-router";
-import { type ComponentProps, createContext, type PropsWithChildren, use } from "react";
+import { createContext, type PropsWithChildren, use } from "react";
 
 import LegalLinks from "@/features/legal/components/legal-links";
 
@@ -21,24 +19,3 @@ export default function StatusPage({ children }: PropsWithChildren) {
     </div>
   );
 }
-
-interface HomeLinkProps extends ComponentProps<"a"> {
-  variant?: "default" | "outline";
-}
-
-// Looks like the shared Button, but is a real link
-export const HomeLink = createLink(({ className, variant, ...props }: HomeLinkProps) => (
-  <a
-    className={cn(
-      "inline-flex",
-      buttonVariants({ variant }),
-      buttonTextVariants({ variant }),
-      // The text's class turns them off, for text inside a button
-      "pointer-events-auto",
-      className,
-    )}
-    {...props}
-  >
-    Go home
-  </a>
-));

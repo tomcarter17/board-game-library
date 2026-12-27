@@ -3,10 +3,12 @@ import {
   InvalidInviteError,
   useAcceptInvite,
 } from "@board-game-library/data";
+import { INVITE_GONE_MESSAGE, JoinGroupCard } from "@board-game-library/ui";
+import LinkOffRoundedIcon from "@mui/icons-material/LinkOffRounded";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
-import JoinGroupCard, { INVITE_GONE_MESSAGE } from "@/features/groups/components/join-group-card";
+import ButtonLink from "@/components/button-link";
 
 // Where invite links lead. Under _authed, so signed-out visitors sign in (or sign up and choose a
 // username) first and are then brought back here
@@ -48,5 +50,23 @@ function JoinGroupPage() {
     return undefined;
   };
 
-  return <JoinGroupCard preview={preview} onJoin={onJoin} />;
+  return (
+    <div className="flex flex-col px-4 py-10 md:py-20">
+      <JoinGroupCard
+        preview={preview}
+        onJoin={onJoin}
+        invalidIcon={<LinkOffRoundedIcon className="text-brand-fg" />}
+        groupsLink={
+          <ButtonLink to="/groups" variant="outline">
+            Go to your groups
+          </ButtonLink>
+        }
+        renderGroupLink={(groupId) => (
+          <ButtonLink to="/groups/$groupId" params={{ groupId }}>
+            Go to group
+          </ButtonLink>
+        )}
+      />
+    </div>
+  );
 }
