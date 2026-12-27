@@ -9,7 +9,7 @@ export default function PrivacyPolicy() {
   return (
     <LegalPage
       title="Privacy policy"
-      lastUpdated="26 December 2026"
+      lastUpdated="27 December 2026"
       introduction="This explains what Board Game Library knows about you, why, and what you can do about it. We only collect what the app needs to work. We don’t show ads, sell your data or track you around the web."
     >
       <LegalSection title="Who we are">
@@ -93,7 +93,7 @@ export default function PrivacyPolicy() {
         <LegalList
           items={[
             "Your account and what you add: until you delete them or your account.",
-            "Sign-in records: until you sign out or delete your account. If you don’t use the app for 7 days you’re signed out, but the record of that sign-in may stay until you delete your account.",
+            "Sign-in records: until you sign out or delete your account. If you don’t use the app for 7 days you’re signed out, and the record of that sign-in is deleted the next time anyone signs in or signs up.",
             "Hosting logs and database backups: up to 30 days, so deleted data can stay in a backup for that long.",
           ]}
         />
