@@ -4,10 +4,15 @@ import {
   USERNAME_MESSAGES,
   usernameSchema,
 } from "@board-game-library/data";
-import { Alert, Button, Text, TextField } from "@board-game-library/ui";
 import { useForm } from "@tanstack/react-form";
 import { useState } from "react";
-import { View } from "react-native";
+import { Platform } from "react-native";
+
+import { Alert } from "../components/alert";
+import { Button } from "../components/button";
+import { Form } from "../components/form";
+import { Text } from "../components/text";
+import { TextField } from "../components/text-field";
 
 interface UsernameFormProps {
   checkAvailability: (username: string) => Promise<boolean>;
@@ -15,8 +20,7 @@ interface UsernameFormProps {
   onSubmit: (username: string) => Promise<string | undefined>;
 }
 
-// Like the web app's form (apps/web/src/features/account/components/username-form), with the same
-// rules and messages
+/** Where a new user chooses their username, for both apps. Says whether it's free as they type. */
 export function UsernameForm({ checkAvailability, onSubmit }: UsernameFormProps) {
   const [submitError, setSubmitError] = useState<string>();
 
@@ -32,8 +36,10 @@ export function UsernameForm({ checkAvailability, onSubmit }: UsernameFormProps)
     },
   });
 
+  const submit = () => void form.handleSubmit();
+
   return (
-    <View className="gap-5">
+    <Form onSubmit={submit}>
       {submitError && <Alert>{submitError}</Alert>}
       <form.Field
         name="username"
@@ -67,7 +73,9 @@ export function UsernameForm({ checkAvailability, onSubmit }: UsernameFormProps)
               // They sign in with their email, so a password manager has nothing to fill in here
               autoComplete="off"
               enterKeyHint="go"
-              onSubmitEditing={() => void form.handleSubmit()}
+              // Keeps the field focused in a browser, where there's no on-screen keyboard to close
+              blurOnSubmit={Platform.OS !== "web"}
+              onSubmitEditing={submit}
             />
           );
         }}
@@ -80,12 +88,12 @@ export function UsernameForm({ checkAvailability, onSubmit }: UsernameFormProps)
             size="lg"
             disabled={!canSubmit || isPristine}
             loading={isSubmitting}
-            onPress={() => void form.handleSubmit()}
+            onPress={submit}
           >
             <Text>Continue</Text>
           </Button>
         )}
       </form.Subscribe>
-    </View>
+    </Form>
   );
 }

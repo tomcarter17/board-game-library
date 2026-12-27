@@ -1,7 +1,7 @@
-import { Button, Card, CardContent, CardHeader, Text } from "@board-game-library/ui";
+import { AuthCard, Button, Text } from "@board-game-library/ui";
 import { type Href, Link } from "expo-router";
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, ScrollView, View } from "react-native";
+import { KeyboardAvoidingView, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "./icon";
@@ -13,7 +13,7 @@ interface AuthScreenProps {
   children: ReactNode;
 }
 
-// Centred card shared by the sign-in, sign-up and username screens, like the web app's
+// The sign-in, sign-up and username screens' layout: the shared card, clear of the keyboard
 export function AuthScreen({ title, description, footer, children }: AuthScreenProps) {
   const insets = useSafeAreaInsets();
 
@@ -25,27 +25,20 @@ export function AuthScreen({ title, description, footer, children }: AuthScreenP
         // The first tap on a button presses it, rather than only closing the keyboard
         keyboardShouldPersistTaps="handled"
       >
-        <Card className="w-full max-w-sm self-center pt-8">
-          <CardHeader className="items-center gap-3">
-            <View className="bg-primary size-10 items-center justify-center rounded-lg" aria-hidden>
-              <Icon
-                name={{ ios: "dice.fill", android: "casino" }}
-                size={22}
-                colorClassName="accent-primary-foreground"
-              />
-            </View>
-            <View className="items-center gap-1">
-              <Text variant="h4" aria-level={1}>
-                {title}
-              </Text>
-              <Text variant="muted" className="text-center">
-                {description}
-              </Text>
-            </View>
-          </CardHeader>
-          <CardContent>{children}</CardContent>
-          <View className="flex-row flex-wrap items-center justify-center px-6">{footer}</View>
-        </Card>
+        <AuthCard
+          title={title}
+          description={description}
+          icon={
+            <Icon
+              name={{ ios: "dice.fill", android: "casino" }}
+              size={22}
+              colorClassName="accent-primary-foreground"
+            />
+          }
+          footer={footer}
+        >
+          {children}
+        </AuthCard>
       </ScrollView>
     </KeyboardAvoidingView>
   );

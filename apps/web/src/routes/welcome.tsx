@@ -5,12 +5,12 @@ import {
   UsernameTakenError,
   useCreateProfile,
 } from "@board-game-library/data";
+import { Text, UsernameForm } from "@board-game-library/ui";
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 
 import { authSearchSchema, getSafeRedirect } from "@/auth/redirect";
 import { getSession } from "@/auth/session";
-import AuthCard from "@/features/account/components/auth-card";
-import UsernameForm from "@/features/account/components/username-form";
+import AuthPage from "@/features/account/components/auth-page";
 
 // Where signed-in users without a username are sent (by the _authed layout) to choose one.
 // Outside _authed, since that layout is what redirects here
@@ -48,12 +48,12 @@ function WelcomePage() {
   };
 
   return (
-    <AuthCard
+    <AuthPage
       title="Choose a username"
       description="It's how other players will see you in groups."
-      footer="Your email is never shown to other players."
+      footer={<Text variant="muted">Your email is never shown to other players.</Text>}
     >
       <UsernameForm checkAvailability={isUsernameAvailable} onSubmit={onSubmit} />
-    </AuthCard>
+    </AuthPage>
   );
 }

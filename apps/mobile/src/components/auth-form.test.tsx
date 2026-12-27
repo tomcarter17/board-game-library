@@ -1,8 +1,9 @@
+import { AuthForm } from "@board-game-library/ui";
 import { describe, expect, it, vi } from "vitest";
 
 import { render, screen, userEvent } from "@/utils/test-utils";
 
-import { AuthForm } from "./auth-form";
+import { LegalTextLink } from "./legal-links";
 
 const submit = (name: string) => userEvent.press(screen.getByRole("button", { name }));
 
@@ -20,7 +21,13 @@ describe("AuthForm", () => {
 
   it("asks for a name and a long enough password on sign-up", async () => {
     const onSubmit = vi.fn();
-    await render(<AuthForm mode="sign-up" onSubmit={onSubmit} />);
+    await render(
+      <AuthForm
+        mode="sign-up"
+        onSubmit={onSubmit}
+        renderLegalLink={(page, text) => <LegalTextLink page={page}>{text}</LegalTextLink>}
+      />,
+    );
 
     await userEvent.type(screen.getByLabelText("Email"), "ada@example.com");
     await userEvent.type(screen.getByLabelText("Password"), "short");

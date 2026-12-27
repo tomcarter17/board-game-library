@@ -1,8 +1,9 @@
+import { UsernameForm } from "@board-game-library/ui";
 import { describe, expect, it, vi } from "vitest";
 
 import { render } from "@/utils/test-utils";
 
-import UsernameForm from "./username-form";
+import "@/styles.css";
 
 const renderForm = ({
   checkAvailability = vi.fn().mockResolvedValue(true),

@@ -5,13 +5,12 @@ import {
   UsernameTakenError,
   useCreateProfile,
 } from "@board-game-library/data";
-import { Button, Text } from "@board-game-library/ui";
+import { Button, Text, UsernameForm } from "@board-game-library/ui";
 import { useQuery } from "@tanstack/react-query";
 import { ActivityIndicator, View } from "react-native";
 
 import { useSignOut } from "@/auth/use-sign-out";
 import { AuthScreen } from "@/components/auth-screen";
-import { UsernameForm } from "@/components/username-form";
 
 // Where signed-in users without a username choose one, before they can reach the tabs. The root
 // layout shows the tabs once they have

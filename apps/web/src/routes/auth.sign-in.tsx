@@ -1,12 +1,11 @@
 import { AUTH_ERRORS, type SignInValues } from "@board-game-library/data";
-import { Alert, Link, Stack } from "@chakra-ui/react";
-import { createFileRoute, Link as RouterLink, redirect, useRouter } from "@tanstack/react-router";
+import { Alert, AuthForm, Text } from "@board-game-library/ui";
+import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 
 import { getAuthClient } from "@/auth/client";
 import { getSafeRedirect, signInSearchSchema } from "@/auth/redirect";
 import { getSession } from "@/auth/session";
-import AuthCard from "@/features/account/components/auth-card";
-import AuthForm from "@/features/account/components/auth-form";
+import AuthPage, { AuthLink } from "@/features/account/components/auth-page";
 
 export const Route = createFileRoute("/auth/sign-in")({
   validateSearch: signInSearchSchema,
@@ -31,30 +30,28 @@ function SignInPage() {
   };
 
   return (
-    <AuthCard
+    <AuthPage
       title="Welcome back"
       description="Sign in to your board game library."
       footer={
-        <>
-          New here?{" "}
-          <Link asChild colorPalette="brand" fontWeight="medium">
-            {/* Only the redirect: the deleted-account notice is for this page */}
-            <RouterLink to="/auth/sign-up" search={{ redirect: search.redirect }}>
-              Create an account
-            </RouterLink>
-          </Link>
-        </>
+        <Text variant="muted">
+          New here? {/* Only the redirect: the deleted-account notice is for this page */}
+          <AuthLink
+            to="/auth/sign-up"
+            search={{ redirect: search.redirect }}
+            className="font-medium"
+          >
+            Create an account
+          </AuthLink>
+        </Text>
       }
     >
-      <Stack gap={5}>
-        {search.accountDeleted && (
-          <Alert.Root status="success" rounded="lg">
-            <Alert.Indicator />
-            <Alert.Title>Your account has been deleted.</Alert.Title>
-          </Alert.Root>
-        )}
-        <AuthForm mode="sign-in" onSubmit={onSubmit} />
-      </Stack>
-    </AuthCard>
+      {search.accountDeleted && (
+        <Alert variant="success" className="mb-5">
+          Your account has been deleted.
+        </Alert>
+      )}
+      <AuthForm mode="sign-in" onSubmit={onSubmit} />
+    </AuthPage>
   );
 }

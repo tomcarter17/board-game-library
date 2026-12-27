@@ -49,7 +49,12 @@ export const TextFields: Story = {
 };
 
 export const Alerts: Story = {
-  render: () => <Alert>Invalid email or password</Alert>,
+  render: () => (
+    <div className="flex max-w-sm flex-col gap-5">
+      <Alert>Invalid email or password</Alert>
+      <Alert variant="success">Your account has been deleted.</Alert>
+    </div>
+  ),
 };
 
 export const Badges: Story = {
