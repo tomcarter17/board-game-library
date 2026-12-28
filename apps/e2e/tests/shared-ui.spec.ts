@@ -48,7 +48,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 }
 
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`the games and groups pages look the same before and after JavaScript runs (${colorScheme})`, async ({
+  test(`every page looks the same before and after JavaScript runs (${colorScheme})`, async ({
     browser,
     page,
   }) => {
@@ -69,7 +69,16 @@ for (const colorScheme of ["light", "dark"] as const) {
     });
     const serverPage = await serverContext.newPage();
 
-    for (const path of [page.url(), "/", "/groups", groupPage, inviteLink]) {
+    for (const path of [
+      page.url(),
+      "/",
+      "/groups",
+      groupPage,
+      inviteLink,
+      "/settings",
+      "/privacy",
+      "/terms",
+    ]) {
       await serverPage.goto(path);
       await page.goto(path);
       await page.waitForLoadState("networkidle");

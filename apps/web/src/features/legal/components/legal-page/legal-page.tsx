@@ -1,5 +1,4 @@
-import { Box, Container, Flex, Heading, Link, List, Stack, Text } from "@chakra-ui/react";
-import { Link as RouterLink } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { type PropsWithChildren, type ReactNode, useId } from "react";
 
 import LegalLinks from "../legal-links";
@@ -19,30 +18,26 @@ export default function LegalPage({
   children,
 }: PropsWithChildren<LegalPageProps>) {
   return (
-    <Flex direction="column" minHeight="100dvh">
-      <Box as="header" bg="bg" borderBottomWidth="1px" borderColor="border">
-        <Container maxWidth="3xl" paddingY={4}>
-          <Link asChild fontWeight="semibold" letterSpacing="tight">
-            <RouterLink to="/">Board Game Library</RouterLink>
+    <div className="bg-subtle text-foreground flex min-h-dvh flex-col font-sans">
+      <header className="bg-background border-border border-b">
+        <div className="mx-auto w-full max-w-3xl px-4 py-4 md:px-6 lg:px-8">
+          <Link className="font-semibold tracking-tight" to="/">
+            Board Game Library
           </Link>
-        </Container>
-      </Box>
-      <Container as="main" maxWidth="3xl" flex="1" paddingY={{ base: 8, md: 12 }}>
-        <Stack gap={8} lineHeight="tall">
-          <Stack gap={3}>
-            <Heading as="h1" size={{ base: "2xl", md: "3xl" }} letterSpacing="tight">
-              {title}
-            </Heading>
-            <Text color="fg.muted" fontSize="sm">
-              Last updated {lastUpdated}
-            </Text>
-            <Text>{introduction}</Text>
-          </Stack>
-          {children}
-        </Stack>
-      </Container>
+        </div>
+      </header>
+      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-8 leading-relaxed md:px-6 md:py-12 lg:px-8">
+        <div className="flex flex-col gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{title}</h1>
+          <p className="text-muted-foreground text-sm leading-relaxed">
+            Last updated {lastUpdated}
+          </p>
+          <p>{introduction}</p>
+        </div>
+        {children}
+      </main>
       <LegalLinks className="py-6" />
-    </Flex>
+    </div>
   );
 }
 
@@ -50,21 +45,21 @@ export function LegalSection({ title, children }: PropsWithChildren<{ title: str
   const headingId = useId();
 
   return (
-    <Stack as="section" gap={3} aria-labelledby={headingId}>
-      <Heading as="h2" id={headingId} size="lg">
+    <section className="flex flex-col gap-3" aria-labelledby={headingId}>
+      <h2 className="text-lg font-semibold" id={headingId}>
         {title}
-      </Heading>
+      </h2>
       {children}
-    </Stack>
+    </section>
   );
 }
 
 export function LegalList({ items }: { items: ReactNode[] }) {
   return (
-    <List.Root gap={2} paddingStart={5}>
+    <ul className="marker:text-muted-foreground flex list-disc flex-col gap-2 pl-5">
       {items.map((item, index) => (
-        <List.Item key={index}>{item}</List.Item>
+        <li key={index}>{item}</li>
       ))}
-    </List.Root>
+    </ul>
   );
 }
