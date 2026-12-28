@@ -1,4 +1,3 @@
-import { useRouter } from "@tanstack/react-router";
 import { StyleSheet } from "react-native";
 
 // react-native-web adds its base styles (e.g. a View's display: flex) to the page from JavaScript. This
@@ -16,15 +15,4 @@ export function NativeStyles() {
   return (
     <style id={id} dangerouslySetInnerHTML={{ __html: textContent }} suppressHydrationWarning />
   );
-}
-
-// Chakra UI's dark mode needs a class on <html>. Uniwind sets it from the system setting, but not until
-// the app's JavaScript runs, so this sets the same class before the first paint
-const themeScript = `document.documentElement.classList.add(matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")`;
-
-export function ThemeScript() {
-  // Without it, the Content Security Policy blocks the script
-  const nonce = useRouter().options.ssr?.nonce;
-
-  return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: themeScript }} />;
 }

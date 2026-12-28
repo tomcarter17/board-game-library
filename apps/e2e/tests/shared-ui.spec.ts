@@ -15,7 +15,7 @@ const getLooks = (page: Page, parts = "form, h1") =>
         const { x, y, width, height } = element.getBoundingClientRect();
         const { color, backgroundColor, borderColor, borderWidth, fontSize } = getComputedStyle(element);
         const box = [x, y, width, height].map(Math.round).join(" ");
-        // Elements with no text or border still have colours for them, from Chakra UI's page styles
+        // Elements with no text or border still have colours for them, inherited from the page
         const hasText = [...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE);
         const textColor = hasText || element.tagName === "INPUT" ? color : "";
         const border = parseFloat(borderWidth) > 0 ? borderColor : "";
@@ -29,7 +29,6 @@ for (const colorScheme of ["light", "dark"] as const) {
     browser,
     page,
   }) => {
-    // Only the shared components: Chakra UI's dark mode needs a class that JavaScript adds
     const serverContext = await browser.newContext({ javaScriptEnabled: false, colorScheme });
     const serverPage = await serverContext.newPage();
     await page.emulateMedia({ colorScheme });

@@ -1,5 +1,4 @@
 /// <reference types="vite/client" />
-import { ChakraProvider } from "@chakra-ui/react";
 import interFont from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { formDevtoolsPlugin } from "@tanstack/react-form-devtools";
@@ -7,8 +6,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import { createRootRouteWithContext, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 
-import { NativeStyles, ThemeScript } from "../components/native-styles";
-import { system } from "../theme";
+import { NativeStyles } from "../components/native-styles";
 
 import appCss from "../styles.css?url";
 
@@ -34,30 +32,27 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 
 function RootDocument() {
   return (
-    // The theme class is added in the browser, so it's never in the server's HTML
+    // Uniwind adds the theme class in the browser, so it's never in the server's HTML
     <html lang="en" suppressHydrationWarning>
       <head>
-        <ThemeScript />
         <HeadContent />
         <NativeStyles />
       </head>
       <body>
-        <ChakraProvider value={system}>
-          {/* Pages that need a signed-in user render inside the _authed layout, with the sidebar */}
-          <Outlet />
+        {/* Pages that need a signed-in user render inside the _authed layout, with the sidebar */}
+        <Outlet />
 
-          <TanStackDevtools
-            plugins={[
-              {
-                name: "TanStack Router",
-                render: <TanStackRouterDevtoolsPanel />,
-                defaultOpen: false,
-              },
-              formDevtoolsPlugin(),
-            ]}
-          />
-          <Scripts />
-        </ChakraProvider>
+        <TanStackDevtools
+          plugins={[
+            {
+              name: "TanStack Router",
+              render: <TanStackRouterDevtoolsPanel />,
+              defaultOpen: false,
+            },
+            formDevtoolsPlugin(),
+          ]}
+        />
+        <Scripts />
       </body>
     </html>
   );
