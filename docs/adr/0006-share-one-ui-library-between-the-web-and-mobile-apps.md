@@ -27,7 +27,8 @@ Adopt it. `packages/ui` (`@board-game-library/ui`) is the one UI library for bot
 - **Screen content** the apps share. `GameLibrary` is the whole game list. Each app passes in what
   differs: its icons, its router's link and its row actions.
 
-The web app moves over a screen at a time. Chakra UI goes when the last one has moved.
+The web app moved over a screen at a time, in BGL-65. Chakra UI went when the last one had moved, in
+BGL-71.
 
 ## What worked
 
@@ -36,13 +37,12 @@ The web app moves over a screen at a time. Chakra UI goes when the last one has 
   colours before and after the app's JavaScript runs. It took three things:
   - react-native-web adds its base styles from JavaScript, so `NativeStyles` puts them in the server's
     `<head>`.
-  - A one-line inline script sets the light or dark class before the first paint. The shared theme
-    doesn't need it, but Chakra UI's dark mode does.
+  - A one-line inline script set the light or dark class before the first paint, while Chakra UI's dark
+    mode needed it. The shared theme doesn't, so it went with Chakra UI.
   - We don't use `vite-plugin-rnw`, which Uniwind's docs suggest. It replaces `global` with `window`,
     which doesn't exist on the server. `apps/web/vite/shared-ui.ts` has the parts we need.
 - **Chakra UI and Tailwind on the same page**, once `apps/web/src/styles.css` sets the order of their
-  CSS layers. The same test checks that the Chakra UI game list is pixel-identical with and without the
-  shared styles.
+  CSS layers. That let the web app move over gradually.
 - **Tests and Storybook.** Vitest browser mode, `vitest-expo` and Storybook all render the shared
   components.
   - **iOS and Android.** The same game list renders on both (checked on an iPhone 17 Pro simulator and a
@@ -77,15 +77,19 @@ The web app's browser JavaScript, all routes, gzipped:
 | ------------------------------- | ---------- | ---- |
 | Before                          | 344 KB     | —    |
 | With both libraries (the trial) | 400 KB     | 5 KB |
+| Without Chakra UI (BGL-71)      | 312 KB     | 8 KB |
 
 By package, before gzip, Chakra UI and what it depends on are 383 KB, and the shared library's
-dependencies are 146 KB. So the web app carries more until Chakra UI is gone, then should end up smaller
-than today. More shared components (dialogs, menus) will take back some of that.
+dependencies are 146 KB. So the web app carried more until Chakra UI was gone, and is now smaller than it
+was before.
+
+Of the 312 KB, about 27 KB is Emotion and MUI's icon component, which `@mui/icons-material` needs. Nothing
+else uses them.
 
 ### Moving the web app over
 
-39 files use Chakra UI, not counting tests and stories. Most of it is layout, text, buttons and cards,
-which map directly. The rest needs new shared components:
+39 files used Chakra UI, not counting tests and stories. Most of it was layout, text, buttons and cards,
+which mapped directly. The rest needed new shared components:
 
 - **Dialogs** are the largest part: every create, rename, delete and invite flow uses one. (Moved in
   BGL-66, on Radix for the web and React Native's `Modal` for iOS and Android.)
