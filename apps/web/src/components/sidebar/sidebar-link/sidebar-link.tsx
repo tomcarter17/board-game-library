@@ -1,10 +1,10 @@
 import { cn } from "@board-game-library/ui";
 import { Link } from "@tanstack/react-router";
-import type { ComponentType } from "react";
+import type { LucideIcon } from "lucide-react";
 
 interface SidebarLinkProps {
   active?: boolean;
-  icon: ComponentType<{ fontSize?: "inherit" }>;
+  icon: LucideIcon;
   iconOnly?: boolean;
   label: string;
   url: string;
@@ -30,9 +30,7 @@ export default function SidebarLink({
           : "text-muted-foreground hover:bg-accent hover:text-foreground",
       )}
     >
-      <span className={cn("inline-flex", iconOnly ? "text-2xl" : "text-lg")}>
-        <Icon fontSize="inherit" />
-      </span>
+      <Icon className={iconOnly ? "size-6" : "size-4.5"} />
       {!iconOnly && label}
     </Link>
   );

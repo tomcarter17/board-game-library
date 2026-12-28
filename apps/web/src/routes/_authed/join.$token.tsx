@@ -4,9 +4,9 @@ import {
   useAcceptInvite,
 } from "@board-game-library/data";
 import { INVITE_GONE_MESSAGE, JoinGroupCard } from "@board-game-library/ui";
-import LinkOffRoundedIcon from "@mui/icons-material/LinkOffRounded";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { UnlinkIcon } from "lucide-react";
 
 import ButtonLink from "@/components/button-link";
 
@@ -55,7 +55,7 @@ function JoinGroupPage() {
       <JoinGroupCard
         preview={preview}
         onJoin={onJoin}
-        invalidIcon={<LinkOffRoundedIcon className="text-brand-fg" />}
+        invalidIcon={<UnlinkIcon className="size-6 text-brand-fg" />}
         groupsLink={
           <ButtonLink to="/groups" variant="outline">
             Go to your groups

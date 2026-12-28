@@ -14,10 +14,9 @@ import {
   pluralize,
 } from "@board-game-library/data";
 import { GroupLibrary, MemberList, PendingInvites } from "@board-game-library/ui";
-import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
-import LinkRoundedIcon from "@mui/icons-material/LinkRounded";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { LinkIcon, PuzzleIcon } from "lucide-react";
 import { useState } from "react";
 
 import PageContainer from "@/components/page-container";
@@ -141,7 +140,7 @@ function OwnerInvites({ groupId }: { groupId: string }) {
 
   return (
     <PendingInvites
-      icon={<LinkRoundedIcon fontSize="small" />}
+      icon={<LinkIcon className="size-5" />}
       invites={invites}
       onRevoke={revokeInvite}
     />
@@ -236,7 +235,7 @@ function GroupDetailPage() {
       <GroupLibrary
         games={games}
         currentUsername={profile.username}
-        emptyIcon={<ExtensionRoundedIcon className="text-brand-fg" fontSize="large" />}
+        emptyIcon={<PuzzleIcon className="size-9 text-brand-fg" />}
         renderGameLink={(game, name) => (
           <Link to="/games/$gameId" params={{ gameId: game.id }}>
             {name}

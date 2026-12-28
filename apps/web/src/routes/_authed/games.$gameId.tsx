@@ -7,11 +7,9 @@ import {
   useUnshareGame,
 } from "@board-game-library/data";
 import { GameStats, ShareGame } from "@board-game-library/ui";
-import CalendarMonthRoundedIcon from "@mui/icons-material/CalendarMonthRounded";
-import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
-import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { CalendarDaysIcon, RotateCcwIcon, UsersIcon } from "lucide-react";
 
 import PageContainer from "@/components/page-container";
 import { orNotFound } from "@/utils/or-not-found";
@@ -29,9 +27,9 @@ export const Route = createFileRoute("/_authed/games/$gameId")({
 });
 
 const icons = {
-  players: <GroupsRoundedIcon className="text-brand-fg" fontSize="small" />,
-  plays: <ReplayRoundedIcon className="text-blue-fg" fontSize="small" />,
-  added: <CalendarMonthRoundedIcon className="text-orange-fg" fontSize="small" />,
+  players: <UsersIcon className="size-5 text-brand-fg" />,
+  plays: <RotateCcwIcon className="size-5 text-blue-fg" />,
+  added: <CalendarDaysIcon className="size-5 text-orange-fg" />,
 };
 
 function GameDetailPage() {

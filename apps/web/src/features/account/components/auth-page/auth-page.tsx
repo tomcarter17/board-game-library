@@ -1,6 +1,6 @@
 import { AuthCard, cn } from "@board-game-library/ui";
-import CasinoRoundedIcon from "@mui/icons-material/CasinoRounded";
 import { createLink } from "@tanstack/react-router";
+import { Dice5Icon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 
 import LegalLinks from "@/features/legal/components/legal-links";
@@ -16,10 +16,7 @@ interface AuthPageProps {
 export default function AuthPage({ children, ...props }: AuthPageProps) {
   return (
     <div className="bg-subtle flex min-h-dvh flex-col items-center justify-center gap-6 p-4">
-      <AuthCard
-        {...props}
-        icon={<CasinoRoundedIcon className="text-primary-foreground" fontSize="small" />}
-      >
+      <AuthCard {...props} icon={<Dice5Icon className="size-6 text-primary-foreground" />}>
         {children}
       </AuthCard>
       <LegalLinks />

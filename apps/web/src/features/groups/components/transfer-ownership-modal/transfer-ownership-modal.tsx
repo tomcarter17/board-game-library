@@ -1,5 +1,5 @@
 import { TransferOwnershipDialog } from "@board-game-library/ui";
-import WorkspacePremiumRoundedIcon from "@mui/icons-material/WorkspacePremiumRounded";
+import { CrownIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 
 type TransferOwnershipModalProps = Omit<ComponentProps<typeof TransferOwnershipDialog>, "icon">;
@@ -7,9 +7,6 @@ type TransferOwnershipModalProps = Omit<ComponentProps<typeof TransferOwnershipD
 // Opened from the members list, so unlike the other dialogs it has no button of its own
 export default function TransferOwnershipModal(props: TransferOwnershipModalProps) {
   return (
-    <TransferOwnershipDialog
-      icon={<WorkspacePremiumRoundedIcon className="text-orange-fg" fontSize="small" />}
-      {...props}
-    />
+    <TransferOwnershipDialog icon={<CrownIcon className="size-5 text-orange-fg" />} {...props} />
   );
 }

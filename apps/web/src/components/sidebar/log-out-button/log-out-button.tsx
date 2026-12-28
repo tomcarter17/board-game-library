@@ -1,5 +1,5 @@
 import { Button } from "@board-game-library/ui";
-import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
+import { LogOutIcon } from "lucide-react";
 
 export default function LogOutButton({ onSignOut }: { onSignOut: () => void }) {
   return (
@@ -10,7 +10,7 @@ export default function LogOutButton({ onSignOut }: { onSignOut: () => void }) {
       className="size-9"
       onPress={() => onSignOut()}
     >
-      <LogoutRoundedIcon className="text-muted-foreground" fontSize="small" />
+      <LogOutIcon className="size-5 text-muted-foreground" />
     </Button>
   );
 }

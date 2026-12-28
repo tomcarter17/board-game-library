@@ -7,7 +7,7 @@ export function getContentSecurityPolicy(nonce: string, { isDev = false } = {}):
   const directives = {
     "default-src": ["'self'"],
     "script-src": ["'self'", `'nonce-${nonce}'`],
-    // react-native-web and Emotion (which the MUI icons use) add <style> elements and style attributes as the app
+    // react-native-web adds <style> elements and style attributes as the app
     // runs. A nonce here would make browsers ignore 'unsafe-inline'
     "style-src": ["'self'", "'unsafe-inline'"],
     "font-src": ["'self'"],

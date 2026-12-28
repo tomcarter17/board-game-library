@@ -1,5 +1,5 @@
 import { Button, DeleteAccountDialog, Text } from "@board-game-library/ui";
-import PersonRemoveRoundedIcon from "@mui/icons-material/PersonRemoveRounded";
+import { UserMinusIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 
 type DeleteAccountModalProps = Omit<ComponentProps<typeof DeleteAccountDialog>, "icon">;
@@ -9,11 +9,11 @@ export default function DeleteAccountModal(props: DeleteAccountModalProps) {
   return (
     <>
       <Button variant="outline" className="self-start" onPress={() => props.onChangeOpen(true)}>
-        <PersonRemoveRoundedIcon className="text-destructive-fg" fontSize="small" />
+        <UserMinusIcon className="size-5 text-destructive-fg" />
         <Text className="text-destructive-fg">Delete account</Text>
       </Button>
       <DeleteAccountDialog
-        icon={<PersonRemoveRoundedIcon className="text-destructive-fg" fontSize="small" />}
+        icon={<UserMinusIcon className="size-5 text-destructive-fg" />}
         {...props}
       />
     </>
