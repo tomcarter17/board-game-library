@@ -16,7 +16,7 @@
 
 **Forms:** TanStack React Form with inline field validators (see `CreateGameDialog` in `packages/ui/src/games`).
 
-**UI:** the shared library, `@board-game-library/ui` (`packages/ui`, docs/adr/0006). Sign-in, sign-up and choosing a username use it (`features/account/components/auth-page` lays out the shared card and forms), and so do all the dialogs: each `*-modal` component here is the button that opens a shared dialog. The content of the games and groups pages (`/`, `/games/$gameId`, `/groups`, `/groups/$groupId` and `/join/$token`) uses it too. The frame around the pages (`sidebar`, `page-container`, `breadcrumbs`, `AppLayout` and the footer's `LegalLinks`) is only on the web, so it stays here, built from plain elements and the shared theme's classes. So are settings, the privacy policy and the terms. For a link that looks like a button, use `ButtonLink`. Icons come from `@mui/icons-material`.
+**UI:** the shared library, `@board-game-library/ui` (`packages/ui`, docs/adr/0006). Sign-in, sign-up and choosing a username use it (`features/account/components/auth-page` lays out the shared card and forms), and so do all the dialogs: each `*-modal` component here is the button that opens a shared dialog. The content of the games and groups pages (`/`, `/games/$gameId`, `/groups`, `/groups/$groupId` and `/join/$token`) uses it too. The frame around the pages (`sidebar`, `page-container`, `breadcrumbs`, `AppLayout` and the footer's `LegalLinks`) is only on the web, so it stays here, built from plain elements and the shared theme's classes. So are settings, the privacy policy and the terms. For a link that looks like a button, use `ButtonLink`. Icons come from `lucide-react`: import the names that end in `Icon`, and set the size and colour with classes (`<PlusIcon className="size-5 text-brand-fg" />`).
 
 Shared library:
 
@@ -28,7 +28,7 @@ Styling and markup:
 
 - Colours come from the shared theme (`packages/ui/src/theme.css`), as classes such as `bg-card`, `text-muted-foreground` and `text-brand-fg`. Don't use raw colours.
 - Font: Inter, hosted by the app (`@fontsource-variable/inter`, imported in `src/styles.css`). One variable font file has every weight, and `__root.tsx` preloads it. Its CSS name is `Inter Variable`, set in `packages/ui/src/theme.css`.
-- MUI icons (the only thing that uses Emotion) size from their parent via `fontSize="inherit"`. Icon-only buttons need an `aria-label`.
+- Icon-only buttons need an `aria-label`.
 - Layout is responsive: the sidebar becomes a top bar below the `md` breakpoint.
 - Avoid nesting interactive elements, such as a button inside a link; or SSR hydration fails. `ButtonLink` is a link that looks like a button.
 - Format dates with a fixed locale and time zone so server and client output match.

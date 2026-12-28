@@ -1,5 +1,5 @@
 import { Button, CreateGameDialog, Text } from "@board-game-library/ui";
-import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import { PlusIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 
 type CreateGameModalProps = ComponentProps<typeof CreateGameDialog>;
@@ -9,7 +9,7 @@ export default function CreateGameModal(props: CreateGameModalProps) {
   return (
     <>
       <Button onPress={() => props.onChangeOpen(true)}>
-        <AddRoundedIcon className="text-primary-foreground" fontSize="small" />
+        <PlusIcon className="size-5 text-primary-foreground" />
         <Text>Create game</Text>
       </Button>
       <CreateGameDialog {...props} />

@@ -78,13 +78,14 @@ The web app's browser JavaScript, all routes, gzipped:
 | Before                          | 344 KB     | —    |
 | With both libraries (the trial) | 400 KB     | 5 KB |
 | Without Chakra UI (BGL-71)      | 312 KB     | 8 KB |
+| Without Emotion (BGL-72)        | 285 KB     | 8 KB |
 
 By package, before gzip, Chakra UI and what it depends on are 383 KB, and the shared library's
 dependencies are 146 KB. So the web app carried more until Chakra UI was gone, and is now smaller than it
 was before.
 
-Of the 312 KB, about 27 KB is Emotion and MUI's icon component, which `@mui/icons-material` needs. Nothing
-else uses them.
+Emotion stayed a little longer than Chakra UI, because the web app's icons (`@mui/icons-material`) used it
+too. They're now from Lucide, which only needs React.
 
 ### Moving the web app over
 

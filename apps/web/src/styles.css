@@ -14,6 +14,11 @@
   body {
     @apply bg-subtle text-foreground font-sans;
   }
+
+  /* Icons keep their size next to long text */
+  .lucide {
+    flex-shrink: 0;
+  }
 }
 
 /* Inter's single-storey a. On every element, because react-native-web's text styles turn it off */

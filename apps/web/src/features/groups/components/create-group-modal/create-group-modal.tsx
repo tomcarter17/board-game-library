@@ -1,5 +1,5 @@
 import { Button, CreateGroupDialog, Text } from "@board-game-library/ui";
-import AddRoundedIcon from "@mui/icons-material/AddRounded";
+import { PlusIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 
 type CreateGroupModalProps = ComponentProps<typeof CreateGroupDialog>;
@@ -9,7 +9,7 @@ export default function CreateGroupModal(props: CreateGroupModalProps) {
   return (
     <>
       <Button onPress={() => props.onChangeOpen(true)}>
-        <AddRoundedIcon className="text-primary-foreground" fontSize="small" />
+        <PlusIcon className="size-5 text-primary-foreground" />
         <Text>Create group</Text>
       </Button>
       <CreateGroupDialog {...props} />

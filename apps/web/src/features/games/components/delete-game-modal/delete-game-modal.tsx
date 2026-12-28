@@ -1,5 +1,5 @@
 import { Button, DeleteGameDialog } from "@board-game-library/ui";
-import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
+import { Trash2Icon } from "lucide-react";
 import type { ComponentProps } from "react";
 
 type DeleteGameModalProps = Omit<ComponentProps<typeof DeleteGameDialog>, "icon">;
@@ -15,15 +15,9 @@ export default function DeleteGameModal(props: DeleteGameModalProps) {
         aria-label={`Delete ${props.gameName}`}
         onPress={() => props.onChangeOpen(true)}
       >
-        <DeleteOutlineRoundedIcon
-          className="text-muted-foreground group-hover:text-destructive-fg"
-          fontSize="small"
-        />
+        <Trash2Icon className="size-5 text-muted-foreground group-hover:text-destructive-fg" />
       </Button>
-      <DeleteGameDialog
-        icon={<DeleteOutlineRoundedIcon className="text-destructive-fg" fontSize="small" />}
-        {...props}
-      />
+      <DeleteGameDialog icon={<Trash2Icon className="size-5 text-destructive-fg" />} {...props} />
     </>
   );
 }

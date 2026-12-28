@@ -1,5 +1,5 @@
-import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
 import { Link } from "@tanstack/react-router";
+import { ChevronRightIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 export interface Breadcrumb {
@@ -28,7 +28,7 @@ export default function Breadcrumbs({ items }: { items: Breadcrumb[] }) {
                   {item.title}
                 </Link>
               )}
-              {!isLast && <ChevronRightRoundedIcon className="shrink-0" sx={{ fontSize: 16 }} />}
+              {!isLast && <ChevronRightIcon className="size-4" />}
             </li>
           );
         })}

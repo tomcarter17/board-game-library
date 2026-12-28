@@ -1,5 +1,5 @@
 import { Button, InviteDialog, Text } from "@board-game-library/ui";
-import PersonAddRoundedIcon from "@mui/icons-material/PersonAddRounded";
+import { UserPlusIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 
 type InviteModalProps = Omit<ComponentProps<typeof InviteDialog>, "copyText">;
@@ -9,7 +9,7 @@ export default function InviteModal(props: InviteModalProps) {
   return (
     <>
       <Button onPress={() => props.onChangeOpen(true)}>
-        <PersonAddRoundedIcon className="text-primary-foreground" fontSize="small" />
+        <UserPlusIcon className="size-5 text-primary-foreground" />
         <Text>Invite people</Text>
       </Button>
       <InviteDialog copyText={(text) => navigator.clipboard.writeText(text)} {...props} />

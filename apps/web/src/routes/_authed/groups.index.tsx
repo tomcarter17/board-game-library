@@ -4,9 +4,9 @@ import {
   useCreateGroup,
 } from "@board-game-library/data";
 import { GroupList } from "@board-game-library/ui";
-import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { UsersIcon } from "lucide-react";
 import { useState } from "react";
 
 import PageContainer from "@/components/page-container";
@@ -47,7 +47,7 @@ function GroupListPage() {
     >
       <GroupList
         groups={groups}
-        emptyIcon={<GroupsRoundedIcon className="text-brand-fg" fontSize="large" />}
+        emptyIcon={<UsersIcon className="size-9 text-brand-fg" />}
         emptyAction={createGroupModal}
         renderGroupLink={(group, name) => (
           // The ::after makes the whole card a link

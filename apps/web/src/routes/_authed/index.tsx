@@ -6,11 +6,9 @@ import {
   useCreateGame,
 } from "@board-game-library/data";
 import { GameLibrary } from "@board-game-library/ui";
-import EmojiEventsRoundedIcon from "@mui/icons-material/EmojiEventsRounded";
-import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
-import ReplayRoundedIcon from "@mui/icons-material/ReplayRounded";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { PuzzleIcon, RotateCcwIcon, TrophyIcon } from "lucide-react";
 import { useState } from "react";
 
 import type { Breadcrumb } from "@/components/breadcrumbs";
@@ -27,10 +25,10 @@ export const Route = createFileRoute("/_authed/")({
 const breadcrumbs: Breadcrumb[] = [{ title: "Games", url: "/" }];
 
 const icons = {
-  games: <ExtensionRoundedIcon className="text-brand-fg" fontSize="small" />,
-  plays: <ReplayRoundedIcon className="text-blue-fg" fontSize="small" />,
-  mostPlayed: <EmojiEventsRoundedIcon className="text-orange-fg" fontSize="small" />,
-  empty: <ExtensionRoundedIcon className="text-brand-fg" fontSize="large" />,
+  games: <PuzzleIcon className="size-5 text-brand-fg" />,
+  plays: <RotateCcwIcon className="size-5 text-blue-fg" />,
+  mostPlayed: <TrophyIcon className="size-5 text-orange-fg" />,
+  empty: <PuzzleIcon className="size-9 text-brand-fg" />,
 };
 
 function GameListPage() {

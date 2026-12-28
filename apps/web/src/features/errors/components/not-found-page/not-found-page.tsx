@@ -1,5 +1,5 @@
 import { NotFoundMessage } from "@board-game-library/ui";
-import ExploreOffRoundedIcon from "@mui/icons-material/ExploreOffRounded";
+import { MapPinOffIcon } from "lucide-react";
 
 import ButtonLink from "@/components/button-link";
 
@@ -9,7 +9,7 @@ export default function NotFoundPage() {
   return (
     <StatusPage>
       <NotFoundMessage
-        icon={<ExploreOffRoundedIcon className="text-muted-foreground" />}
+        icon={<MapPinOffIcon className="size-6 text-muted-foreground" />}
         homeLink={<ButtonLink to="/">Go home</ButtonLink>}
       />
     </StatusPage>

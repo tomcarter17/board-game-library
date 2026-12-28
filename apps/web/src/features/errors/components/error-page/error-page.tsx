@@ -1,6 +1,6 @@
 import { ErrorMessage } from "@board-game-library/ui";
-import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import { type ErrorComponentProps, useRouter } from "@tanstack/react-router";
+import { CircleAlertIcon } from "lucide-react";
 
 import ButtonLink from "@/components/button-link";
 
@@ -15,7 +15,7 @@ export default function ErrorPage({ error }: ErrorComponentProps) {
   return (
     <StatusPage>
       <ErrorMessage
-        icon={<ErrorOutlineRoundedIcon className="text-muted-foreground" />}
+        icon={<CircleAlertIcon className="size-6 text-muted-foreground" />}
         homeLink={
           <ButtonLink to="/" variant="outline">
             Go home

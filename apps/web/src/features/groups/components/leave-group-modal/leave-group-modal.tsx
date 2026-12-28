@@ -1,5 +1,5 @@
 import { Button, LeaveGroupDialog, Text } from "@board-game-library/ui";
-import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
+import { LogOutIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 
 type LeaveGroupModalProps = Omit<ComponentProps<typeof LeaveGroupDialog>, "icon">;
@@ -9,13 +9,10 @@ export default function LeaveGroupModal(props: LeaveGroupModalProps) {
   return (
     <>
       <Button variant="outline" onPress={() => props.onChangeOpen(true)}>
-        <LogoutRoundedIcon className="text-foreground" fontSize="small" />
+        <LogOutIcon className="size-5 text-foreground" />
         <Text>Leave group</Text>
       </Button>
-      <LeaveGroupDialog
-        icon={<LogoutRoundedIcon className="text-destructive-fg" fontSize="small" />}
-        {...props}
-      />
+      <LeaveGroupDialog icon={<LogOutIcon className="size-5 text-destructive-fg" />} {...props} />
     </>
   );
 }

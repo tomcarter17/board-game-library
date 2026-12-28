@@ -1,9 +1,6 @@
 import { cn } from "@board-game-library/ui";
-import CasinoRoundedIcon from "@mui/icons-material/CasinoRounded";
-import ExtensionRoundedIcon from "@mui/icons-material/ExtensionRounded";
-import GroupsRoundedIcon from "@mui/icons-material/GroupsRounded";
-import SettingsRoundedIcon from "@mui/icons-material/SettingsRounded";
 import { useLocation } from "@tanstack/react-router";
+import { Dice5Icon, PuzzleIcon, SettingsIcon, UsersIcon } from "lucide-react";
 
 import LogOutButton from "./log-out-button";
 import SidebarLink from "./sidebar-link";
@@ -24,19 +21,19 @@ interface SidebarSectionProps {
 
 const links = [
   {
-    icon: ExtensionRoundedIcon,
+    icon: PuzzleIcon,
     label: "Games",
     url: "/",
     isActive: (path: string) => path === "/" || path.startsWith("/games"),
   },
   {
-    icon: GroupsRoundedIcon,
+    icon: UsersIcon,
     label: "Groups",
     url: "/groups",
     isActive: (path: string) => path.startsWith("/groups"),
   },
   {
-    icon: SettingsRoundedIcon,
+    icon: SettingsIcon,
     label: "Settings",
     url: "/settings",
     isActive: (path: string) => path.startsWith("/settings"),
@@ -49,10 +46,10 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
       <span
         className={cn(
           "bg-primary text-primary-foreground flex shrink-0 items-center justify-center rounded-lg shadow-sm",
-          compact ? "size-8 text-lg" : "size-10 text-xl",
+          compact ? "size-8" : "size-10",
         )}
       >
-        <CasinoRoundedIcon fontSize="inherit" />
+        <Dice5Icon className={compact ? "size-5.5" : "size-6"} />
       </span>
       <div className="leading-snug">
         <p className={cn("font-semibold tracking-tight", compact && "text-sm")}>
