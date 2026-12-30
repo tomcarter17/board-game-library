@@ -39,6 +39,8 @@ export const fakeApi = {
   // Other people's usernames
   takenUsernames: ["sam"],
   games: [azul],
+  // Resolves when the API should answer requests for games
+  gamesReady: Promise.resolve(),
 };
 
 export function resetFakeApi() {
@@ -48,6 +50,7 @@ export function resetFakeApi() {
     username: "ada",
     takenUsernames: ["sam"],
     games: [azul],
+    gamesReady: Promise.resolve(),
   });
 }
 
@@ -78,6 +81,13 @@ async function respond(method: string, url: string, body: () => Promise<unknown>
   if (fakeApi.isOffline) throw new TypeError("Network request failed");
 
   const { pathname, searchParams } = new URL(url);
+  const gameId = /^\/api\/games\/([^/]+)$/.exec(pathname)?.[1];
+  if (gameId) {
+    if (!fakeApi.isSignedIn) return Response.json({ error: "Unauthorized" }, { status: 401 });
+    const game = fakeApi.games.find(({ id }) => id === gameId);
+    return game ? Response.json(game) : Response.json({ error: "Not Found" }, { status: 404 });
+  }
+
   switch (pathname.replace("/api", "")) {
     case "/auth/get-session":
       return Response.json(fakeApi.isSignedIn ? session() : null);
@@ -110,6 +120,7 @@ async function respond(method: string, url: string, body: () => Promise<unknown>
         available: !fakeApi.takenUsernames.includes(searchParams.get("username") ?? ""),
       });
     case "/games":
+      await fakeApi.gamesReady;
       return fakeApi.isSignedIn
         ? Response.json(fakeApi.games)
         : Response.json({ error: "Unauthorized" }, { status: 401 });

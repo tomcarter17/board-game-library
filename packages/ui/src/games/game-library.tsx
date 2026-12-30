@@ -1,4 +1,4 @@
-import { type Game, getLibraryStats, pluralize } from "@board-game-library/data";
+import { formatPlayers, type Game, getLibraryStats, pluralize } from "@board-game-library/data";
 import type { ReactNode } from "react";
 import { View } from "react-native";
 
@@ -16,6 +16,8 @@ interface GameLibraryProps {
   games: Game[];
   // The apps have different icon libraries, so each passes its own
   icons: { games: ReactNode; plays: ReactNode; mostPlayed: ReactNode; empty: ReactNode };
+  // Opens a game when its row is pressed, for the mobile app. The web app uses renderGameLink
+  onOpenGame?: (game: Game) => void;
   // Wraps a game's name in the app's own router link
   renderGameLink?: (game: Game, name: ReactNode) => ReactNode;
   // Shown at the end of each game's row, e.g. a delete button
@@ -27,6 +29,7 @@ export function GameLibrary({
   emptyAction,
   games,
   icons,
+  onOpenGame,
   renderGameLink = (_game, name) => name,
   renderRowActions,
 }: GameLibraryProps) {
@@ -82,6 +85,14 @@ export function GameLibrary({
                 key={game.id}
                 game={game}
                 isFirst={index === 0}
+                link={
+                  onOpenGame && {
+                    label: [game.name, formatPlayers(game), pluralize(game.playCount, "play")].join(
+                      ", ",
+                    ),
+                    onPress: () => onOpenGame(game),
+                  }
+                }
                 renderLink={(name) => renderGameLink(game, name)}
               >
                 <PlayCount plays={game.playCount} />

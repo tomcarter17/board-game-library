@@ -1,9 +1,12 @@
 import { getGameListQuery } from "@board-game-library/data";
-import { Button, GameLibrary, Text } from "@board-game-library/ui";
+import { Alert, GameLibrary } from "@board-game-library/ui";
 import { useQuery } from "@tanstack/react-query";
-import { ActivityIndicator, ScrollView, View } from "react-native";
+import { router } from "expo-router";
+import { useState } from "react";
+import { RefreshControl, ScrollView } from "react-native";
 
 import { Icon } from "@/components/icon";
+import { LoadErrorScreen, LoadingScreen } from "@/components/load-screens";
 
 const icons = {
   games: (
@@ -38,33 +41,40 @@ const icons = {
 
 export default function GamesScreen() {
   const { data: games, isError, refetch } = useQuery(getGameListQuery());
+  // Not isRefetching, which is also true when the app refetches by itself
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  if (isError) {
-    return (
-      <View className="bg-subtle flex-1 items-center justify-center gap-4 p-6">
-        <Text variant="muted">Your games couldn’t be loaded.</Text>
-        <Button variant="outline" onPress={() => void refetch()}>
-          <Text>Try again</Text>
-        </Button>
-      </View>
-    );
-  }
+  const onRefresh = async () => {
+    setIsRefreshing(true);
+    await refetch();
+    setIsRefreshing(false);
+  };
 
   if (!games) {
-    return (
-      <View className="bg-subtle flex-1 items-center justify-center">
-        <ActivityIndicator accessibilityLabel="Loading your games" />
-      </View>
+    return isError ? (
+      <LoadErrorScreen message="Your games couldn’t be loaded." onRetry={() => void refetch()} />
+    ) : (
+      <LoadingScreen label="Loading your games" />
     );
   }
 
   return (
     <ScrollView
       className="bg-subtle flex-1"
-      contentContainerClassName="p-4"
+      contentContainerClassName="gap-4 p-4"
       contentInsetAdjustmentBehavior="automatic"
+      refreshControl={
+        <RefreshControl refreshing={isRefreshing} onRefresh={() => void onRefresh()} />
+      }
     >
-      <GameLibrary games={games} icons={icons} />
+      {isError && <Alert>Your games couldn’t be refreshed. Pull down to try again.</Alert>}
+      <GameLibrary
+        games={games}
+        icons={icons}
+        onOpenGame={(game) =>
+          router.push({ pathname: "/games/[gameId]", params: { gameId: game.id } })
+        }
+      />
     </ScrollView>
   );
 }
