@@ -20,6 +20,42 @@ Only for some work:
 - **Mobile app:** Xcode with an iOS simulator, or Android Studio with an emulator. The end-to-end flows also need Maestro and Java 17 or newer. See [apps/mobile/README.md](apps/mobile/README.md).
 - **Infrastructure:** [Terraform](https://developer.hashicorp.com/terraform/install) 1.17.3 (exactly this version), the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), and optionally the [GitHub CLI](https://cli.github.com) and [1Password CLI](https://developer.1password.com/docs/cli/get-started/) for credentials, as described below.
 
+## First-time setup
+
+1. Install dependencies:
+
+   ```sh
+   bun install
+   ```
+
+2. Create the environment files:
+
+   ```sh
+   cp apps/api/.env.example apps/api/.env
+   cp apps/web/.env.example apps/web/.env
+   ```
+
+3. Fill in the empty values:
+   - `PROXY_SECRET`, in both files: any random string of 32 or more characters, e.g. from `openssl rand -base64 32`. It must be the same in both.
+   - `AUTH_SECRET`, in `apps/api/.env`: another random string of 32 or more characters.
+   - The `POSTGRES_*` values, in `apps/api/.env`: set `POSTGRES_HOST=localhost` and `POSTGRES_PORT=5432`. Choose any database name, user and password: the local database is created with them the first time it starts.
+
+   The BoardGameGeek and GameUPC settings are optional. The comments in `apps/api/.env.example` say what they're for.
+
+4. Start the local database and create its tables. Run this again whenever there are new migrations:
+
+   ```sh
+   make db-migrate
+   ```
+
+5. Start the API and the web app, then open http://localhost:3000 and sign up:
+
+   ```sh
+   make dev
+   ```
+
+For more about each app, see the READMEs for the [web app](apps/web/README.md), the [mobile app](apps/mobile/README.md) and the [end-to-end tests](apps/e2e/README.md).
+
 ## Infrastructure credentials
 
 `make tf-init`, `tf-plan`, `tf-apply` and `tf-output` need credentials for the providers in `infra/`:
